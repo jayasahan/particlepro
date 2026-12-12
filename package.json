@@ -15,7 +15,8 @@
     "test:vitest": "vitest run",
     "test:e2e": "playwright test",
     "check:pack": "node scripts/verify-pack.mjs",
-    "bench": "node benchmarks/run.mjs"
+    "bench": "node benchmarks/run.mjs",
+    "version:bump": "node scripts/bump-version.mjs"
   },
   "engines": {
     "node": ">=20"

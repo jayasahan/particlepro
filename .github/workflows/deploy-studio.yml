@@ -1,0 +1,27 @@
+name: Deploy Studio to Vercel
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "apps/web/**"
+      - "packages/**"
+      - "vercel.json"
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    name: Trigger Vercel Production Deploy
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call Vercel Deploy Hook
+        env:
+          HOOK_URL: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        run: |
+          if [ -z "${HOOK_URL}" ]; then
+            echo "::notice::VERCEL_DEPLOY_HOOK secret not set (connect Vercel GitHub App or add VERCEL_DEPLOY_HOOK secret for automatic Studio deploys)."
+            exit 0
+          fi
+          curl -fsSL -X POST "${HOOK_URL}"
+          echo "Triggered Vercel Studio production deployment!"
