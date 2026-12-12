@@ -1,0 +1,36 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": false,
+    "skipLibCheck": true,
+    "declaration": true,
+    "declarationMap": true,
+    "sourceMap": true,
+    "isolatedModules": true,
+    "esModuleInterop": true,
+    "resolveJsonModule": true,
+    "jsx": "react-jsx",
+    "baseUrl": ".",
+    "paths": {
+      "@particlepro/core": ["packages/core/src/index.ts"],
+      "@particlepro/presets": ["packages/presets/src/index.ts"],
+      "@particlepro/webgl": ["packages/webgl/src/index.ts"],
+      "@particlepro/elements": ["packages/elements/src/index.ts"],
+      "@particlepro/react": ["packages/react/src/index.tsx"],
+      "@particlepro/vue": ["packages/vue/src/index.ts"],
+      "@particlepro/svelte": ["packages/svelte/src/index.ts"],
+      "particlepro": ["packages/particlepro/src/index.ts"],
+      "particlepro/*": ["packages/particlepro/src/*"]
+    }
+  },
+  "exclude": [
+    "node_modules",
+    "**/dist/**",
+    ".dts-tmp"
+  ]
+}

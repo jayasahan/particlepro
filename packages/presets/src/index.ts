@@ -1,0 +1,200 @@
+import type {
+  AttachLayer,
+  ParticleOptions,
+  PresetCategory,
+  PresetDefinition,
+} from '@particlepro/core';
+
+export { palettes, paletteNames, getPalette, type PaletteName } from './palettes.js';
+export {
+  definePreset,
+  composePresets,
+  genomeTraits,
+  type PresetInput,
+  type PresetCategoryMeta,
+} from './genome.js';
+
+import { ambientPresets } from './categories/ambient.js';
+import { cosmic3dPresets } from './categories/cosmic-3d.js';
+import { weatherPresets } from './categories/weather.js';
+import { uiBurstsPresets } from './categories/ui-bursts.js';
+import { geometricCyberPresets } from './categories/geometric-cyber.js';
+import { organicFluidPresets } from './categories/organic-fluid.js';
+import { festivePresets } from './categories/festive.js';
+import { cursorScrollPresets } from './categories/cursor-scroll.js';
+import type { PresetCategoryMeta } from './genome.js';
+
+export {
+  ambientPresets,
+  cosmic3dPresets,
+  weatherPresets,
+  uiBurstsPresets,
+  geometricCyberPresets,
+  organicFluidPresets,
+  festivePresets,
+  cursorScrollPresets,
+};
+
+export const allPresets: readonly PresetDefinition[] = [
+  ...ambientPresets,
+  ...cosmic3dPresets,
+  ...weatherPresets,
+  ...uiBurstsPresets,
+  ...geometricCyberPresets,
+  ...organicFluidPresets,
+  ...festivePresets,
+  ...cursorScrollPresets,
+];
+
+export const presetCategories: readonly PresetCategoryMeta[] = [
+  {
+    id: 'ambient',
+    label: 'Ambient Backgrounds',
+    description: 'Subtle SaaS heroes, soft bokeh, glassmorphic halos, and editorial light/dark textures.',
+    count: ambientPresets.length,
+  },
+  {
+    id: 'cosmic-3d',
+    label: 'Cosmic & 3D',
+    description: 'Perspective 3D starfields, galaxies, spheres, tunnels, cubes, torus rings, and DNA helices.',
+    count: cosmic3dPresets.length,
+  },
+  {
+    id: 'weather',
+    label: 'Weather & Nature',
+    description: 'Snowfall, neon rain, fireflies, cherry blossoms, embers, pollen, sea bubbles, and fog.',
+    count: weatherPresets.length,
+  },
+  {
+    id: 'ui-bursts',
+    label: 'UI Micro-Interactions & Bursts',
+    description: 'Click confetti, button sparks, heart reactions, shockwaves, hover sparkles, and focus halos.',
+    count: uiBurstsPresets.length,
+  },
+  {
+    id: 'geometric-cyber',
+    label: 'Geometric & Cyber',
+    description: 'Constellation networks, neural graphs, matrix rain, laser circuits, and synthwave grids.',
+    count: geometricCyberPresets.length,
+  },
+  {
+    id: 'organic-fluid',
+    label: 'Organic & Fluid',
+    description: 'Curl flow-fields, silk ribbons, bioluminescent plankton, ink eddies, and aurora curtains.',
+    count: organicFluidPresets.length,
+  },
+  {
+    id: 'festive',
+    label: 'Festive & Celebrations',
+    description: 'Fireworks, carnival confetti, champagne bubbles, sky lanterns, and holiday sparkles.',
+    count: festivePresets.length,
+  },
+  {
+    id: 'cursor-scroll',
+    label: 'Cursor & Scroll Trails',
+    description: 'Pointer trails, magnetic repel, gravity wells, neural tethers, hover borders, and scroll reveals.',
+    count: cursorScrollPresets.length,
+  },
+];
+
+export const presetsById: Record<string, PresetDefinition> = /*#__PURE__*/ (() => {
+  const map: Record<string, PresetDefinition> = {};
+  for (const preset of allPresets) {
+    map[preset.id] = preset;
+  }
+  return map;
+})();
+
+export const presetOptionsMap: Record<string, ParticleOptions> = /*#__PURE__*/ (() => {
+  const map: Record<string, ParticleOptions> = {};
+  for (const preset of allPresets) {
+    map[preset.id] = preset.options;
+  }
+  return map;
+})();
+
+const presetsByCategoryMap: Record<PresetCategory, readonly PresetDefinition[]> = {
+  ambient: ambientPresets,
+  'cosmic-3d': cosmic3dPresets,
+  weather: weatherPresets,
+  'ui-bursts': uiBurstsPresets,
+  'geometric-cyber': geometricCyberPresets,
+  'organic-fluid': organicFluidPresets,
+  festive: festivePresets,
+  'cursor-scroll': cursorScrollPresets,
+};
+
+/**
+ * Look up a curated preset definition by its unique kebab-case ID.
+ */
+export function getPreset(id: string): PresetDefinition | undefined {
+  return presetsById[id];
+}
+
+/**
+ * Retrieve all presets belonging to a specific category.
+ */
+export function getPresetsByCategory(category: PresetCategory): PresetDefinition[] {
+  return [...(presetsByCategoryMap[category] ?? [])];
+}
+
+export interface PresetSearchFilters {
+  category?: PresetCategory;
+  mobileSafe?: boolean;
+  layer?: AttachLayer;
+}
+
+/**
+ * Search presets by keyword across id, name, description, tags, pattern, and shape,
+ * with optional category, mobileSafe, and recommendedLayer filters.
+ */
+export function searchPresets(
+  query: string,
+  filters?: PresetSearchFilters
+): PresetDefinition[] {
+  const normalized = query.trim().toLowerCase();
+  const tokens = normalized ? normalized.split(/\s+/) : [];
+
+  const source = filters?.category
+    ? presetsByCategoryMap[filters.category] ?? []
+    : allPresets;
+
+  const results: PresetDefinition[] = [];
+
+  for (const preset of source) {
+    if (filters?.mobileSafe !== undefined && preset.mobileSafe !== filters.mobileSafe) {
+      continue;
+    }
+    if (filters?.layer !== undefined && preset.recommendedLayer !== filters.layer) {
+      continue;
+    }
+    if (tokens.length > 0) {
+      const haystack = [
+        preset.id,
+        preset.name,
+        preset.description,
+        preset.category,
+        preset.recommendedLayer,
+        preset.recommendedTrigger,
+        preset.options.pattern ?? '',
+        preset.options.shape ?? '',
+        preset.options.interactionMode ?? '',
+        ...preset.tags,
+      ]
+        .join(' ')
+        .toLowerCase();
+
+      let matchesAll = true;
+      for (const token of tokens) {
+        if (!haystack.includes(token)) {
+          matchesAll = false;
+          break;
+        }
+      }
+      if (!matchesAll) continue;
+    }
+    results.push(preset);
+  }
+
+  return results;
+}

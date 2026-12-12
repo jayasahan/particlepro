@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ukussa Particles | Interactive playground</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#090e20;color:#e8edff;font:15px system-ui}main{max-width:1440px;margin:auto;padding:28px}header{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:26px}small,.eyebrow{color:#65ead0;letter-spacing:.16em;font-size:11px;text-transform:uppercase}h1{font-size:clamp(28px,4vw,48px);margin:8px 0}p{color:#9caacc;line-height:1.6;margin:8px 0}a{color:#65ead0}.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px}.stage{position:relative;border:1px solid #293456;border-radius:18px;overflow:hidden;background:#090e20}canvas{display:block;width:100%;height:620px;max-height:75vh}.badge{position:absolute;top:20px;left:20px;border:1px solid #394361;border-radius:99px;padding:7px 12px;background:#090e20cc;pointer-events:none;font-size:12px}.panel{background:#111a30;border:1px solid #293456;border-radius:18px;padding:20px}h2{font-size:16px;margin:0 0 20px}.control{display:block;margin:0 0 15px}.control span{display:flex;justify-content:space-between;margin-bottom:7px;color:#c7d1e7;font-size:13px}output{color:#65ead0;font-variant-numeric:tabular-nums}input[type=range]{width:100%;accent-color:#65ead0}select,button{font:inherit;background:#1b2848;color:white;border:1px solid #455579;padding:10px 12px;border-radius:8px}select{width:100%}button{cursor:pointer}button:hover{background:#2c3c60}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #65ead0;outline-offset:3px}.actions{display:flex;gap:10px;flex-wrap:wrap}.actions button{flex:1}.check{display:flex;gap:8px;font-size:12px;margin:16px 0;color:#9caacc}.code{margin-top:20px}.code header{margin:0 0 12px}.code h2{margin:0}pre{overflow:auto;margin:0;color:#a0ecd9;font:13px/1.6 ui-monospace,monospace}footer{margin-top:20px;color:#9caacc;font-size:12px}.disabled{opacity:.4}input[type=color]{width:100%;height:32px;background:none;border:0;padding:0}@media(max-width:800px){main{padding:16px}.layout{grid-template-columns:1fr}canvas{height:420px}.panel.controls{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}.controls h2,.controls .actions,.controls .check{grid-column:1/-1}header{align-items:flex-start}header>a{font-size:12px}}
+</style></head>
+<body><main>
+<header><div><small>Ukussa / Particle engine</small><h1>A little controlled chaos.</h1><p>Twelve patterns. Real-time controls. Perspective 3D.</p></div><a href="../README.md">Documentation &nearr;</a></header>
+<div class="layout"><div><div class="stage"><canvas id="scene" aria-label="Particle animation preview"></canvas><span class="badge" id="badge"></span></div><p id="status" role="status"></p><p>Move your pointer through the scene. Choose an interaction in the controls.</p>
+<section class="panel code"><header><h2>Use this configuration</h2><button id="copy">Copy HTML</button></header><pre><code id="snippet"></code></pre></section></div>
+<aside class="panel controls"><h2>Scene controls</h2><label class="control"><span>Pattern</span><select id="pattern"></select></label>
+<label class="control"><span>Pointer interaction</span><select id="interactionMode"></select></label>
+<div id="ranges" style="display:contents"></div>
+<label class="control"><span>Palette</span><select id="palette"><option value="aurora">Aurora</option><option value="ember">Ember</option><option value="candy">Candy</option><option value="mono">Monochrome</option></select></label>
+<label class="control"><span>Background</span><input id="background" type="color" value="#090e20"></label>
+<label class="check"><input id="motion" type="checkbox" checked>Respect reduced motion</label>
+<div class="actions"><button id="toggle">Pause</button><button id="reset">Reset</button></div></aside></div>
+<footer>Canvas 2D with perspective projection &middot; No dependencies &middot; <a href="../docs/PUBLISHING.md">Packaging and publishing guide</a></footer>
+</main><script src="../dist/particles.global.js"></script><script src="playground.js"></script></body></html>
+

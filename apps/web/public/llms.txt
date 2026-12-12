@@ -1,0 +1,30 @@
+# ParticlePro
+
+> Universal, zero-dependency UI particle effects engine (`particlepro@1.0.0`) — attach particle effects to any DOM element on any stacking layer (`background`, `foreground`, `overlay`, `border`) across any web stack. Ships 30 motion kernels, 12 shapes, 168 curated presets, Canvas 2D + opt-in WebGL2 GPU mode, `<particle-pro>` Web Component, declarative `data-particles` HTML, and first-party React, Vue, and Svelte adapters.
+
+## Core Resources for AI Coding Agents
+
+- [Complete Documentation & Recipes](/llms-full.txt): Full API reference, all 8 preset categories, framework & backend copy-paste recipes, accessibility and SSR guardrails.
+- [AI Coding Agent Skill (SKILL.md)](/SKILL.md): Concise, prescriptive playbook for Antigravity, Claude Code, Cursor, Codex, and GitHub Copilot.
+- [JSON Schema (Draft 2020-12)](/preset.schema.json): Strict validation schema for `ParticleOptions`, `AttachOptions`, and `PresetDefinition`.
+- [CDN Browser Global Script](/browser.global.js): All-in-one zero-build browser bundle (also on jsDelivr: `https://cdn.jsdelivr.net/npm/particlepro@1/dist/browser.global.js`).
+
+## Package Subpaths (`npm install particlepro`)
+
+- `particlepro` — Core engine (`Particles`, `Particles.attach`, `Particles.burst`, 30 patterns, 12 shapes, Canvas 2D; 11.39 KB gzip)
+- `particlepro/presets` — 168 curated presets, 36 palettes, `presetOptionsMap`, `searchPresets`, `getPreset`, `getPresetsByCategory` (20.72 KB gzip)
+- `particlepro/webgl` — Zero-dependency WebGL2 instanced GPU renderer plugin (`registerWebGLRenderer`; 3.59 KB gzip)
+- `particlepro/elements` — Native `<particle-pro>` Web Component & `data-particles` auto-initializer (4.16 KB gzip)
+- `particlepro/react` — React 18/19 SSR-safe `<ParticlePro>`, `useParticles`, `useParticleBurst` (2.40 KB gzip)
+- `particlepro/vue` — Vue 3 / Nuxt `<ParticlePro>`, `useParticles`, `useParticleBurst` (1.41 KB gzip)
+- `particlepro/svelte` — Svelte 4/5 actions `use:particles` & `use:particleBurst` (0.69 KB gzip)
+- `particlepro/browser` — All-in-one CDN global bundle (`window.ParticlePro`; 39.84 KB gzip)
+- `particlepro/schema` — JSON Schema (`schema/preset.schema.json`)
+- `particlepro/skill` — Agent skill (`skills/particlepro/SKILL.md`)
+
+## Mandatory Agent Guardrails
+
+- Always start from a curated preset (`preset: '<id>'`) and register presets once via `Particles.registerPresets(presetOptionsMap)`.
+- Never instantiate `Particles` during SSR; use `'use client'` in Next.js App Router and always call `handle.destroy()` on unmount.
+- Keep `respectReducedMotion: true`, `autoPauseOffscreen: true`, and `adaptiveFps: true` enabled by default.
+- Set `background: 'transparent'` when attaching particles onto an element that already has a CSS background or gradient.

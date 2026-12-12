@@ -1,0 +1,34 @@
+{
+  "name": "@particlepro/react",
+  "version": "1.0.0",
+  "description": "SSR-safe, StrictMode-safe React component and hooks for ParticlePro",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "sideEffects": false,
+  "license": "MIT",
+  "author": {
+    "name": "Jayasahan Hansana",
+    "url": "https://github.com/jayasahan"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jayasahan/particlepro.git",
+    "directory": "packages/react"
+  },
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "dependencies": {
+    "@particlepro/core": "*",
+    "@particlepro/presets": "*"
+  }
+}

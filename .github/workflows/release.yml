@@ -1,0 +1,104 @@
+name: Release particlepro
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Run full build, test, publint, and npm publish --dry-run without publishing"
+        required: false
+        type: boolean
+        default: true
+      npm_tag:
+        description: "npm dist-tag (e.g. latest, next, beta)"
+        required: false
+        type: string
+        default: "latest"
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: release-particlepro
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Build, Verify & Publish particlepro
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          registry-url: "https://registry.npmjs.org"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build all packages
+        run: npm run build
+
+      - name: Run TypeScript typecheck
+        run: npm run typecheck
+
+      - name: Run unit & contract tests
+        run: npm test
+
+      - name: Verify package tarball & exports
+        run: npm run check:pack
+
+      - name: Run publint on packages/particlepro
+        run: npx publint packages/particlepro
+
+      - name: Check package version matches git tag (when triggered by tag)
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        run: |
+          TAG_VERSION="${GITHUB_REF_NAME#v}"
+          PKG_VERSION="$(node -p "require('./packages/particlepro/package.json').version")"
+          echo "Tag version: ${TAG_VERSION}"
+          echo "Package version: ${PKG_VERSION}"
+          if [ "${TAG_VERSION}" != "${PKG_VERSION}" ]; then
+            echo "ERROR: Tag v${TAG_VERSION} does not match packages/particlepro/package.json version ${PKG_VERSION}."
+            exit 1
+          fi
+
+      - name: Publish dry-run (workflow_dispatch dry_run=true)
+        if: github.event_name == 'workflow_dispatch' && inputs.dry_run == true
+        working-directory: packages/particlepro
+        run: npm publish --dry-run --access public --tag "${{ inputs.npm_tag }}"
+
+      - name: Publish to npm with provenance
+        if: github.event_name != 'workflow_dispatch' || inputs.dry_run == false
+        working-directory: packages/particlepro
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          DIST_TAG="${{ inputs.npm_tag || 'latest' }}"
+          npm publish --provenance --access public --tag "${DIST_TAG}"
+
+      - name: Verify jsDelivr & UNPKG CDN availability
+        if: github.event_name != 'workflow_dispatch' || inputs.dry_run == false
+        shell: bash
+        run: |
+          PKG_VERSION="$(node -p "require('./packages/particlepro/package.json').version")"
+          echo "Verifying CDN URLs for particlepro@${PKG_VERSION}..."
+          for attempt in 1 2 3 4 5; do
+            JSDELIVR_STATUS=$(curl -s -o /dev/null -w "%{http_code}" "https://cdn.jsdelivr.net/npm/particlepro@${PKG_VERSION}/dist/browser.global.js")
+            UNPKG_STATUS=$(curl -s -o /dev/null -w "%{http_code}" "https://unpkg.com/particlepro@${PKG_VERSION}/dist/browser.global.js")
+            echo "Attempt ${attempt}: jsDelivr=${JSDELIVR_STATUS}, UNPKG=${UNPKG_STATUS}"
+            if [ "${JSDELIVR_STATUS}" = "200" ] && [ "${UNPKG_STATUS}" = "200" ]; then
+              echo "CDN verification passed."
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::warning::CDN propagation still in progress after retries. Verify URLs manually."

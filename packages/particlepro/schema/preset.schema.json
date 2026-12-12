@@ -1,0 +1,442 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://particlepro.dev/schema/preset.schema.json",
+  "title": "ParticlePro Preset & Options Schema",
+  "description": "Strict JSON Schema (Draft 2020-12) for validating ParticlePro PresetDefinition records and standalone ParticleOptions configurations.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/PresetDefinition"
+    },
+    {
+      "$ref": "#/$defs/ParticleOptions"
+    }
+  ],
+  "$defs": {
+    "PatternName": {
+      "type": "string",
+      "description": "Built-in motion kernel name (30 kernels across 2D ambient, dynamic/geometric, 3D perspective, and event bursts).",
+      "enum": [
+        "snow",
+        "rain",
+        "fireflies",
+        "confetti",
+        "dust",
+        "bubbles",
+        "petals",
+        "embers",
+        "aurora",
+        "fog",
+        "wave",
+        "vortex",
+        "fountain",
+        "constellation",
+        "flowfield",
+        "matrix",
+        "ripples",
+        "border-orbit",
+        "stars",
+        "galaxy",
+        "sphere",
+        "helix",
+        "tunnel",
+        "torus",
+        "cube",
+        "dna",
+        "burst",
+        "fireworks",
+        "sparkle-pop",
+        "shockwave"
+      ]
+    },
+    "ParticleShape": {
+      "type": "string",
+      "description": "Visual particle geometry drawn by Canvas 2D or WebGL2 renderers.",
+      "enum": [
+        "circle",
+        "glow",
+        "ring",
+        "star",
+        "diamond",
+        "square",
+        "triangle",
+        "hex",
+        "streak",
+        "confetti",
+        "spark",
+        "heart"
+      ]
+    },
+    "InteractionMode": {
+      "type": "string",
+      "description": "Pointer interaction force or visual behavior.",
+      "enum": [
+        "none",
+        "repel",
+        "attract",
+        "connect",
+        "vortex",
+        "orbit",
+        "bubble",
+        "pulse",
+        "scatter"
+      ]
+    },
+    "BlendMode": {
+      "type": "string",
+      "description": "Canvas composite/blend mode.",
+      "enum": [
+        "source-over",
+        "lighter",
+        "screen",
+        "multiply"
+      ]
+    },
+    "RendererKind": {
+      "type": "string",
+      "description": "Rendering backend selection.",
+      "enum": [
+        "canvas2d",
+        "webgl",
+        "auto"
+      ]
+    },
+    "AttachLayer": {
+      "type": "string",
+      "description": "Stacking layer relative to an attached host element.",
+      "enum": [
+        "background",
+        "foreground",
+        "overlay",
+        "border"
+      ]
+    },
+    "AttachTrigger": {
+      "type": "string",
+      "description": "Activation lifecycle trigger for element-attached particle effects.",
+      "enum": [
+        "always",
+        "hover",
+        "click",
+        "focus",
+        "visible",
+        "scroll"
+      ]
+    },
+    "OverflowMode": {
+      "type": "string",
+      "description": "Whether attached particles clip to host bounds or bleed beyond them.",
+      "enum": [
+        "clip",
+        "bleed"
+      ]
+    },
+    "PresetCategory": {
+      "type": "string",
+      "description": "Curated ParticlePro preset gallery category.",
+      "enum": [
+        "ambient",
+        "cosmic-3d",
+        "weather",
+        "ui-bursts",
+        "geometric-cyber",
+        "organic-fluid",
+        "festive",
+        "cursor-scroll"
+      ]
+    },
+    "LinksOptions": {
+      "type": "object",
+      "description": "Inter-particle constellation edge rendering options.",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "Enable or disable inter-particle links."
+        },
+        "distance": {
+          "type": "number",
+          "minimum": 10,
+          "maximum": 600,
+          "description": "Maximum pixel distance to connect two particles."
+        },
+        "opacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Base link stroke opacity (0..1)."
+        },
+        "width": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 10,
+          "description": "Link stroke width in CSS pixels."
+        }
+      }
+    },
+    "ParticleOptions": {
+      "type": "object",
+      "description": "Core ParticlePro configuration options matching packages/core/src/types.ts.",
+      "additionalProperties": false,
+      "properties": {
+        "preset": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Named preset ID from registered presets (merged under explicit overrides)."
+        },
+        "pattern": {
+          "$ref": "#/$defs/PatternName"
+        },
+        "shape": {
+          "$ref": "#/$defs/ParticleShape"
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 50000,
+          "description": "Particle count (0..50000)."
+        },
+        "speed": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 20,
+          "description": "Animation speed multiplier (0..20)."
+        },
+        "size": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 100,
+          "description": "Base particle radius in CSS pixels (0.1..100)."
+        },
+        "sizeVariation": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Random size variation factor (0..1)."
+        },
+        "opacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Base opacity (0..1)."
+        },
+        "colors": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Non-empty array of CSS colors or CSS custom properties such as var(--accent)."
+        },
+        "background": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Canvas background CSS color or 'transparent'."
+        },
+        "blendMode": {
+          "$ref": "#/$defs/BlendMode"
+        },
+        "glow": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 30,
+          "description": "Glow halo intensity in CSS pixels (0..30)."
+        },
+        "trail": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.95,
+          "description": "Frame motion trail persistence (0..0.95)."
+        },
+        "links": {
+          "description": "Inter-particle constellation links (boolean toggle or detailed config).",
+          "oneOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/LinksOptions"
+            }
+          ]
+        },
+        "gravity": {
+          "type": "number",
+          "minimum": -2,
+          "maximum": 2,
+          "description": "Vertical gravity offset (-2..2)."
+        },
+        "turbulence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 3,
+          "description": "Organic curl/wave turbulence (0..3)."
+        },
+        "spread": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 5,
+          "description": "Pattern spatial extent (0.1..5)."
+        },
+        "rotation": {
+          "type": "number",
+          "minimum": -10,
+          "maximum": 10,
+          "description": "3D Y-axis rotation speed in radians/sec (-10..10)."
+        },
+        "perspective": {
+          "type": "number",
+          "minimum": 100,
+          "maximum": 5000,
+          "description": "Perspective camera distance (100..5000)."
+        },
+        "interaction": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 500,
+          "description": "Pointer interaction radius in CSS pixels (0..500)."
+        },
+        "interactionMode": {
+          "$ref": "#/$defs/InteractionMode"
+        },
+        "interactionStrength": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5,
+          "description": "Pointer interaction multiplier (0..5)."
+        },
+        "pixelRatio": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 4,
+          "description": "Maximum device pixel ratio cap (0.5..4)."
+        },
+        "seed": {
+          "type": ["integer", "null"],
+          "description": "Optional integer seed for 100% deterministic particle layout."
+        },
+        "respectReducedMotion": {
+          "type": "boolean",
+          "description": "Freeze animation and suppress pointer effects when OS requests reduced motion."
+        },
+        "autoPauseOffscreen": {
+          "type": "boolean",
+          "description": "Automatically pause rendering when canvas is scrolled out of the viewport."
+        },
+        "adaptiveFps": {
+          "type": "boolean",
+          "description": "Automatically dial back DPR/density if frame times exceed budget."
+        },
+        "maxFps": {
+          "type": "number",
+          "minimum": 15,
+          "maximum": 240,
+          "description": "Maximum target frames per second (15..240)."
+        },
+        "renderer": {
+          "$ref": "#/$defs/RendererKind"
+        },
+        "autoStart": {
+          "type": "boolean",
+          "description": "Start animating immediately on construction."
+        }
+      }
+    },
+    "AttachOptions": {
+      "type": "object",
+      "description": "Element-attachment options extending ParticleOptions with layer, trigger, and overflow controls.",
+      "allOf": [
+        {
+          "$ref": "#/$defs/ParticleOptions"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "layer": {
+              "$ref": "#/$defs/AttachLayer"
+            },
+            "trigger": {
+              "$ref": "#/$defs/AttachTrigger"
+            },
+            "overflow": {
+              "$ref": "#/$defs/OverflowMode"
+            },
+            "zIndex": {
+              "type": "integer",
+              "description": "Optional explicit CSS z-index for the managed canvas."
+            },
+            "bleedPadding": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 500,
+              "description": "Extra padding in CSS pixels around element when overflow is 'bleed'."
+            },
+            "burstDuration": {
+              "type": "number",
+              "minimum": 50,
+              "maximum": 30000,
+              "description": "Burst duration in milliseconds when trigger is 'click' or 'focus'."
+            }
+          }
+        }
+      ]
+    },
+    "PresetDefinition": {
+      "type": "object",
+      "description": "Curated, serializable ParticlePro preset record with metadata, attachment hints, and validated ParticleOptions.",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "category",
+        "description",
+        "tags",
+        "recommendedLayer",
+        "recommendedTrigger",
+        "mobileSafe",
+        "options"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "description": "Unique kebab-case preset identifier."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Human-readable preset display name."
+        },
+        "category": {
+          "$ref": "#/$defs/PresetCategory"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Concise visual and use-case description."
+        },
+        "tags": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Searchable lowercase tags describing aesthetics, motion, and UI contexts."
+        },
+        "recommendedLayer": {
+          "$ref": "#/$defs/AttachLayer"
+        },
+        "recommendedTrigger": {
+          "$ref": "#/$defs/AttachTrigger"
+        },
+        "mobileSafe": {
+          "type": "boolean",
+          "description": "Whether the preset is tuned for smooth 60fps performance on mobile GPUs/CPUs."
+        },
+        "options": {
+          "$ref": "#/$defs/ParticleOptions"
+        }
+      }
+    }
+  }
+}

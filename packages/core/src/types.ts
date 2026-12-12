@@ -1,0 +1,272 @@
+export type PatternName =
+  // 2D Ambient & Weather
+  | 'snow'
+  | 'rain'
+  | 'fireflies'
+  | 'confetti'
+  | 'dust'
+  | 'bubbles'
+  | 'petals'
+  | 'embers'
+  | 'aurora'
+  | 'fog'
+  // 2D Dynamic & Geometric
+  | 'wave'
+  | 'vortex'
+  | 'fountain'
+  | 'constellation'
+  | 'flowfield'
+  | 'matrix'
+  | 'ripples'
+  | 'border-orbit'
+  // Perspective 3D
+  | 'stars'
+  | 'galaxy'
+  | 'sphere'
+  | 'helix'
+  | 'tunnel'
+  | 'torus'
+  | 'cube'
+  | 'dna'
+  // Event & Burst Kernels
+  | 'burst'
+  | 'fireworks'
+  | 'sparkle-pop'
+  | 'shockwave'
+  | (string & {});
+
+export type ParticleShape =
+  | 'circle'
+  | 'glow'
+  | 'ring'
+  | 'star'
+  | 'diamond'
+  | 'square'
+  | 'triangle'
+  | 'hex'
+  | 'streak'
+  | 'confetti'
+  | 'spark'
+  | 'heart';
+
+export type InteractionMode =
+  | 'none'
+  | 'repel'
+  | 'attract'
+  | 'connect'
+  | 'vortex'
+  | 'orbit'
+  | 'bubble'
+  | 'pulse'
+  | 'scatter';
+
+export type BlendMode = 'source-over' | 'lighter' | 'screen' | 'multiply';
+export type RendererKind = 'canvas2d' | 'webgl' | 'auto';
+export type AttachLayer = 'background' | 'foreground' | 'overlay' | 'border';
+export type AttachTrigger = 'always' | 'hover' | 'click' | 'focus' | 'visible' | 'scroll';
+export type OverflowMode = 'clip' | 'bleed';
+
+export interface LinksOptions {
+  enabled: boolean;
+  distance: number;
+  opacity: number;
+  width: number;
+}
+
+export interface ParticleSeedPoint {
+  a: number;
+  b: number;
+  c: number;
+  d: number;
+  sizeFactor: number;
+  colorIndex: number;
+  phase: number;
+}
+
+export interface ProjectedParticle {
+  x: number;
+  y: number;
+  z: number;
+  radius: number;
+  alpha: number;
+  color: string;
+  rotation: number;
+  index: number;
+}
+
+export interface ParticleOptions {
+  /** Named preset from registered presets (merged under explicit overrides). */
+  preset?: string;
+  /** Motion kernel name (30 built-in or custom registered). */
+  pattern?: PatternName;
+  /** Visual particle shape. */
+  shape?: ParticleShape;
+  /** Particle count (0..50000). */
+  count?: number;
+  /** Animation speed multiplier (0..20). */
+  speed?: number;
+  /** Base particle radius in CSS pixels (0.1..100). */
+  size?: number;
+  /** Random size variation factor (0..1). */
+  sizeVariation?: number;
+  /** Base opacity (0..1). */
+  opacity?: number;
+  /** Nonempty array of CSS colors or CSS custom properties like var(--accent). */
+  colors?: readonly string[];
+  /** Canvas background CSS color or 'transparent'. */
+  background?: string;
+  /** Canvas composite/blend mode. */
+  blendMode?: BlendMode;
+  /** Glow halo intensity in CSS pixels (0..30). */
+  glow?: number;
+  /** Frame motion trail persistence (0..0.95). */
+  trail?: number;
+  /** Inter-particle constellation links (boolean or detailed config). */
+  links?: boolean | Partial<LinksOptions>;
+  /** Vertical gravity offset (-2..2). */
+  gravity?: number;
+  /** Organic curl/wave turbulence (0..3). */
+  turbulence?: number;
+  /** Pattern spatial extent (0.1..5). */
+  spread?: number;
+  /** 3D Y-axis rotation speed in radians/sec (-10..10). */
+  rotation?: number;
+  /** Perspective camera distance (100..5000). */
+  perspective?: number;
+  /** Pointer interaction radius in CSS pixels (0..500). */
+  interaction?: number;
+  /** Pointer interaction mode. */
+  interactionMode?: InteractionMode;
+  /** Pointer interaction multiplier (0..5). */
+  interactionStrength?: number;
+  /** Maximum device pixel ratio cap (0.5..4). */
+  pixelRatio?: number;
+  /** Optional integer seed for 100% deterministic particle layout. */
+  seed?: number | null;
+  /** Freeze animation and suppress pointer effects when OS requests reduced motion. */
+  respectReducedMotion?: boolean;
+  /** Automatically pause rendering when canvas is scrolled out of the viewport. */
+  autoPauseOffscreen?: boolean;
+  /** Automatically dial back DPR/density if frame times exceed budget. */
+  adaptiveFps?: boolean;
+  /** Maximum target frames per second (15..240). */
+  maxFps?: number;
+  /** Rendering backend ('canvas2d' | 'webgl' | 'auto'). */
+  renderer?: RendererKind;
+  /** Start animating immediately on construction. */
+  autoStart?: boolean;
+}
+
+export interface NormalizedParticleOptions {
+  preset?: string;
+  pattern: PatternName;
+  shape: ParticleShape;
+  count: number;
+  speed: number;
+  size: number;
+  sizeVariation: number;
+  opacity: number;
+  colors: string[];
+  background: string;
+  blendMode: BlendMode;
+  glow: number;
+  trail: number;
+  links: LinksOptions;
+  gravity: number;
+  turbulence: number;
+  spread: number;
+  rotation: number;
+  perspective: number;
+  interaction: number;
+  interactionMode: InteractionMode;
+  interactionStrength: number;
+  pixelRatio: number;
+  seed: number | null;
+  respectReducedMotion: boolean;
+  autoPauseOffscreen: boolean;
+  adaptiveFps: boolean;
+  maxFps: number;
+  renderer: RendererKind;
+  autoStart: boolean;
+}
+
+export interface AttachOptions extends ParticleOptions {
+  /** Stacking layer relative to the host element. */
+  layer?: AttachLayer;
+  /** Activation trigger for element-attached particles. */
+  trigger?: AttachTrigger;
+  /** Whether particles clip inside the element bounds or bleed beyond them. */
+  overflow?: OverflowMode;
+  /** Optional explicit CSS z-index for the managed canvas. */
+  zIndex?: number;
+  /** Extra padding in CSS pixels around element when overflow is 'bleed'. */
+  bleedPadding?: number;
+  /** Burst duration in milliseconds when trigger is 'click' or 'focus'. */
+  burstDuration?: number;
+}
+
+export interface BurstOptions extends ParticleOptions {
+  /** Number of particles in the one-shot burst (default 36). */
+  count?: number;
+  /** Duration of the burst in milliseconds (default 1100). */
+  duration?: number;
+  /** Origin coordinates in viewport pixels (inferred automatically if an Element is passed). */
+  origin?: { x: number; y: number };
+}
+
+export interface ParticleMetrics {
+  fps: number;
+  frameTimeMs: number;
+  particleCount: number;
+  renderer: 'canvas2d' | 'webgl';
+  running: boolean;
+  visible: boolean;
+  reducedMotion: boolean;
+}
+
+export type PatternKernel = (
+  point: ParticleSeedPoint,
+  time: number,
+  spread: number,
+  options: NormalizedParticleOptions
+) => [number, number, number];
+
+export interface ParticleRenderer {
+  readonly kind: 'canvas2d' | 'webgl';
+  resize(width: number, height: number, pixelRatio: number): void;
+  render(
+    particles: readonly ProjectedParticle[],
+    options: NormalizedParticleOptions,
+    width: number,
+    height: number,
+    pointer: readonly [number, number] | null,
+    resolvedColors: readonly string[],
+    resolvedBackground: string
+  ): void;
+  clear(width: number, height: number): void;
+  destroy(): void;
+}
+
+export type RendererFactory = (canvas: HTMLCanvasElement) => ParticleRenderer | null;
+
+export type PresetCategory =
+  | 'ambient'
+  | 'cosmic-3d'
+  | 'weather'
+  | 'ui-bursts'
+  | 'geometric-cyber'
+  | 'organic-fluid'
+  | 'festive'
+  | 'cursor-scroll';
+
+export interface PresetDefinition {
+  id: string;
+  name: string;
+  category: PresetCategory;
+  description: string;
+  tags: readonly string[];
+  recommendedLayer: AttachLayer;
+  recommendedTrigger: AttachTrigger;
+  mobileSafe: boolean;
+  options: ParticleOptions;
+}

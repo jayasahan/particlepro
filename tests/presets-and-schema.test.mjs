@@ -1,0 +1,224 @@
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import {
+  Particles,
+  patterns,
+  shapes,
+  interactions,
+  blendModes,
+  renderers,
+  normalizeOptions,
+  position,
+  listRegisteredPresets,
+} from 'particlepro';
+import {
+  allPresets,
+  presetCategories,
+  presetsById,
+  presetOptionsMap,
+  getPreset,
+  getPresetsByCategory,
+  searchPresets,
+  composePresets,
+} from 'particlepro/presets';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const REPO_ROOT = path.resolve(__dirname, '..');
+const SCHEMA_PATH = path.join(
+  REPO_ROOT,
+  'packages',
+  'particlepro',
+  'schema',
+  'preset.schema.json'
+);
+
+const KEBAB_CASE_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const EXPECTED_CATEGORIES = [
+  'ambient',
+  'cosmic-3d',
+  'weather',
+  'ui-bursts',
+  'geometric-cyber',
+  'organic-fluid',
+  'festive',
+  'cursor-scroll',
+];
+
+describe('ParticlePro Presets & JSON Schema', () => {
+  it('ships 168 presets across all 8 populated categories with 100% unique kebab-case IDs and display names', () => {
+    assert.ok(allPresets.length >= 160, `expected >= 160 presets, got ${allPresets.length}`);
+    assert.equal(allPresets.length, 168, `expected exact preset count 168, got ${allPresets.length}`);
+    assert.equal(presetCategories.length, 8, 'expected 8 preset categories');
+
+    const categoryIds = presetCategories.map((c) => c.id);
+    assert.deepEqual(categoryIds, EXPECTED_CATEGORIES);
+
+    let categoryTotal = 0;
+    for (const meta of presetCategories) {
+      const items = getPresetsByCategory(meta.id);
+      assert.ok(items.length > 0, `category "${meta.id}" must be populated`);
+      assert.equal(
+        items.length,
+        meta.count,
+        `category "${meta.id}" meta.count (${meta.count}) must match items.length (${items.length})`
+      );
+      categoryTotal += items.length;
+    }
+    assert.equal(categoryTotal, allPresets.length, 'category counts must sum to allPresets.length');
+
+    const seenIds = new Set();
+    const seenNames = new Set();
+
+    for (const preset of allPresets) {
+      assert.match(
+        preset.id,
+        KEBAB_CASE_RE,
+        `preset id "${preset.id}" must be valid kebab-case`
+      );
+      assert.equal(seenIds.has(preset.id), false, `duplicate preset id: ${preset.id}`);
+      seenIds.add(preset.id);
+
+      assert.equal(typeof preset.name, 'string');
+      assert.ok(preset.name.trim().length > 0, `preset "${preset.id}" must have a non-empty name`);
+      assert.equal(
+        seenNames.has(preset.name),
+        false,
+        `duplicate preset display name: "${preset.name}"`
+      );
+      seenNames.add(preset.name);
+
+      assert.ok(
+        EXPECTED_CATEGORIES.includes(preset.category),
+        `preset "${preset.id}" has unexpected category "${preset.category}"`
+      );
+      assert.equal(typeof preset.description, 'string');
+      assert.ok(preset.description.trim().length > 0);
+      assert.ok(Array.isArray(preset.tags) && preset.tags.length > 0);
+      assert.equal(typeof preset.mobileSafe, 'boolean');
+      assert.equal(presetsById[preset.id], preset);
+    }
+
+    assert.equal(Object.keys(presetOptionsMap).length, allPresets.length);
+  });
+
+  it('registers all 168 presets and validates every preset via normalizeOptions() + finite pattern evaluation with zero throws', () => {
+    Particles.registerPresets(presetOptionsMap);
+
+    const registeredIds = new Set(listRegisteredPresets());
+    for (const preset of allPresets) {
+      assert.ok(registeredIds.has(preset.id), `preset "${preset.id}" was not registered`);
+
+      // Must normalize cleanly with zero throws
+      const normalized = normalizeOptions({ preset: preset.id });
+      assert.equal(normalized.preset, preset.id);
+      assert.ok(normalized.colors.length > 0);
+
+      // Override merging must preserve preset properties while overriding count
+      const overridden = normalizeOptions({ preset: preset.id, count: 17 });
+      assert.equal(overridden.count, 17);
+      assert.equal(overridden.pattern, normalized.pattern);
+
+      // Verify pattern evaluation for this preset produces finite coordinates
+      const pt = { a: 0.37, b: 0.71, c: 0.23, d: 0.89, sizeFactor: 0.5, colorIndex: 0, phase: 1.2 };
+      for (const t of [0, 1.5, 100]) {
+        const [x, y, z] = position(normalized.pattern, pt, t, normalized.spread, normalized);
+        assert.ok(
+          Number.isFinite(x) && Number.isFinite(y) && Number.isFinite(z),
+          `preset "${preset.id}" (pattern=${normalized.pattern}) produced non-finite coords at t=${t}`
+        );
+      }
+    }
+  });
+
+  it('parses packages/particlepro/schema/preset.schema.json and matches runtime enum exports 1:1', () => {
+    const raw = fs.readFileSync(SCHEMA_PATH, 'utf8');
+    const schema = JSON.parse(raw);
+
+    assert.equal(schema.$schema, 'https://json-schema.org/draft/2020-12/schema');
+    assert.ok(schema.$defs, 'schema must define $defs');
+
+    assert.deepEqual(
+      schema.$defs.PatternName.enum,
+      [...patterns],
+      'schema PatternName enum must match runtime patterns 1:1'
+    );
+    assert.deepEqual(
+      schema.$defs.ParticleShape.enum,
+      [...shapes],
+      'schema ParticleShape enum must match runtime shapes 1:1'
+    );
+    assert.deepEqual(
+      schema.$defs.InteractionMode.enum,
+      [...interactions],
+      'schema InteractionMode enum must match runtime interactions 1:1'
+    );
+    assert.deepEqual(
+      schema.$defs.BlendMode.enum,
+      [...blendModes],
+      'schema BlendMode enum must match runtime blendModes 1:1'
+    );
+    assert.deepEqual(
+      schema.$defs.RendererKind.enum,
+      [...renderers],
+      'schema RendererKind enum must match runtime renderers 1:1'
+    );
+    assert.deepEqual(
+      schema.$defs.PresetCategory.enum,
+      presetCategories.map((c) => c.id),
+      'schema PresetCategory enum must match presetCategories 1:1'
+    );
+
+    // Every preset's recommendedLayer and recommendedTrigger must also be valid schema enum values
+    const validLayers = new Set(schema.$defs.AttachLayer.enum);
+    const validTriggers = new Set(schema.$defs.AttachTrigger.enum);
+    for (const preset of allPresets) {
+      assert.ok(
+        validLayers.has(preset.recommendedLayer),
+        `preset "${preset.id}" recommendedLayer "${preset.recommendedLayer}" not in schema`
+      );
+      assert.ok(
+        validTriggers.has(preset.recommendedTrigger),
+        `preset "${preset.id}" recommendedTrigger "${preset.recommendedTrigger}" not in schema`
+      );
+    }
+  });
+
+  it('supports getPreset(), getPresetsByCategory(), searchPresets(), and composePresets()', () => {
+    const sample = allPresets[0];
+    assert.equal(getPreset(sample.id), sample);
+    assert.equal(getPreset('non-existent-preset-id'), undefined);
+
+    const cosmic = getPresetsByCategory('cosmic-3d');
+    assert.ok(cosmic.length > 0);
+    assert.ok(cosmic.every((p) => p.category === 'cosmic-3d'));
+
+    // Keyword search across name / tags / pattern
+    const galaxyHits = searchPresets('galaxy');
+    assert.ok(galaxyHits.length > 0, 'expected searchPresets("galaxy") to find results');
+
+    // Filtered search by category + mobileSafe + layer
+    const filtered = searchPresets('', {
+      category: 'ui-bursts',
+      mobileSafe: true,
+    });
+    assert.ok(filtered.length > 0, 'expected mobileSafe ui-bursts presets');
+    assert.ok(
+      filtered.every((p) => p.category === 'ui-bursts' && p.mobileSafe === true)
+    );
+
+    const layerFiltered = searchPresets('', { layer: 'background' });
+    assert.ok(layerFiltered.length > 0);
+    assert.ok(layerFiltered.every((p) => p.recommendedLayer === 'background'));
+
+    // composePresets merges cleanly without mutating inputs
+    const base = allPresets[0];
+    const origCount = base.options.count;
+    const composed = composePresets(base, { count: 77, glow: 8 });
+    assert.equal(composed.count, 77);
+    assert.equal(composed.glow, 8);
+    assert.equal(base.options.count, origCount, 'composePresets must not mutate input preset');
+  });
+});

@@ -1,0 +1,256 @@
+# ParticlePro (`particlepro`)
+
+**Particle effects for any interface. Any element. Any layer. Any stack.**
+
+A zero-dependency, SSR-safe UI particle effects engine that attaches to **any DOM element** (heroes, cards, buttons, inputs, modals, sections) on **any stacking layer** (`background`, `foreground`, `overlay`, `border`) with **30 procedural motion kernels**, **12 shapes**, **160+ curated presets**, **Canvas 2D + opt-in WebGL2**, native **`<particle-pro>`** Web Components, declarative **`data-particles`** HTML, first-party **React / Vue / Svelte** adapters, and a distributable **AI Agent Skill**.
+
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Zero Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](packages/particlepro/package.json)
+[![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6.svg)](packages/core/src/types.ts)
+
+---
+
+## Why ParticlePro?
+
+| Capability | **ParticlePro** | tsParticles | particles.js | canvas-confetti | Vanta.js |
+| --- | --- | --- | --- | --- | --- |
+| **Runtime dependencies** | **0** | Multiple modular packages | 0 (unmaintained) | 0 | Three.js / p5.js required |
+| **Attach to any element + layer (`background`/`foreground`/`overlay`/`border`)** | **Built-in (`Particles.attach`)** | Manual container CSS | Manual container CSS | Viewport only | Background only |
+| **Triggers (`always`, `hover`, `click`, `focus`, `visible`, `scroll`)** | **Built-in** | Partial | No | Click via manual call | No |
+| **Overflow bleed beyond rounded buttons/cards** | **Built-in (`overflow: 'bleed'`)** | No | No | Viewport only | No |
+| **One-shot UI bursts (`Particles.burst`)** | **Built-in** | Separate confetti plugin | No | Confetti only | No |
+| **30 built-in 2D + 3D patterns & 160+ curated presets** | **Built-in (tree-shakeable)** | Separate preset bundles | 1 network pattern | Confetti bursts | ~12 WebGL shaders |
+| **Canvas 2D + opt-in WebGL2 GPU mode** | **Both (`canvas2d` / `webgl` / `auto`)** | Canvas 2D | Canvas 2D | Canvas 2D | WebGL only (Three.js) |
+| **Zero-JS `<particle-pro>` & `data-particles` HTML** | **Built-in** | No | No | No | No |
+| **React / Vue / Svelte adapters in one package** | **Subpath exports (`particlepro/*`)** | Separate npm packages | Community wrappers | Manual | Manual |
+| **Accessibility (`prefers-reduced-motion`, offscreen pause, adaptive FPS)** | **On by default** | Configurable | No | `disableForReducedMotion` | Manual |
+| **AI-Agent ready (`SKILL.md`, JSON Schema, Studio export)** | **Built-in** | No | No | No | No |
+
+---
+
+## Quickstart
+
+### Install via npm
+
+```bash
+npm install particlepro
+```
+
+### 1. Vanilla JS / TypeScript (`Particles.attach` & `Particles.burst`)
+
+```ts
+import { Particles } from 'particlepro';
+import { presetOptionsMap } from 'particlepro/presets';
+
+// Register the 160+ curated presets once at startup
+Particles.registerPresets(presetOptionsMap);
+
+// Attach to any element on any layer with automatic resize, offscreen pause & reduced motion
+const hero = Particles.attach('#hero-section', {
+  preset: 'saas-aurora-drift',
+  layer: 'background',        // 'background' | 'foreground' | 'overlay' | 'border'
+  trigger: 'visible',         // 'always' | 'hover' | 'click' | 'focus' | 'visible' | 'scroll'
+  overflow: 'clip',           // 'clip' | 'bleed'
+  background: 'transparent',
+  colors: ['var(--accent)', '#818cf8', '#ffffff'],
+});
+
+// Fire a self-cleaning celebration burst from any button or { x, y } point
+document.querySelector('#launch-btn')?.addEventListener('click', (event) => {
+  Particles.burst(event.currentTarget as HTMLElement, {
+    pattern: 'confetti',
+    shape: 'confetti',
+    count: 42,
+    duration: 1100,
+    colors: ['#6366f1', '#22d3ee', '#f59e0b', '#ec4899'],
+  });
+});
+
+// Update live or tear down cleanly on route change
+hero.configure({ speed: 0.7 });
+hero.destroy();
+```
+
+### 2. 1-Line Plain HTML / CDN (`data-particles` & `<particle-pro>`)
+
+Works with zero build step in plain HTML, Django, Laravel, Rails, WordPress, or static sites. Pin an exact or major version in production:
+
+```html
+<!-- Attach directly to any existing element with data-particles -->
+<section
+  class="hero"
+  data-particles="saas-aurora-drift"
+  data-particles-layer="background"
+  data-particles-trigger="visible"
+  data-particles-background="transparent"
+>
+  <h1>Any element. Any layer. Any stack.</h1>
+</section>
+
+<!-- Or use the native <particle-pro> Web Component -->
+<particle-pro preset="crystal-fibonacci-sphere" layer="background" trigger="visible">
+  <div class="card-content">Interactive 3D backdrop</div>
+</particle-pro>
+
+<!-- Auto-registers presets, WebGL2, <particle-pro>, and data-particles -->
+<script src="https://cdn.jsdelivr.net/npm/particlepro@1/dist/browser.global.js" defer></script>
+```
+
+> Also available on UNPKG: `https://unpkg.com/particlepro@1/dist/browser.global.js`.
+
+### 3. React & Next.js (`particlepro/react`)
+
+SSR-safe and React 18/19 StrictMode-safe (add `'use client'` in Next.js App Router):
+
+```tsx
+'use client';
+
+import { ParticlePro, useParticleBurst } from 'particlepro/react';
+
+export function Hero() {
+  const burst = useParticleBurst();
+
+  return (
+    <ParticlePro
+      as="section"
+      preset="saas-aurora-drift"
+      layer="background"
+      trigger="visible"
+      background="transparent"
+      className="relative min-h-[60vh] flex items-center justify-center"
+    >
+      <button
+        type="button"
+        onClick={(e) =>
+          burst(e.currentTarget, { pattern: 'sparkle-pop', shape: 'star', count: 32 })
+        }
+      >
+        Celebrate
+      </button>
+    </ParticlePro>
+  );
+}
+```
+
+### 4. Vue 3 & Nuxt (`particlepro/vue`)
+
+```vue
+<script setup lang="ts">
+import { ParticlePro } from 'particlepro/vue';
+</script>
+
+<template>
+  <ParticlePro
+    preset="velvet-dust-motes"
+    layer="background"
+    trigger="visible"
+    background="transparent"
+    class="relative min-h-[360px]"
+  >
+    <div class="relative z-10 p-8">Vue 3 + ParticlePro</div>
+  </ParticlePro>
+</template>
+```
+
+### 5. Svelte 4 / 5 & SvelteKit (`particlepro/svelte`)
+
+```svelte
+<script lang="ts">
+  import { particles } from 'particlepro/svelte';
+</script>
+
+<section
+  class="hero"
+  use:particles={{
+    preset: 'spiral-galaxy-core',
+    layer: 'background',
+    trigger: 'visible',
+    background: 'transparent',
+  }}
+>
+  <h1>Svelte + ParticlePro</h1>
+</section>
+```
+
+### 6. WebGL2 GPU Mode (`particlepro/webgl`)
+
+Canvas 2D is the lightweight default for typical UI effects (`<= 600` particles). Register the opt-in zero-dependency WebGL2 instanced renderer when you want `1,000–50,000` particles with automatic Canvas 2D fallback:
+
+```ts
+import { Particles } from 'particlepro';
+import { registerWebGLRenderer } from 'particlepro/webgl';
+
+registerWebGLRenderer(Particles);
+
+const scene = Particles.attach('#gpu-hero', {
+  pattern: 'galaxy',
+  shape: 'glow',
+  count: 5000,
+  renderer: 'auto', // Uses WebGL2 when supported, falls back to Canvas 2D
+  layer: 'background',
+  trigger: 'visible',
+});
+```
+
+---
+
+## Subpath Exports & Bundle Size Budgets
+
+Import only what you need — every subpath is tree-shakeable ESM + CJS with strict TypeScript declarations.
+
+> **Note:** Target budgets below are engineering ceilings; exact measured sizes for each release are generated by `npm run build` and verified in CI via `npm run check:pack`.
+
+| Subpath | Contents | Target Gzip Budget |
+| --- | --- | --- |
+| `particlepro` | Core engine (`Particles`, `attach`, `burst`, 30 patterns, 12 shapes, Canvas 2D) | `< 12 KB` |
+| `particlepro/presets` | 160+ presets, palettes, `getPreset`, `searchPresets`, `getPresetsByCategory` | `< 10 KB` (tree-shakeable) |
+| `particlepro/webgl` | Zero-dependency WebGL2 instanced GPU renderer plugin | `< 5 KB` |
+| `particlepro/elements` | Native `<particle-pro>` Web Component & `data-particles` auto-boot | `< 4 KB` |
+| `particlepro/react` | React 18/19 SSR-safe component & hooks | `< 3 KB` (excl. peer `react`) |
+| `particlepro/vue` | Vue 3 component & composable | `< 3 KB` (excl. peer `vue`) |
+| `particlepro/svelte` | Svelte 4/5 action (`use:particles`) | `< 2 KB` (excl. peer `svelte`) |
+| `particlepro/browser` | All-in-one CDN global script (`dist/browser.global.js`) | `< 28 KB` |
+| `particlepro/schema` | Machine-readable JSON Schema (`schema/preset.schema.json`) | Static JSON |
+| `particlepro/skill` | Distributable AI Agent Skill (`skills/particlepro/SKILL.md`) | Static Markdown |
+
+---
+
+## Patterns, Shapes & Interactions
+
+- **30 Built-In Patterns**:
+  - **2D Ambient & Weather (10)**: `snow`, `rain`, `fireflies`, `confetti`, `dust`, `bubbles`, `petals`, `embers`, `aurora`, `fog`
+  - **2D Dynamic & Geometric (8)**: `wave`, `vortex`, `fountain`, `constellation`, `flowfield`, `matrix`, `ripples`, `border-orbit`
+  - **Perspective 3D (8)**: `stars`, `galaxy`, `sphere`, `helix`, `tunnel`, `torus`, `cube`, `dna`
+  - **Event & Burst Kernels (4)**: `burst`, `fireworks`, `sparkle-pop`, `shockwave`
+  - Plus custom user-registered kernels (`Particles.registerPattern(...)`)
+- **12 Shapes**: `circle`, `glow`, `ring`, `star`, `diamond`, `square`, `triangle`, `hex`, `streak`, `confetti`, `spark`, `heart`
+- **9 Pointer Interactions**: `none`, `repel`, `attract`, `connect`, `vortex`, `orbit`, `bubble`, `pulse`, `scatter`
+- **Accessibility & Performance Built In**:
+  - `respectReducedMotion: true` (default) freezes motion & suppresses pointer effects when OS requests reduced motion
+  - `autoPauseOffscreen: true` (default) pauses rendering via `IntersectionObserver` when scrolled out of view
+  - `adaptiveFps: true` (default) scales DPR/budget gracefully on constrained devices
+  - `aria-hidden="true"` and non-blocking `pointer-events: none` on decorative layers
+
+---
+
+## AI-Agent Ready
+
+ParticlePro is engineered from day one for AI coding agents (**Antigravity**, **Claude Code**, **Cursor**, **Codex**, **GitHub Copilot**):
+
+- **Distributable Agent Skill**: [`skills/particlepro/SKILL.md`](skills/particlepro/SKILL.md) (also exported from the npm package at `particlepro/skill`) with copy-paste framework & CMS recipes in [`skills/particlepro/references/integration-recipes.md`](skills/particlepro/references/integration-recipes.md).
+- **JSON Schema & Preset Catalog**: Machine-readable validation schema exported at `particlepro/schema` (`schema/preset.schema.json`) so agents generate valid options every time.
+- **ParticlePro Studio "Copy for AI Agent"**: Design an effect visually in the Studio, click **Copy for AI Agent**, and paste the structured JSON directly into your coding agent — it knows how to install `particlepro`, wire the exact layer/trigger/preset, and enforce SSR + reduced-motion safeguards.
+- **LLM Documentation Endpoints**: `llms.txt` and `llms-full.txt` hosted on the ParticlePro documentation site for instant agent ingestion.
+
+---
+
+## Documentation & Community
+
+- [Integration Guide](docs/INTEGRATION.md) — layouts, lifecycles, troubleshooting, and deployment
+- [Publishing & Release Guide](docs/PUBLISHING.md) — npm 2FA/provenance, jsDelivr/UNPKG verification, and Vercel deployment
+- [AI Agent Skill](skills/particlepro/SKILL.md) & [Integration Recipes](skills/particlepro/references/integration-recipes.md)
+- [Contributing Guide](CONTRIBUTING.md) — monorepo workflow, adding presets, and PR checklist
+- [Changelog](CHANGELOG.md) — version history and release notes
+- [Security Policy](SECURITY.md) — private vulnerability reporting and npm provenance verification
+- [Code of Conduct](CODE_OF_CONDUCT.md) — Contributor Covenant v2.1
+- [MIT License](LICENSE) — Copyright © 2026 [Jayasahan Hansana](https://github.com/jayasahan)

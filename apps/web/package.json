@@ -1,0 +1,22 @@
+{
+  "name": "@particlepro/web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Official ParticlePro Interactive Studio, Live WebGL2 Benchmark, Documentation & AI-Agent Ready Site",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node serve.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "particlepro": "*",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@rollup/plugin-commonjs": "^28.0.3",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0"
+  }
+}

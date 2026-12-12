@@ -1,0 +1,457 @@
+import type {
+  NormalizedParticleOptions,
+  ParticleSeedPoint,
+  PatternKernel,
+  PatternName,
+} from './types';
+
+const TAU = Math.PI * 2;
+const wrap = (n: number): number => ((n % 1) + 1) % 1;
+
+interface RegisteredPattern {
+  kernel: PatternKernel;
+  is3d: boolean;
+}
+
+const customPatterns = new Map<string, RegisteredPattern>();
+
+function builtinPosition(
+  pattern: PatternName,
+  p: ParticleSeedPoint,
+  time: number,
+  spread: number,
+  gravity: number,
+  turbulence: number
+): [number, number, number] {
+  const a = p.a * TAU;
+  const t = time;
+  const d = p.d ?? p.c;
+  const phase = p.phase ?? a;
+  const r = Math.sqrt(Math.max(0, p.b)) * spread;
+  const g = gravity;
+  const turb = turbulence;
+
+  let x = 0;
+  let y = 0;
+  let z = 0;
+
+  switch (pattern) {
+    // ── 2D Ambient & Weather ──────────────────────────────────────
+    case 'snow': {
+      x =
+        wrap(
+          p.a +
+            Math.sin(t * 0.9 + p.c * 9) * 0.04 +
+            Math.cos(t * 0.4 + d * 6) * 0.02
+        ) *
+          2 -
+        1;
+      y = wrap(p.b + t * (0.05 + d * 0.04 + g * 0.04)) * 2 - 1;
+      break;
+    }
+    case 'rain': {
+      x = wrap(p.a + t * 0.08) * 2 - 1;
+      y = wrap(p.b + t * (0.55 + d * 0.25 + g * 0.12)) * 2 - 1;
+      break;
+    }
+    case 'fireflies': {
+      x =
+        Math.sin(a + t * (0.22 + d * 0.14)) * r +
+        Math.cos(t * 0.5 + p.c * TAU) * 0.12;
+      y =
+        Math.cos(p.c * TAU + t * (0.28 + p.a * 0.12)) * r +
+        Math.sin(t * 0.4 + d * TAU) * 0.12 +
+        g * 0.12;
+      break;
+    }
+    case 'confetti': {
+      x = wrap(p.a + Math.sin(t * 1.8 + a) * 0.08) * 2 - 1;
+      y = wrap(p.b + t * (0.14 + d * 0.08 + g * 0.06)) * 2 - 1;
+      break;
+    }
+    case 'dust': {
+      x =
+        wrap(
+          p.a +
+            t * 0.014 * (p.c - 0.5) +
+            Math.sin(t * 0.35 + d * TAU) * 0.03
+        ) *
+          2 -
+        1;
+      y =
+        wrap(
+          p.b +
+            t * (0.012 * (d - 0.5) + g * 0.02) +
+            Math.cos(t * 0.3 + a) * 0.03
+        ) *
+          2 -
+        1;
+      break;
+    }
+    case 'bubbles': {
+      x = wrap(p.a + Math.sin(t * 1.4 + p.c * TAU) * 0.05) * 2 - 1;
+      y = wrap(p.b - t * (0.07 + d * 0.06) + t * g * 0.04) * 2 - 1;
+      break;
+    }
+    case 'petals': {
+      x =
+        wrap(
+          p.a + t * 0.045 + Math.sin(t * 1.1 + p.c * TAU) * 0.07
+        ) *
+          2 -
+        1;
+      y =
+        wrap(
+          p.b +
+            t * (0.07 + d * 0.04 + g * 0.04) +
+            Math.sin(t * 2.2 + a) * 0.025
+        ) *
+          2 -
+        1;
+      break;
+    }
+    case 'embers': {
+      x =
+        wrap(
+          p.a +
+            Math.sin(t * 2.4 + p.c * 12) * 0.06 +
+            (d - 0.5) * 0.08 * Math.sin(t * 1.3 + phase)
+        ) *
+          2 -
+        1;
+      y = wrap(p.b - t * (0.12 + d * 0.14) + t * g * 0.05) * 2 - 1;
+      break;
+    }
+    case 'aurora': {
+      const band = (Math.floor(p.c * 3) - 1) * 0.24;
+      const curtain =
+        Math.sin(p.a * TAU * 1.5 + t * 0.45 + p.c * 4) * 0.24 +
+        Math.cos(p.a * TAU * 3 - t * 0.3 + d * 2) * 0.08;
+      x = (p.a * 2 - 1) * spread;
+      y = band + curtain + (p.b - 0.5) * 0.34 + g * 0.1;
+      break;
+    }
+    case 'fog': {
+      x = wrap(p.a + t * (0.018 + p.c * 0.016)) * 2 - 1;
+      y =
+        (p.b * 1.6 - 0.8) * spread +
+        Math.sin(t * 0.25 + a) * 0.08 +
+        g * 0.08;
+      break;
+    }
+
+    // ── 2D Dynamic & Geometric ────────────────────────────────────
+    case 'wave': {
+      x = (p.a * 2 - 1) * spread;
+      y =
+        (Math.sin(a * 3 + t) * 0.3 +
+          Math.cos(a * 1.5 - t * 0.6) * 0.08 +
+          (p.b - 0.5) * 0.22) *
+          spread +
+        g * 0.12;
+      break;
+    }
+    case 'vortex': {
+      const ang = a + t * 0.9 + r * 7.5;
+      x = Math.cos(ang) * r;
+      y = Math.sin(ang) * r + g * 0.08;
+      break;
+    }
+    case 'fountain': {
+      const age = wrap(p.b + t * 0.32);
+      const grav = 4 + g * 1.2;
+      x = (p.a - 0.5) * age * 2 * spread;
+      y = 0.9 - 4 * age + grav * age * age * 0.95;
+      break;
+    }
+    case 'constellation': {
+      x =
+        (wrap(p.a + t * 0.015 * Math.cos(p.c * TAU)) * 2 - 1) * spread;
+      y =
+        (wrap(p.b + t * (0.015 * Math.sin(p.c * TAU) + g * 0.01)) * 2 -
+          1) *
+        spread;
+      break;
+    }
+    case 'flowfield': {
+      const age = wrap(p.c + t * 0.08);
+      const bx = (p.a * 2 - 1) * spread;
+      const by = (p.b * 2 - 1) * spread;
+      const curl =
+        Math.sin(bx * 2.4 + t * 0.35) *
+          Math.cos(by * 2.4 - t * 0.25) *
+          TAU +
+        Math.cos((bx - by) * 1.6 + t * 0.2) * 1.4;
+      const drift = age * 0.45 * spread;
+      x = wrap((bx + Math.cos(curl) * drift + 1) * 0.5) * 2 - 1;
+      y =
+        wrap((by + Math.sin(curl) * drift + g * age * 0.12 + 1) * 0.5) *
+          2 -
+        1;
+      break;
+    }
+    case 'matrix': {
+      const cols = 28;
+      const col = Math.min(cols - 1, Math.floor(p.a * cols));
+      const colSpeed = 0.18 + ((col * 17) % 11) * 0.025;
+      x = (((col + 0.5) / cols) * 2 - 1) * spread;
+      y = wrap(p.b + t * (colSpeed + g * 0.08)) * 2 - 1;
+      break;
+    }
+    case 'ripples': {
+      const ring = wrap(p.b + t * 0.22);
+      const radius = ring * spread;
+      const wobble = Math.sin(a * 6 + t * 2) * 0.02 * ring;
+      x = Math.cos(a) * (radius + wobble);
+      y = Math.sin(a) * (radius + wobble) + g * 0.06;
+      break;
+    }
+    case 'border-orbit': {
+      const perim = wrap(p.a + t * (0.08 + d * 0.04));
+      const s = Math.min(0.98, 0.94 * spread);
+      const jitter = (p.b - 0.5) * 0.04;
+      const side = perim * 4;
+      if (side < 1) {
+        x = -s + side * 2 * s;
+        y = -s + jitter;
+      } else if (side < 2) {
+        x = s + jitter;
+        y = -s + (side - 1) * 2 * s;
+      } else if (side < 3) {
+        x = s - (side - 2) * 2 * s;
+        y = s + jitter;
+      } else {
+        x = -s + jitter;
+        y = s - (side - 3) * 2 * s;
+      }
+      break;
+    }
+
+    // ── Perspective 3D ────────────────────────────────────────────
+    case 'stars': {
+      x = (p.a * 2 - 1) * spread;
+      y = (p.b * 2 - 1) * spread;
+      z = (p.c * 2 - 1) * spread;
+      break;
+    }
+    case 'galaxy': {
+      const arm = Math.floor(p.a * 3) * (TAU / 3);
+      const dist = Math.pow(Math.max(0, p.b), 0.7) * spread;
+      const angle = arm + dist * 4.5 + (d - 0.5) * 0.5 + t * 0.18;
+      x = Math.cos(angle) * dist;
+      y = (p.c - 0.5) * 0.18 * (1.2 - dist * 0.35);
+      z = Math.sin(angle) * dist;
+      break;
+    }
+    case 'sphere': {
+      const sy = p.b * 2 - 1;
+      const rad = Math.sqrt(Math.max(0, 1 - sy * sy)) * spread;
+      x = Math.cos(a) * rad;
+      y = sy * spread;
+      z = Math.sin(a) * rad;
+      break;
+    }
+    case 'helix': {
+      x = Math.cos(p.a * TAU * 3 + t) * 0.55 * spread;
+      y = (p.a * 2 - 1) * spread;
+      z = Math.sin(p.a * TAU * 3 + t) * 0.55 * spread;
+      break;
+    }
+    case 'tunnel': {
+      x = Math.cos(a) * spread;
+      y = Math.sin(a) * spread;
+      z = (wrap(p.b - t * 0.18) * 2 - 1) * 2;
+      break;
+    }
+    case 'torus': {
+      const major = 0.72 * spread;
+      const minor = 0.28 * spread;
+      const u = a + t * 0.25;
+      const v = p.b * TAU + t * 0.5;
+      const ringR = major + Math.cos(v) * minor;
+      x = Math.cos(u) * ringR;
+      y = Math.sin(v) * minor;
+      z = Math.sin(u) * ringR;
+      break;
+    }
+    case 'cube': {
+      const s = 0.68 * spread;
+      if (d > 0.85) {
+        x = (p.a * 2 - 1) * s;
+        y = (p.b * 2 - 1) * s;
+        z = (p.c * 2 - 1) * s;
+      } else {
+        const edge = Math.floor(p.c * 12) % 12;
+        const u = p.a * 2 - 1;
+        const s1 = edge & 1 ? 1 : -1;
+        const s2 = edge & 2 ? 1 : -1;
+        if (edge < 4) {
+          x = u * s;
+          y = s1 * s;
+          z = s2 * s;
+        } else if (edge < 8) {
+          x = s1 * s;
+          y = u * s;
+          z = s2 * s;
+        } else {
+          x = s1 * s;
+          y = s2 * s;
+          z = u * s;
+        }
+      }
+      break;
+    }
+    case 'dna': {
+      const s = 0.48 * spread;
+      if (p.c < 0.28) {
+        const rungIdx = Math.min(13, Math.floor(p.a * 14));
+        const ry = ((rungIdx + 0.5) / 14) * 2 - 1;
+        const rAngle = ((rungIdx + 0.5) / 14) * TAU * 2.5 + t * 0.8;
+        const bridge = p.b * 2 - 1;
+        x = Math.cos(rAngle) * s * bridge;
+        y = ry * spread;
+        z = Math.sin(rAngle) * s * bridge;
+      } else {
+        const strand = p.c < 0.64 ? 0 : Math.PI;
+        const turns = p.a * TAU * 2.5 + t * 0.8;
+        x = Math.cos(turns + strand) * s;
+        y = (p.a * 2 - 1) * spread;
+        z = Math.sin(turns + strand) * s;
+      }
+      break;
+    }
+
+    // ── Event & Burst Kernels ─────────────────────────────────────
+    case 'burst': {
+      const age = wrap(p.b * 0.15 + t * 0.65);
+      const speed = (0.35 + p.c * 0.75) * spread;
+      const drag = 1 - Math.pow(1 - age, 2.4);
+      x = Math.cos(a) * speed * drag;
+      y = Math.sin(a) * speed * drag + (0.25 + g * 0.45) * age * age;
+      break;
+    }
+    case 'fireworks': {
+      const shell = Math.floor(d * 3) % 3;
+      const cx = (shell - 1) * 0.45 * spread;
+      const cy = (shell === 1 ? -0.22 : 0.05) * spread;
+      const age = wrap(t * 0.45 + shell * 0.33);
+      const velocity = (0.2 + p.b * 0.45) * spread;
+      const expand = Math.pow(age, 0.55) * velocity;
+      x = cx + Math.cos(a) * expand;
+      y = cy + Math.sin(a) * expand + (0.42 + g * 0.35) * age * age;
+      break;
+    }
+    case 'sparkle-pop': {
+      const age = wrap(p.b * 0.25 + t * 0.7);
+      const rad = Math.sin(age * Math.PI * 0.85) * (0.3 + p.c * 0.75) * spread;
+      const swirl = a + age * 0.4 * (d > 0.5 ? 1 : -1);
+      x = Math.cos(swirl) * rad;
+      y = Math.sin(swirl) * rad + g * 0.2 * age;
+      break;
+    }
+    case 'shockwave': {
+      const age = wrap(t * 0.6 + p.c * 0.08);
+      const ringR = Math.pow(age, 0.72) * 1.05 * spread;
+      const thickness = (p.b - 0.5) * 0.08 * (1 + age);
+      x = Math.cos(a) * (ringR + thickness);
+      y = Math.sin(a) * (ringR + thickness) + g * 0.06 * age;
+      break;
+    }
+
+    default: {
+      x = (p.a * 2 - 1) * spread;
+      y = (p.b * 2 - 1) * spread;
+      z = (p.c * 2 - 1) * spread;
+      break;
+    }
+  }
+
+  if (turb > 0) {
+    const amp = turb * 0.06;
+    const ox = x;
+    x += Math.sin(y * 3.1 + t * 1.4 + phase) * amp;
+    y += Math.cos(ox * 3.1 - t * 1.2 + d * TAU) * amp;
+  }
+
+  return [x, y, z];
+}
+
+/**
+ * Registers a custom motion pattern kernel usable via `options.pattern`.
+ */
+export function registerPattern(
+  name: string,
+  kernel: PatternKernel,
+  is3d = false
+): void {
+  if (typeof name !== 'string' || !name.trim()) {
+    throw new TypeError('Pattern name must be a non-empty string');
+  }
+  if (typeof kernel !== 'function') {
+    throw new TypeError('Pattern kernel must be a function');
+  }
+  if (typeof is3d !== 'boolean') {
+    throw new TypeError('is3d must be a boolean');
+  }
+  customPatterns.set(name, { kernel, is3d });
+}
+
+/**
+ * Retrieves a registered custom pattern kernel, or a built-in kernel wrapper.
+ */
+export function getPattern(name: PatternName): PatternKernel | undefined {
+  const custom = customPatterns.get(name);
+  if (custom) {
+    return custom.kernel;
+  }
+  return (point, time, spread, options) =>
+    builtinPosition(
+      name,
+      point,
+      time,
+      spread,
+      options?.gravity ?? 0,
+      options?.turbulence ?? 0
+    );
+}
+
+/**
+ * Checks whether a custom pattern with the given name has been registered.
+ */
+export function hasCustomPattern(name: string): boolean {
+  return customPatterns.has(name);
+}
+
+/**
+ * Checks whether a registered custom pattern is marked as 3D perspective.
+ */
+export function isCustom3dPattern(name: string): boolean {
+  return customPatterns.get(name)?.is3d === true;
+}
+
+/**
+ * Pure pattern geometry returning normalized [x, y, z] coordinates.
+ */
+export function position(
+  pattern: PatternName,
+  point: ParticleSeedPoint,
+  time: number,
+  spread = 1,
+  options?: NormalizedParticleOptions
+): [number, number, number] {
+  const custom = customPatterns.get(pattern);
+  if (custom) {
+    const opts =
+      options ??
+      ({ gravity: 0, turbulence: 0, spread } as NormalizedParticleOptions);
+    return custom.kernel(point, time, spread, opts);
+  }
+  return builtinPosition(
+    pattern,
+    point,
+    time,
+    spread,
+    options?.gravity ?? 0,
+    options?.turbulence ?? 0
+  );
+}

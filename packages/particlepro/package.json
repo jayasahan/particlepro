@@ -1,0 +1,143 @@
+{
+  "name": "particlepro",
+  "version": "1.0.0",
+  "description": "Universal, zero-dependency UI particle effects engine — any element, any layer, 168 composable presets, Canvas 2D & WebGL2, Web Components, React, Vue, Svelte, and AI-agent ready.",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./presets": {
+      "import": {
+        "types": "./dist/presets.d.ts",
+        "default": "./dist/presets.js"
+      },
+      "require": {
+        "types": "./dist/presets.d.cts",
+        "default": "./dist/presets.cjs"
+      }
+    },
+    "./webgl": {
+      "import": {
+        "types": "./dist/webgl.d.ts",
+        "default": "./dist/webgl.js"
+      },
+      "require": {
+        "types": "./dist/webgl.d.cts",
+        "default": "./dist/webgl.cjs"
+      }
+    },
+    "./elements": {
+      "import": {
+        "types": "./dist/elements.d.ts",
+        "default": "./dist/elements.js"
+      },
+      "require": {
+        "types": "./dist/elements.d.cts",
+        "default": "./dist/elements.cjs"
+      }
+    },
+    "./react": {
+      "import": {
+        "types": "./dist/react.d.ts",
+        "default": "./dist/react.js"
+      },
+      "require": {
+        "types": "./dist/react.d.cts",
+        "default": "./dist/react.cjs"
+      }
+    },
+    "./vue": {
+      "import": {
+        "types": "./dist/vue.d.ts",
+        "default": "./dist/vue.js"
+      },
+      "require": {
+        "types": "./dist/vue.d.cts",
+        "default": "./dist/vue.cjs"
+      }
+    },
+    "./svelte": {
+      "import": {
+        "types": "./dist/svelte.d.ts",
+        "default": "./dist/svelte.js"
+      },
+      "require": {
+        "types": "./dist/svelte.d.cts",
+        "default": "./dist/svelte.cjs"
+      }
+    },
+    "./browser": "./dist/browser.global.js",
+    "./schema": "./schema/preset.schema.json",
+    "./skill": "./skills/particlepro/SKILL.md"
+  },
+  "files": [
+    "dist",
+    "schema",
+    "skills",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md",
+    "CONTRIBUTING.md",
+    "SECURITY.md"
+  ],
+  "sideEffects": [
+    "./dist/elements.js",
+    "./dist/elements.cjs",
+    "./dist/browser.global.js"
+  ],
+  "peerDependencies": {
+    "react": ">=18",
+    "vue": ">=3.3",
+    "svelte": ">=4"
+  },
+  "peerDependenciesMeta": {
+    "react": { "optional": true },
+    "vue": { "optional": true },
+    "svelte": { "optional": true }
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "particles",
+    "particle-engine",
+    "canvas",
+    "webgl",
+    "webgl2",
+    "ui-effects",
+    "animation",
+    "micro-interactions",
+    "confetti",
+    "3d",
+    "web-components",
+    "react",
+    "vue",
+    "svelte",
+    "typescript",
+    "zero-dependency"
+  ],
+  "author": {
+    "name": "Jayasahan Hansana",
+    "url": "https://github.com/jayasahan"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/jayasahan/particlepro#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jayasahan/particlepro.git"
+  },
+  "bugs": {
+    "url": "https://github.com/jayasahan/particlepro/issues"
+  }
+}

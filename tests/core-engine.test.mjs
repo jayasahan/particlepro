@@ -1,0 +1,989 @@
+import { describe, it, beforeEach, afterEach } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  Particles,
+  patterns,
+  shapes,
+  interactions,
+  blendModes,
+  renderers,
+  defaults,
+  normalizeOptions,
+  position,
+  scheduler,
+  is3dPattern,
+  createRng,
+} from 'particlepro';
+
+/**
+ * Lightweight, instrumented Canvas 2D + DOM environment harness for Node unit tests.
+ * Note: This tests deterministic engine math, lifecycle, scheduling, validation, and
+ * Canvas 2D command emission in Node — NOT real browser GPU compositing.
+ */
+function createCanvasMock(width = 400, height = 300) {
+  const drawLog = [];
+  const listeners = new Map();
+  let totalActiveListeners = 0;
+
+  const state = {
+    fillStyle: '#000',
+    strokeStyle: '#000',
+    lineWidth: 1,
+    globalAlpha: 1,
+    globalCompositeOperation: 'source-over',
+    shadowBlur: 0,
+    shadowColor: 'transparent',
+  };
+
+  function record(op, args) {
+    drawLog.push({
+      op,
+      args,
+      alpha: state.globalAlpha,
+      gco: state.globalCompositeOperation,
+      fillStyle: typeof state.fillStyle === 'string' ? state.fillStyle : '[gradient]',
+      strokeStyle: state.strokeStyle,
+      lineWidth: state.lineWidth,
+      shadowBlur: state.shadowBlur,
+    });
+  }
+
+  const ctx = {
+    get fillStyle() {
+      return state.fillStyle;
+    },
+    set fillStyle(v) {
+      state.fillStyle = v;
+    },
+    get strokeStyle() {
+      return state.strokeStyle;
+    },
+    set strokeStyle(v) {
+      state.strokeStyle = v;
+    },
+    get lineWidth() {
+      return state.lineWidth;
+    },
+    set lineWidth(v) {
+      state.lineWidth = v;
+    },
+    get globalAlpha() {
+      return state.globalAlpha;
+    },
+    set globalAlpha(v) {
+      state.globalAlpha = v;
+    },
+    get globalCompositeOperation() {
+      return state.globalCompositeOperation;
+    },
+    set globalCompositeOperation(v) {
+      state.globalCompositeOperation = v;
+    },
+    get shadowBlur() {
+      return state.shadowBlur;
+    },
+    set shadowBlur(v) {
+      state.shadowBlur = v;
+    },
+    get shadowColor() {
+      return state.shadowColor;
+    },
+    set shadowColor(v) {
+      state.shadowColor = v;
+    },
+    setTransform(a, b, c, d, e, f) {
+      record('setTransform', [a, b, c, d, e, f]);
+    },
+    clearRect(x, y, w, h) {
+      record('clearRect', [x, y, w, h]);
+    },
+    fillRect(x, y, w, h) {
+      record('fillRect', [x, y, w, h]);
+    },
+    beginPath() {
+      record('beginPath', []);
+    },
+    closePath() {
+      record('closePath', []);
+    },
+    moveTo(x, y) {
+      record('moveTo', [x, y]);
+    },
+    lineTo(x, y) {
+      record('lineTo', [x, y]);
+    },
+    bezierCurveTo(cp1x, cp1y, cp2x, cp2y, x, y) {
+      record('bezierCurveTo', [cp1x, cp1y, cp2x, cp2y, x, y]);
+    },
+    arc(x, y, r, s, e) {
+      record('arc', [x, y, r, s, e]);
+    },
+    fill() {
+      record('fill', []);
+    },
+    stroke() {
+      record('stroke', []);
+    },
+    save() {
+      record('save', []);
+    },
+    restore() {
+      record('restore', []);
+    },
+    translate(x, y) {
+      record('translate', [x, y]);
+    },
+    rotate(angle) {
+      record('rotate', [angle]);
+    },
+    createRadialGradient(x0, y0, r0, x1, y1, r1) {
+      const stops = [];
+      record('createRadialGradient', [x0, y0, r0, x1, y1, r1]);
+      return {
+        addColorStop(offset, color) {
+          stops.push([offset, color]);
+        },
+        stops,
+      };
+    },
+  };
+
+  const canvas = {
+    width: 0,
+    height: 0,
+    style: {},
+    getContext(kind) {
+      return kind === '2d' ? ctx : null;
+    },
+    getBoundingClientRect() {
+      return { left: 0, top: 0, width, height, right: width, bottom: height };
+    },
+    addEventListener(type, fn) {
+      let set = listeners.get(type);
+      if (!set) {
+        set = new Set();
+        listeners.set(type, set);
+      }
+      if (!set.has(fn)) {
+        set.add(fn);
+        totalActiveListeners += 1;
+      }
+    },
+    removeEventListener(type, fn) {
+      const set = listeners.get(type);
+      if (set && set.delete(fn)) {
+        totalActiveListeners -= 1;
+      }
+    },
+    dispatchEvent(type, event) {
+      const set = listeners.get(type);
+      if (!set) return;
+      for (const fn of Array.from(set)) {
+        fn(event);
+      }
+    },
+    get activeListenerCount() {
+      return totalActiveListeners;
+    },
+    drawLog,
+    clearLog() {
+      drawLog.length = 0;
+    },
+  };
+
+  return canvas;
+}
+
+function installTestEnv() {
+  const saved = {
+    window: globalThis.window,
+    document: globalThis.document,
+    ResizeObserver: globalThis.ResizeObserver,
+    IntersectionObserver: globalThis.IntersectionObserver,
+    requestAnimationFrame: globalThis.requestAnimationFrame,
+    cancelAnimationFrame: globalThis.cancelAnimationFrame,
+  };
+
+  const docListeners = new Map();
+  let docListenerCount = 0;
+
+  const mediaListeners = new Set();
+  const motionMedia = {
+    matches: false,
+    media: '(prefers-reduced-motion: reduce)',
+    addEventListener(type, fn) {
+      if (type === 'change') mediaListeners.add(fn);
+    },
+    removeEventListener(type, fn) {
+      if (type === 'change') mediaListeners.delete(fn);
+    },
+    setMatches(val) {
+      motionMedia.matches = Boolean(val);
+      for (const fn of Array.from(mediaListeners)) {
+        fn({ matches: motionMedia.matches });
+      }
+    },
+  };
+
+  const resizeObservers = new Set();
+  class MockResizeObserver {
+    constructor(cb) {
+      this.cb = cb;
+      this.targets = new Set();
+      resizeObservers.add(this);
+    }
+    observe(target) {
+      this.targets.add(target);
+    }
+    unobserve(target) {
+      this.targets.delete(target);
+    }
+    disconnect() {
+      this.targets.clear();
+      resizeObservers.delete(this);
+    }
+  }
+
+  const intersectionObservers = new Set();
+  class MockIntersectionObserver {
+    constructor(cb) {
+      this.cb = cb;
+      this.targets = new Set();
+      intersectionObservers.add(this);
+    }
+    observe(target) {
+      this.targets.add(target);
+    }
+    unobserve(target) {
+      this.targets.delete(target);
+    }
+    disconnect() {
+      this.targets.clear();
+      intersectionObservers.delete(this);
+    }
+    trigger(isIntersecting, target) {
+      this.cb([{ isIntersecting, target: target ?? Array.from(this.targets)[0] }]);
+    }
+  }
+
+  let nextRafId = 1;
+  const rafCallbacks = new Map();
+  let rafScheduleCalls = 0;
+  let rafCancelCalls = 0;
+
+  globalThis.requestAnimationFrame = (cb) => {
+    rafScheduleCalls += 1;
+    const id = nextRafId++;
+    rafCallbacks.set(id, cb);
+    return id;
+  };
+
+  globalThis.cancelAnimationFrame = (id) => {
+    rafCancelCalls += 1;
+    rafCallbacks.delete(id);
+  };
+
+  globalThis.ResizeObserver = MockResizeObserver;
+  globalThis.IntersectionObserver = MockIntersectionObserver;
+
+  globalThis.window = {
+    devicePixelRatio: 1,
+    matchMedia(query) {
+      if (query.includes('prefers-reduced-motion')) {
+        return motionMedia;
+      }
+      return {
+        matches: false,
+        media: query,
+        addEventListener() {},
+        removeEventListener() {},
+      };
+    },
+  };
+
+  globalThis.document = {
+    hidden: false,
+    addEventListener(type, fn) {
+      let set = docListeners.get(type);
+      if (!set) {
+        set = new Set();
+        docListeners.set(type, set);
+      }
+      if (!set.has(fn)) {
+        set.add(fn);
+        docListenerCount += 1;
+      }
+    },
+    removeEventListener(type, fn) {
+      const set = docListeners.get(type);
+      if (set && set.delete(fn)) {
+        docListenerCount -= 1;
+      }
+    },
+    querySelector() {
+      return null;
+    },
+  };
+
+  return {
+    motionMedia,
+    resizeObservers,
+    intersectionObservers,
+    get docListenerCount() {
+      return docListenerCount;
+    },
+    get mediaListenerCount() {
+      return mediaListeners.size;
+    },
+    get pendingRafCount() {
+      return rafCallbacks.size;
+    },
+    get rafScheduleCalls() {
+      return rafScheduleCalls;
+    },
+    get rafCancelCalls() {
+      return rafCancelCalls;
+    },
+    resetRafCounters() {
+      rafScheduleCalls = 0;
+      rafCancelCalls = 0;
+    },
+    flushRaf(timestamp) {
+      const batch = Array.from(rafCallbacks.entries());
+      rafCallbacks.clear();
+      for (const [, cb] of batch) {
+        cb(timestamp);
+      }
+      return batch.length;
+    },
+    triggerAllIntersections(isIntersecting) {
+      for (const obs of Array.from(intersectionObservers)) {
+        obs.trigger(isIntersecting);
+      }
+    },
+    restore() {
+      globalThis.window = saved.window;
+      globalThis.document = saved.document;
+      globalThis.ResizeObserver = saved.ResizeObserver;
+      globalThis.IntersectionObserver = saved.IntersectionObserver;
+      globalThis.requestAnimationFrame = saved.requestAnimationFrame;
+      globalThis.cancelAnimationFrame = saved.cancelAnimationFrame;
+    },
+  };
+}
+
+function assertAllDrawArgsFinite(drawLog, label) {
+  assert.ok(drawLog.length > 0, `${label}: expected at least one draw operation`);
+  for (const entry of drawLog) {
+    for (const arg of entry.args) {
+      if (typeof arg === 'number') {
+        assert.ok(
+          Number.isFinite(arg),
+          `${label}: non-finite number ${arg} in ${entry.op}(${JSON.stringify(entry.args)})`
+        );
+      }
+    }
+    assert.ok(
+      Number.isFinite(entry.alpha),
+      `${label}: non-finite alpha ${entry.alpha}`
+    );
+  }
+}
+
+describe('ParticlePro Core Engine', () => {
+  let env;
+
+  beforeEach(() => {
+    env = installTestEnv();
+  });
+
+  afterEach(() => {
+    assert.equal(
+      scheduler.size,
+      0,
+      'scheduler must have 0 active tasks after each test'
+    );
+    env.restore();
+  });
+
+  it('produces byte-identical particle positions and canvas draw calls for deterministic seed: 42', () => {
+    const c1 = createCanvasMock(400, 300);
+    const c2 = createCanvasMock(400, 300);
+    const c3 = createCanvasMock(400, 300);
+
+    const opts = {
+      seed: 42,
+      pattern: 'galaxy',
+      shape: 'star',
+      count: 60,
+      links: { enabled: true, distance: 110, opacity: 0.3, width: 1 },
+      autoStart: false,
+    };
+
+    const p1 = new Particles(c1, opts);
+    const p2 = new Particles(c2, opts);
+    const p3 = new Particles(c3, { ...opts, seed: 99 });
+
+    assert.deepEqual(p1.points, p2.points, 'seed 42 seed points must be identical');
+    assert.notDeepEqual(p1.points, p3.points, 'different seeds must produce different points');
+
+    c1.clearLog();
+    c2.clearLog();
+    c3.clearLog();
+
+    p1.seek(1.75);
+    p2.seek(1.75);
+    p3.seek(1.75);
+
+    const serialized1 = JSON.stringify(c1.drawLog);
+    const serialized2 = JSON.stringify(c2.drawLog);
+    const serialized3 = JSON.stringify(c3.drawLog);
+
+    assert.ok(c1.drawLog.length > 60, 'expected substantial draw call log');
+    assert.equal(serialized1, serialized2, 'seed 42 draw calls must be byte-identical');
+    assert.notEqual(serialized1, serialized3, 'seed 99 draw calls must differ');
+
+    // Also verify createRng directly
+    const rngA = createRng(42);
+    const rngB = createRng(42);
+    for (let i = 0; i < 20; i++) {
+      assert.equal(rngA(), rngB());
+    }
+
+    p1.destroy();
+    p2.destroy();
+    p3.destroy();
+  });
+
+  it('evaluates all 30 built-in patterns to strictly finite [x, y, z] across extreme times and boundary seeds', () => {
+    assert.equal(patterns.length, 30, 'expected exactly 30 built-in patterns');
+
+    const times = [0, 0.5, 1, 100, 10000];
+    const boundaryVals = [0, 0.5, 1];
+    const seedPoints = [];
+
+    for (const v of boundaryVals) {
+      seedPoints.push({
+        a: v,
+        b: v,
+        c: v,
+        d: v,
+        sizeFactor: v,
+        colorIndex: 0,
+        phase: v * Math.PI * 2,
+      });
+    }
+    // Cross-boundary combinations (e.g., a=0, b=1, c=0.5, d=0)
+    seedPoints.push(
+      { a: 0, b: 1, c: 0, d: 1, sizeFactor: 0, colorIndex: 0, phase: 0 },
+      { a: 1, b: 0, c: 1, d: 0, sizeFactor: 1, colorIndex: 1, phase: Math.PI },
+      { a: 0, b: 0.5, c: 1, d: 0.5, sizeFactor: 0.5, colorIndex: 2, phase: 1 }
+    );
+
+    for (const pat of patterns) {
+      const normalized = normalizeOptions({
+        pattern: pat,
+        gravity: 0.5,
+        turbulence: 1.2,
+        spread: 1.5,
+      });
+
+      for (const t of times) {
+        for (const pt of seedPoints) {
+          const coords = position(pat, pt, t, normalized.spread, normalized);
+          assert.equal(coords.length, 3, `${pat} must return a 3-tuple`);
+          for (let axis = 0; axis < 3; axis++) {
+            assert.ok(
+              typeof coords[axis] === 'number' && Number.isFinite(coords[axis]),
+              `${pat} produced non-finite axis[${axis}]=${coords[axis]} at t=${t}, point=${JSON.stringify(pt)}`
+            );
+          }
+        }
+      }
+    }
+  });
+
+  it('strictly validates options and isolates mutable arrays/objects from external mutation', () => {
+    // Unknown top-level and nested keys
+    assert.throws(() => normalizeOptions({ unknownKey: 123 }), TypeError);
+    assert.throws(() => normalizeOptions({ links: { bogus: true } }), TypeError);
+    assert.throws(() => normalizeOptions(null), TypeError);
+    assert.throws(() => normalizeOptions([]), TypeError);
+
+    // Invalid enums
+    assert.throws(() => normalizeOptions({ pattern: 'not-a-pattern' }), TypeError);
+    assert.throws(() => normalizeOptions({ shape: 'octagon' }), TypeError);
+    assert.throws(() => normalizeOptions({ interactionMode: 'explode' }), TypeError);
+    assert.throws(() => normalizeOptions({ blendMode: 'overlay' }), TypeError);
+    assert.throws(() => normalizeOptions({ renderer: 'webgpu' }), TypeError);
+
+    // NaN / Infinity / -Infinity
+    assert.throws(() => normalizeOptions({ speed: Number.NaN }), RangeError);
+    assert.throws(() => normalizeOptions({ size: Number.POSITIVE_INFINITY }), RangeError);
+    assert.throws(() => normalizeOptions({ gravity: Number.NEGATIVE_INFINITY }), RangeError);
+    assert.throws(() => normalizeOptions({ links: { distance: Number.NaN } }), RangeError);
+
+    // Out-of-range numeric bounds
+    const outOfRangeCases = [
+      { count: -1 },
+      { count: 50001 },
+      { speed: -0.1 },
+      { speed: 20.1 },
+      { size: 0.05 },
+      { size: 101 },
+      { sizeVariation: -0.01 },
+      { sizeVariation: 1.1 },
+      { opacity: -0.1 },
+      { opacity: 1.5 },
+      { glow: -1 },
+      { glow: 31 },
+      { trail: -0.1 },
+      { trail: 0.96 },
+      { gravity: -2.1 },
+      { gravity: 2.1 },
+      { turbulence: -0.1 },
+      { turbulence: 3.1 },
+      { spread: 0.05 },
+      { spread: 5.1 },
+      { rotation: -11 },
+      { rotation: 11 },
+      { perspective: 50 },
+      { perspective: 5001 },
+      { interaction: -1 },
+      { interaction: 501 },
+      { interactionStrength: -0.1 },
+      { interactionStrength: 5.1 },
+      { pixelRatio: 0.4 },
+      { pixelRatio: 4.5 },
+      { maxFps: 10 },
+      { maxFps: 241 },
+    ];
+    for (const bad of outOfRangeCases) {
+      assert.throws(
+        () => normalizeOptions(bad),
+        RangeError,
+        `expected RangeError for ${JSON.stringify(bad)}`
+      );
+    }
+
+    // Non-integer count & seed
+    assert.throws(() => normalizeOptions({ count: 12.5 }), TypeError);
+    assert.throws(() => normalizeOptions({ seed: 3.14 }), TypeError);
+    assert.throws(() => normalizeOptions({ seed: '42' }), TypeError);
+
+    // Empty / invalid color arrays
+    assert.throws(() => normalizeOptions({ colors: [] }), TypeError);
+    assert.throws(() => normalizeOptions({ colors: ['   '] }), TypeError);
+    assert.throws(() => normalizeOptions({ colors: [123] }), TypeError);
+    assert.throws(() => normalizeOptions({ colors: '#ffffff' }), TypeError);
+
+    // Color array & links isolation from external mutation
+    const inputColors = ['#ff0000', '#00ff00'];
+    const inputLinks = { enabled: true, distance: 140 };
+    const normalized = normalizeOptions({ colors: inputColors, links: inputLinks });
+
+    inputColors.push('#0000ff');
+    inputColors[0] = '#111111';
+    inputLinks.distance = 999;
+
+    assert.deepEqual(normalized.colors, ['#ff0000', '#00ff00']);
+    assert.equal(normalized.links.distance, 140);
+
+    // Defaults remain unmutated
+    const defaultNorm = normalizeOptions();
+    defaultNorm.colors.push('#deadbeef');
+    assert.equal(defaults.colors.includes('#deadbeef'), false);
+  });
+
+  it('survives 50 consecutive mount + configure + render + destroy cycles with zero listener, observer, or scheduler leaks and throws post-destroy', () => {
+    const canvas = createCanvasMock(320, 240);
+    let lastInstance = null;
+
+    for (let i = 0; i < 50; i++) {
+      const inst = new Particles(canvas, {
+        pattern: patterns[i % patterns.length],
+        shape: shapes[i % shapes.length],
+        count: 25,
+        seed: i + 1,
+        autoStart: true,
+      });
+      inst.configure({ speed: 1.5, count: 30, links: i % 2 === 0 });
+      inst.render();
+      env.flushRaf(16 * (i + 1));
+      inst.destroy();
+      // Idempotent second destroy must not throw
+      inst.destroy();
+      lastInstance = inst;
+    }
+
+    assert.equal(canvas.activeListenerCount, 0, '0 lingering canvas listeners');
+    assert.equal(env.docListenerCount, 0, '0 lingering document listeners');
+    assert.equal(env.mediaListenerCount, 0, '0 lingering matchMedia listeners');
+    assert.equal(env.resizeObservers.size, 0, '0 active ResizeObservers');
+    assert.equal(env.intersectionObservers.size, 0, '0 active IntersectionObservers');
+    assert.equal(scheduler.size, 0, '0 active scheduler tasks');
+    assert.equal(scheduler.active, false, 'scheduler rAF must be inactive');
+    assert.equal(env.pendingRafCount, 0, '0 pending rAF callbacks');
+
+    // Post-destroy calls must throw
+    assert.equal(lastInstance.destroyed, true);
+    assert.throws(() => lastInstance.render(), /destroyed/i);
+    assert.throws(() => lastInstance.configure({ count: 10 }), /destroyed/i);
+    assert.throws(() => lastInstance.start(), /destroyed/i);
+    assert.throws(() => lastInstance.resize(), /destroyed/i);
+    assert.throws(() => lastInstance.seek(1), /destroyed/i);
+    assert.throws(() => lastInstance.setPointer([10, 10]), /destroyed/i);
+  });
+
+  it('shares a single rAF callback across 3 concurrent instances and cancels rAF when all pause/destroy', () => {
+    const c1 = createCanvasMock(200, 200);
+    const c2 = createCanvasMock(200, 200);
+    const c3 = createCanvasMock(200, 200);
+
+    env.resetRafCounters();
+
+    const p1 = new Particles(c1, { count: 15, seed: 1, autoStart: true });
+    const p2 = new Particles(c2, { count: 15, seed: 2, autoStart: true });
+    const p3 = new Particles(c3, { count: 15, seed: 3, autoStart: true });
+
+    assert.equal(scheduler.size, 3, 'scheduler should track all 3 instances');
+    assert.equal(scheduler.active, true, 'scheduler should be active');
+    assert.equal(env.pendingRafCount, 1, '3 instances must share exactly 1 pending rAF callback');
+    assert.equal(env.rafScheduleCalls, 1, 'only 1 requestAnimationFrame call on mount of 3 instances');
+
+    c1.clearLog();
+    c2.clearLog();
+    c3.clearLog();
+
+    // Advance two frames so all 3 render and advance time
+    env.flushRaf(100);
+    assert.equal(env.pendingRafCount, 1, 'still 1 shared rAF callback after tick');
+    env.flushRaf(120);
+
+    assert.ok(c1.drawLog.length > 0 && c2.drawLog.length > 0 && c3.drawLog.length > 0);
+    assert.ok(p1.time > 0 && p2.time > 0 && p3.time > 0);
+
+    // Pause 1 and destroy 1 -> still 1 active task
+    p1.pause();
+    p2.destroy();
+    assert.equal(scheduler.size, 1);
+    assert.equal(scheduler.active, true);
+    assert.equal(env.pendingRafCount, 1);
+
+    // Pause final instance -> cancels rAF completely
+    const cancelsBefore = env.rafCancelCalls;
+    p3.pause();
+    assert.equal(scheduler.size, 0);
+    assert.equal(scheduler.active, false);
+    assert.equal(env.pendingRafCount, 0);
+    assert.equal(env.rafCancelCalls, cancelsBefore + 1, 'cancelAnimationFrame must be called');
+
+    p1.destroy();
+    p3.destroy();
+  });
+
+  it('pauses drawing offscreen via IntersectionObserver and resumes when intersecting again', () => {
+    const canvas = createCanvasMock(300, 200);
+    const p = new Particles(canvas, {
+      count: 20,
+      seed: 7,
+      autoPauseOffscreen: true,
+      autoStart: true,
+    });
+
+    assert.equal(env.intersectionObservers.size, 1);
+    assert.equal(p.getMetrics().visible, true);
+
+    // Render 2 baseline frames
+    env.flushRaf(100);
+    env.flushRaf(120);
+    const timeBeforeOffscreen = p.time;
+    assert.ok(timeBeforeOffscreen > 0);
+
+    // Scroll offscreen
+    env.triggerAllIntersections(false);
+    assert.equal(p.getMetrics().visible, false);
+
+    canvas.clearLog();
+    env.flushRaf(140);
+    env.flushRaf(160);
+    assert.equal(canvas.drawLog.length, 0, 'no draw calls while offscreen');
+    assert.equal(p.time, timeBeforeOffscreen, 'time must not advance while offscreen');
+
+    // Scroll back onscreen
+    env.triggerAllIntersections(true);
+    assert.equal(p.getMetrics().visible, true);
+
+    env.flushRaf(180);
+    env.flushRaf(200);
+    assert.ok(canvas.drawLog.length > 0, 'drawing must resume when back onscreen');
+    assert.ok(p.time > timeBeforeOffscreen, 'time must resume advancing');
+
+    p.destroy();
+  });
+
+  it('freezes animation and suppresses pointer interaction under prefers-reduced-motion: reduce', () => {
+    env.motionMedia.matches = true;
+
+    const cReduced = createCanvasMock(300, 300);
+    const pReduced = new Particles(cReduced, {
+      pattern: 'constellation',
+      count: 30,
+      seed: 42,
+      interaction: 250,
+      interactionMode: 'repel',
+      interactionStrength: 3,
+      respectReducedMotion: true,
+      autoStart: true,
+    });
+
+    assert.equal(pReduced.getMetrics().reducedMotion, true);
+
+    // Animation frames must NOT advance time or redraw
+    cReduced.clearLog();
+    env.flushRaf(100);
+    env.flushRaf(120);
+    assert.equal(pReduced.time, 0, 'time must remain frozen under reduced motion');
+    assert.equal(cReduced.drawLog.length, 0, 'tick must skip rendering under reduced motion');
+
+    // Pointer interaction must be suppressed when respectReducedMotion: true
+    cReduced.clearLog();
+    pReduced.setPointer(null);
+    pReduced.render();
+    const withoutPointer = JSON.stringify(cReduced.drawLog);
+
+    cReduced.clearLog();
+    pReduced.setPointer([150, 150]);
+    pReduced.render();
+    const withPointer = JSON.stringify(cReduced.drawLog);
+
+    assert.equal(
+      withPointer,
+      withoutPointer,
+      'pointer displacement must be suppressed when respectReducedMotion is true'
+    );
+
+    // When respectReducedMotion is false, animation and pointer should remain active
+    const cAllowed = createCanvasMock(300, 300);
+    const pAllowed = new Particles(cAllowed, {
+      pattern: 'constellation',
+      count: 30,
+      seed: 42,
+      interaction: 250,
+      interactionMode: 'repel',
+      interactionStrength: 3,
+      respectReducedMotion: false,
+      autoStart: true,
+    });
+
+    assert.equal(pAllowed.getMetrics().reducedMotion, false);
+    env.flushRaf(140);
+    env.flushRaf(160);
+    assert.ok(pAllowed.time > 0, 'respectReducedMotion: false should still animate');
+
+    pReduced.destroy();
+    pAllowed.destroy();
+  });
+
+  it('draws all 12 shapes, all 9 interaction modes, connect strokes, inter-particle links, and motion trails cleanly', () => {
+    assert.equal(shapes.length, 12, 'expected 12 built-in shapes');
+    assert.equal(interactions.length, 9, 'expected 9 built-in interaction modes');
+    assert.equal(blendModes.length, 4);
+    assert.equal(renderers.length, 3);
+
+    // 1. All 12 shapes
+    for (const shape of shapes) {
+      const canvas = createCanvasMock(300, 200);
+      const p = new Particles(canvas, {
+        pattern: 'constellation',
+        shape,
+        count: 18,
+        seed: 11,
+        glow: shape === 'glow' ? 6 : 0,
+        autoStart: false,
+      });
+      canvas.clearLog();
+      p.seek(0.5);
+      assertAllDrawArgsFinite(canvas.drawLog, `shape=${shape}`);
+      const drewPrimitive = canvas.drawLog.some(
+        (entry) => entry.op === 'fill' || entry.op === 'stroke'
+      );
+      assert.ok(drewPrimitive, `shape=${shape} must invoke fill or stroke`);
+      p.destroy();
+    }
+
+    // 2. All 9 interaction modes with pointer centered on canvas
+    for (const mode of interactions) {
+      const canvas = createCanvasMock(300, 200);
+      const p = new Particles(canvas, {
+        pattern: 'constellation',
+        count: 35,
+        seed: 22,
+        interaction: 300,
+        interactionMode: mode,
+        interactionStrength: 2,
+        autoStart: false,
+      });
+      p.setPointer([150, 100]);
+      canvas.clearLog();
+      p.seek(0.8);
+      assertAllDrawArgsFinite(canvas.drawLog, `interactionMode=${mode}`);
+
+      if (mode === 'connect') {
+        const strokeCalls = canvas.drawLog.filter((e) => e.op === 'stroke');
+        assert.ok(
+          strokeCalls.length > 0,
+          'interactionMode: "connect" must invoke ctx.stroke() when pointer is near particles'
+        );
+      }
+      p.destroy();
+    }
+
+    // 3. Inter-particle links: true
+    {
+      const canvas = createCanvasMock(200, 200);
+      const p = new Particles(canvas, {
+        pattern: 'constellation',
+        count: 40,
+        seed: 5,
+        links: true,
+        autoStart: false,
+      });
+      canvas.clearLog();
+      p.seek(0.2);
+      const strokes = canvas.drawLog.filter((e) => e.op === 'stroke');
+      assert.ok(strokes.length > 0, 'links: true must draw inter-particle stroke edges');
+      p.destroy();
+    }
+
+    // 4. Trail > 0 for both solid background and transparent background
+    {
+      const cSolid = createCanvasMock(200, 200);
+      const pSolid = new Particles(cSolid, {
+        count: 10,
+        seed: 3,
+        trail: 0.8,
+        background: '#090e20',
+        autoStart: false,
+      });
+      cSolid.clearLog();
+      pSolid.seek(0.4);
+      const fadeRect = cSolid.drawLog.find(
+        (e) => e.op === 'fillRect' && e.alpha < 1 && e.gco === 'source-over'
+      );
+      assert.ok(fadeRect, 'solid bg with trail > 0 must fade with semi-transparent fillRect');
+      pSolid.destroy();
+
+      const cTrans = createCanvasMock(200, 200);
+      const pTrans = new Particles(cTrans, {
+        count: 10,
+        seed: 3,
+        trail: 0.75,
+        background: 'transparent',
+        autoStart: false,
+      });
+      cTrans.clearLog();
+      pTrans.seek(0.4);
+      const destOutRect = cTrans.drawLog.find(
+        (e) => e.op === 'fillRect' && e.gco === 'destination-out'
+      );
+      assert.ok(destOutRect, 'transparent bg with trail > 0 must fade with destination-out fillRect');
+      pTrans.destroy();
+    }
+  });
+
+  it('reports accurate telemetry from getMetrics()', () => {
+    const canvas = createCanvasMock(320, 240);
+    const p = new Particles(canvas, {
+      count: 48,
+      seed: 10,
+      autoStart: false,
+      adaptiveFps: false,
+    });
+
+    const pausedMetrics = p.getMetrics();
+    assert.deepEqual(Object.keys(pausedMetrics).sort(), [
+      'fps',
+      'frameTimeMs',
+      'particleCount',
+      'reducedMotion',
+      'renderer',
+      'running',
+      'visible',
+    ]);
+    assert.equal(pausedMetrics.running, false);
+    assert.equal(pausedMetrics.fps, 0);
+    assert.equal(pausedMetrics.particleCount, 48);
+    assert.equal(pausedMetrics.renderer, 'canvas2d');
+    assert.equal(pausedMetrics.visible, true);
+    assert.equal(pausedMetrics.reducedMotion, false);
+    assert.equal(typeof pausedMetrics.frameTimeMs, 'number');
+
+    p.start();
+    env.flushRaf(100);
+    env.flushRaf(116.67);
+    env.flushRaf(133.34);
+
+    const liveMetrics = p.getMetrics();
+    assert.equal(liveMetrics.running, true);
+    assert.ok(liveMetrics.fps >= 55 && liveMetrics.fps <= 65, `expected ~60fps, got ${liveMetrics.fps}`);
+    assert.equal(liveMetrics.particleCount, 48);
+    assert.equal(liveMetrics.renderer, 'canvas2d');
+    assert.equal(liveMetrics.visible, true);
+    assert.equal(liveMetrics.reducedMotion, false);
+    assert.ok(liveMetrics.frameTimeMs >= 0 && Number.isFinite(liveMetrics.frameTimeMs));
+
+    p.destroy();
+  });
+
+  it('supports custom pattern registration via Particles.registerPattern()', () => {
+    Particles.registerPattern(
+      'my-custom',
+      (point, time, spread) => [
+        Math.cos(point.a * Math.PI * 2 + time) * 0.5 * spread,
+        Math.sin(point.b * Math.PI * 2 + time) * 0.5 * spread,
+        0,
+      ],
+      false
+    );
+
+    Particles.registerPattern(
+      'my-custom-3d',
+      (point, time, spread) => [
+        (point.a - 0.5) * spread,
+        (point.b - 0.5) * spread,
+        Math.sin(time + point.c) * 0.4,
+      ],
+      true
+    );
+
+    assert.equal(is3dPattern('my-custom'), false);
+    assert.equal(is3dPattern('my-custom-3d'), true);
+
+    const normalized = normalizeOptions({ pattern: 'my-custom', count: 12 });
+    assert.equal(normalized.pattern, 'my-custom');
+
+    const coords = position(
+      'my-custom',
+      { a: 0, b: 0.25, c: 0, d: 0, sizeFactor: 0.5, colorIndex: 0, phase: 0 },
+      0,
+      1,
+      normalized
+    );
+    assert.ok(Math.abs(coords[0] - 0.5) < 1e-6);
+    assert.ok(Math.abs(coords[1] - 0.5) < 1e-6);
+    assert.equal(coords[2], 0);
+
+    const canvas = createCanvasMock(200, 200);
+    const p = new Particles(canvas, {
+      pattern: 'my-custom',
+      count: 12,
+      seed: 77,
+      autoStart: false,
+    });
+    canvas.clearLog();
+    p.seek(1.0);
+    assertAllDrawArgsFinite(canvas.drawLog, 'pattern=my-custom');
+    p.destroy();
+  });
+});

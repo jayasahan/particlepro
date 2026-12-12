@@ -1,0 +1,710 @@
+import { describe, it, before, after, afterEach } from 'node:test';
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { JSDOM } from 'jsdom';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const REPO_ROOT = path.resolve(__dirname, '..');
+
+function createLightweight2dContext() {
+  return {
+    fillStyle: '#000',
+    strokeStyle: '#000',
+    lineWidth: 1,
+    globalAlpha: 1,
+    globalCompositeOperation: 'source-over',
+    shadowBlur: 0,
+    shadowColor: 'transparent',
+    setTransform() {},
+    clearRect() {},
+    fillRect() {},
+    beginPath() {},
+    closePath() {},
+    moveTo() {},
+    lineTo() {},
+    bezierCurveTo() {},
+    arc() {},
+    fill() {},
+    stroke() {},
+    save() {},
+    restore() {},
+    translate() {},
+    rotate() {},
+    createRadialGradient() {
+      return { addColorStop() {} };
+    },
+  };
+}
+
+// Install JSDOM globals BEFORE importing particlepro/elements so ParticleProElement
+// inherits from jsdom's HTMLElement and can register in customElements.
+const dom = new JSDOM('<!doctype html><html><body></body></html>', {
+  url: 'https://particlepro.test/',
+  pretendToBeVisual: true,
+});
+
+const savedGlobals = new Map();
+function setGlobal(key, value) {
+  if (!savedGlobals.has(key)) {
+    savedGlobals.set(key, Object.getOwnPropertyDescriptor(globalThis, key));
+  }
+  Object.defineProperty(globalThis, key, {
+    configurable: true,
+    writable: true,
+    value,
+  });
+}
+
+let nextRafId = 1;
+const rafQueue = new Map();
+function mockRaf(cb) {
+  const id = nextRafId++;
+  rafQueue.set(id, cb);
+  return id;
+}
+function mockCaf(id) {
+  rafQueue.delete(id);
+}
+function flushRaf(now) {
+  const batch = Array.from(rafQueue.entries());
+  rafQueue.clear();
+  for (const [, cb] of batch) {
+    cb(now);
+  }
+}
+
+class MockResizeObserver {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+
+class MockIntersectionObserver {
+  constructor(cb) {
+    this.cb = cb;
+  }
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+
+class MockPointerEvent extends dom.window.MouseEvent {
+  constructor(type, init = {}) {
+    super(type, init);
+    this.pointerType = init.pointerType ?? 'mouse';
+  }
+}
+
+dom.window.HTMLCanvasElement.prototype.getContext = function getContext(kind) {
+  if (kind === '2d') {
+    if (!this._mockCtx2d) {
+      this._mockCtx2d = createLightweight2dContext();
+    }
+    return this._mockCtx2d;
+  }
+  // Explicitly return null for webgl / webgl2 to verify fallback behavior
+  return null;
+};
+
+dom.window.HTMLElement.prototype.getBoundingClientRect = function getBoundingClientRect() {
+  return {
+    left: 40,
+    top: 60,
+    width: 240,
+    height: 120,
+    right: 280,
+    bottom: 180,
+    x: 40,
+    y: 60,
+    toJSON() {},
+  };
+};
+
+dom.window.matchMedia = (query) => ({
+  matches: false,
+  media: query,
+  addEventListener() {},
+  removeEventListener() {},
+});
+dom.window.requestAnimationFrame = mockRaf;
+dom.window.cancelAnimationFrame = mockCaf;
+dom.window.ResizeObserver = MockResizeObserver;
+dom.window.IntersectionObserver = MockIntersectionObserver;
+dom.window.PointerEvent = MockPointerEvent;
+
+for (const key of [
+  'window',
+  'document',
+  'HTMLElement',
+  'HTMLCanvasElement',
+  'Element',
+  'Node',
+  'Event',
+  'CustomEvent',
+  'MouseEvent',
+  'FocusEvent',
+  'PointerEvent',
+  'MutationObserver',
+  'customElements',
+  'getComputedStyle',
+  'ResizeObserver',
+  'IntersectionObserver',
+  'requestAnimationFrame',
+  'cancelAnimationFrame',
+]) {
+  setGlobal(key, dom.window[key]);
+}
+
+// Now dynamically import the built packages with jsdom active
+const { Particles, scheduler, getRendererFactory } = await import('particlepro');
+const { allPresets, presetOptionsMap } = await import('particlepro/presets');
+const {
+  registerWebGLRenderer,
+  createWebGL2Renderer,
+  isWebGL2Supported,
+} = await import('particlepro/webgl');
+const {
+  ParticleProElement,
+  defineParticleElement,
+  initDeclarativeParticles,
+  destroyDeclarativeParticles,
+  getAttachedParticles,
+} = await import('particlepro/elements');
+
+Particles.registerPresets(presetOptionsMap);
+
+describe('ParticlePro Attach, Burst, WebGL, Elements, SSR & TypeScript Consumer Matrix', () => {
+  before(() => {
+    defineParticleElement('particle-pro');
+  });
+
+  afterEach(() => {
+    document.body.innerHTML = '';
+    assert.equal(scheduler.size, 0, 'scheduler must be empty after each test');
+  });
+
+  after(() => {
+    for (const [key, desc] of savedGlobals.entries()) {
+      if (desc) {
+        Object.defineProperty(globalThis, key, desc);
+      } else {
+        delete globalThis[key];
+      }
+    }
+    dom.window.close();
+  });
+
+  it('attaches particles across all 4 layers, bleed overflow, triggers, and restores host styles on destroy()', async () => {
+    // 1. All 4 layers
+    const layerExpectedZ = {
+      background: '0',
+      border: '5',
+      foreground: '10',
+      overlay: '9999',
+    };
+
+    for (const [layer, expectedZ] of Object.entries(layerExpectedZ)) {
+      const host = document.createElement('div');
+      const child = document.createElement('span');
+      child.textContent = 'Content';
+      host.appendChild(child);
+      document.body.appendChild(host);
+
+      const handle = Particles.attach(host, {
+        layer,
+        count: 14,
+        seed: 5,
+      });
+
+      assert.equal(handle.canvas.getAttribute('aria-hidden'), 'true');
+      assert.equal(handle.canvas.dataset.particleproLayer, layer);
+      assert.equal(handle.canvas.style.pointerEvents, 'none');
+      assert.equal(handle.canvas.style.zIndex, expectedZ);
+
+      if (layer === 'background') {
+        assert.equal(host.firstChild, handle.canvas, 'background canvas inserted before content');
+        assert.equal(host.style.isolation, 'isolate');
+      } else {
+        assert.equal(host.lastChild, handle.canvas, `${layer} canvas appended after content`);
+      }
+
+      if (layer === 'border') {
+        assert.equal(
+          handle.instance.options.pattern,
+          'border-orbit',
+          'border layer defaults to border-orbit pattern'
+        );
+      }
+
+      handle.destroy();
+      assert.equal(handle.canvas.parentNode, null, 'canvas removed on destroy');
+      assert.equal(host.style.position, '', 'host inline position restored');
+      assert.equal(host.style.isolation, '', 'host inline isolation restored');
+      assert.equal(host.style.overflow, '', 'host inline overflow restored');
+    }
+
+    // 2. overflow: 'bleed' negative inset + host style preservation
+    {
+      const host = document.createElement('button');
+      host.style.overflow = 'hidden';
+      host.style.position = 'static';
+      document.body.appendChild(host);
+
+      const handle = Particles.attach(host, {
+        layer: 'foreground',
+        overflow: 'bleed',
+        bleedPadding: 32,
+        count: 12,
+        seed: 9,
+      });
+
+      assert.equal(handle.canvas.getAttribute('aria-hidden'), 'true');
+      assert.equal(handle.canvas.style.top, '-32px');
+      assert.equal(handle.canvas.style.left, '-32px');
+      assert.equal(handle.canvas.style.width, 'calc(100% + 64px)');
+      assert.equal(handle.canvas.style.height, 'calc(100% + 64px)');
+      assert.equal(host.style.overflow, 'visible');
+      assert.equal(host.style.position, 'relative');
+
+      handle.destroy();
+      assert.equal(host.style.overflow, 'hidden', 'original overflow restored on destroy');
+      assert.equal(host.style.position, 'static', 'original position restored on destroy');
+    }
+
+    // 3. Triggers: always, hover, focus, click
+    {
+      // always
+      const elAlways = document.createElement('div');
+      document.body.appendChild(elAlways);
+      const hAlways = Particles.attach(elAlways, { trigger: 'always', count: 8 });
+      assert.equal(hAlways.instance.running, true);
+      hAlways.destroy();
+
+      // hover
+      const elHover = document.createElement('div');
+      document.body.appendChild(elHover);
+      const hHover = Particles.attach(elHover, { trigger: 'hover', count: 8 });
+      assert.equal(hHover.instance.running, false);
+      assert.equal(hHover.canvas.style.opacity, '0');
+      elHover.dispatchEvent(new Event('pointerenter'));
+      assert.equal(hHover.instance.running, true);
+      assert.equal(hHover.canvas.style.opacity, '1');
+      elHover.dispatchEvent(new Event('pointerleave'));
+      assert.equal(hHover.instance.running, false);
+      assert.equal(hHover.canvas.style.opacity, '0');
+      hHover.destroy();
+
+      // focus
+      const elFocus = document.createElement('input');
+      document.body.appendChild(elFocus);
+      const hFocus = Particles.attach(elFocus, { trigger: 'focus', count: 8 });
+      assert.equal(hFocus.instance.running, false);
+      elFocus.dispatchEvent(new Event('focusin'));
+      assert.equal(hFocus.instance.running, true);
+      assert.equal(hFocus.canvas.style.opacity, '1');
+      elFocus.dispatchEvent(new Event('focusout'));
+      assert.equal(hFocus.instance.running, false);
+      assert.equal(hFocus.canvas.style.opacity, '0');
+      hFocus.destroy();
+
+      // click
+      const elClick = document.createElement('button');
+      document.body.appendChild(elClick);
+      const hClick = Particles.attach(elClick, {
+        trigger: 'click',
+        burstDuration: 55,
+        count: 8,
+      });
+      assert.equal(hClick.instance.running, false);
+      elClick.dispatchEvent(new Event('click'));
+      assert.equal(hClick.instance.running, true);
+      assert.equal(hClick.canvas.style.opacity, '1');
+
+      await new Promise((r) => setTimeout(r, 90));
+      assert.equal(hClick.instance.running, false, 'click trigger auto-pauses after burstDuration');
+      assert.equal(hClick.canvas.style.opacity, '0');
+      hClick.destroy();
+    }
+  });
+
+  it('triggers Particles.burst() anchored to an element and to { x, y } coordinates and cleans up overlay canvas', async () => {
+    const btn = document.createElement('button');
+    document.body.appendChild(btn);
+
+    // 1. Anchored to an element — runs to completion
+    const b1 = Particles.burst(btn, { count: 16, duration: 200, seed: 12 });
+    const overlay1 = document.querySelector('canvas[data-particlepro-burst-overlay="true"]');
+    assert.ok(overlay1, 'burst should mount shared fixed overlay canvas');
+    assert.equal(overlay1.getAttribute('aria-hidden'), 'true');
+    assert.equal(scheduler.size, 1);
+
+    flushRaf(100);
+    flushRaf(220);
+    flushRaf(350);
+    await b1.promise;
+
+    assert.equal(
+      document.querySelector('canvas[data-particlepro-burst-overlay="true"]'),
+      null,
+      'overlay canvas removed after burst finishes'
+    );
+    assert.equal(scheduler.size, 0);
+
+    // 2. Anchored to { x, y } — manually stopped early
+    const b2 = Particles.burst({ x: 180, y: 240 }, { count: 12, duration: 800, seed: 13 });
+    assert.ok(document.querySelector('canvas[data-particlepro-burst-overlay="true"]'));
+    flushRaf(400);
+    b2.stop();
+    await b2.promise;
+
+    assert.equal(
+      document.querySelector('canvas[data-particlepro-burst-overlay="true"]'),
+      null,
+      'overlay canvas removed immediately on stop()'
+    );
+    assert.equal(scheduler.size, 0);
+  });
+
+  it('shares renderer singleton in particlepro/webgl and falls back to Canvas 2D when WebGL2 is unavailable', () => {
+    registerWebGLRenderer();
+    assert.equal(
+      getRendererFactory('webgl'),
+      createWebGL2Renderer,
+      'registerWebGLRenderer() must register into the shared particlepro core singleton'
+    );
+    assert.equal(isWebGL2Supported(), false, 'jsdom has no WebGL2 context');
+
+    const canvas = document.createElement('canvas');
+    document.body.appendChild(canvas);
+
+    const pWebgl = new Particles(canvas, {
+      renderer: 'webgl',
+      count: 15,
+      autoStart: false,
+    });
+    assert.equal(
+      pWebgl.getMetrics().renderer,
+      'canvas2d',
+      'renderer: "webgl" must gracefully fall back to canvas2d when WebGL2 is unavailable'
+    );
+    pWebgl.destroy();
+
+    const pAuto = new Particles(canvas, {
+      renderer: 'auto',
+      count: 15,
+      autoStart: false,
+    });
+    assert.equal(pAuto.getMetrics().renderer, 'canvas2d');
+    pAuto.destroy();
+  });
+
+  it('supports <particle-pro> Web Component lifecycle and initDeclarativeParticles() WeakMap idempotency', () => {
+    // 1. <particle-pro> Web Component
+    const el = document.createElement('particle-pro');
+    el.setAttribute('preset', allPresets[0].id);
+    el.setAttribute('count', '24');
+    el.setAttribute('seed', '7');
+    el.setAttribute('layer', 'foreground');
+
+    const slotChild = document.createElement('p');
+    slotChild.textContent = 'Slotted content';
+    el.appendChild(slotChild);
+    document.body.appendChild(el);
+
+    assert.ok(el instanceof ParticleProElement);
+    assert.ok(el.shadowRoot, 'Shadow DOM root must be attached');
+    const shadowCanvas = el.shadowRoot.querySelector('canvas');
+    assert.ok(shadowCanvas, 'Shadow DOM must contain a canvas');
+    assert.equal(shadowCanvas.getAttribute('aria-hidden'), 'true');
+    assert.equal(shadowCanvas.getAttribute('part'), 'canvas');
+    assert.ok(el.shadowRoot.querySelector('slot'), 'Shadow DOM must contain a <slot>');
+
+    assert.ok(el.instance, 'engine instance mounted on connect');
+    assert.equal(el.getMetrics().particleCount, 24);
+    assert.equal(el.getMetrics().running, true);
+
+    // Attribute updates
+    el.setAttribute('count', '42');
+    assert.equal(el.getMetrics().particleCount, 42);
+
+    el.setAttribute('pattern', 'snow');
+    assert.equal(el.options.pattern, 'snow');
+
+    // Imperative methods
+    el.pause();
+    assert.equal(el.getMetrics().running, false);
+
+    el.start();
+    assert.equal(el.getMetrics().running, true);
+
+    el.configure({ count: 31 });
+    assert.equal(el.getMetrics().particleCount, 31);
+
+    // Disconnect cleanup
+    el.remove();
+    assert.equal(el.instance, null, 'disconnectedCallback must destroy and null instance');
+    assert.equal(el.getMetrics(), null);
+    assert.equal(scheduler.size, 0);
+
+    // 2. Declarative [data-particles] parsing + WeakMap idempotency
+    const container = document.createElement('section');
+    const d1 = document.createElement('div');
+    d1.setAttribute('data-particles', allPresets[1].id);
+    d1.setAttribute('data-particles-layer', 'background');
+    d1.setAttribute('data-particles-count', '18');
+
+    const d2 = document.createElement('div');
+    d2.setAttribute(
+      'data-particles',
+      JSON.stringify({ pattern: 'constellation', count: 22, links: true })
+    );
+    d2.setAttribute('data-particles-colors', 'rgba(255, 0, 128, 0.8), #00f5ff');
+    d2.setAttribute('data-particles-trigger', 'hover');
+    d2.setAttribute('data-particles-overflow', 'bleed');
+
+    container.appendChild(d1);
+    container.appendChild(d2);
+    document.body.appendChild(container);
+
+    const firstPass = initDeclarativeParticles(container);
+    assert.equal(firstPass.length, 2, 'first initDeclarativeParticles() mounts 2 elements');
+
+    const secondPass = initDeclarativeParticles(container);
+    assert.equal(
+      secondPass.length,
+      0,
+      'second initDeclarativeParticles() is a WeakMap-guarded idempotent no-op'
+    );
+
+    const h1 = getAttachedParticles(d1);
+    const h2 = getAttachedParticles(d2);
+    assert.ok(h1 && h2);
+    assert.equal(h1.instance.options.count, 18);
+    assert.equal(h1.instance.options.preset, allPresets[1].id);
+    assert.equal(h2.instance.options.pattern, 'constellation');
+    assert.equal(h2.instance.options.links.enabled, true);
+    assert.deepEqual(h2.instance.options.colors, ['rgba(255, 0, 128, 0.8)', '#00f5ff']);
+    assert.equal(h2.instance.running, false, 'hover trigger starts paused');
+
+    destroyDeclarativeParticles(container);
+    assert.equal(getAttachedParticles(d1), undefined);
+    assert.equal(getAttachedParticles(d2), undefined);
+    assert.equal(scheduler.size, 0);
+  });
+
+  it('imports all 7 entry points cleanly in SSR Node.js with zero DOM globals', () => {
+    const ssrScript = `
+      import assert from 'node:assert/strict';
+      import { createRequire } from 'node:module';
+
+      assert.equal(typeof globalThis.window, 'undefined');
+      assert.equal(typeof globalThis.document, 'undefined');
+      assert.equal(typeof globalThis.HTMLElement, 'undefined');
+
+      const core = await import('particlepro');
+      const presets = await import('particlepro/presets');
+      const webgl = await import('particlepro/webgl');
+      const elements = await import('particlepro/elements');
+      const reactAdapter = await import('particlepro/react');
+      const vueAdapter = await import('particlepro/vue');
+      const svelteAdapter = await import('particlepro/svelte');
+
+      assert.equal(typeof core.Particles, 'function');
+      assert.equal(presets.allPresets.length, 168);
+      assert.equal(webgl.isWebGL2Supported(), false);
+      assert.equal(elements.defineParticleElement(), false);
+      assert.deepEqual(elements.initDeclarativeParticles(), []);
+      assert.equal(typeof reactAdapter.Particles, 'object');
+      assert.equal(typeof reactAdapter.useParticles, 'function');
+      assert.equal(typeof reactAdapter.useParticleBurst, 'function');
+      assert.equal(typeof vueAdapter.ParticlePro, 'object');
+      assert.equal(typeof vueAdapter.useParticles, 'function');
+      assert.equal(typeof vueAdapter.useParticleBurst, 'function');
+      assert.equal(typeof svelteAdapter.particles, 'function');
+      assert.equal(typeof svelteAdapter.particleBurst, 'function');
+
+      // Also verify CJS require() for core & presets
+      const require = createRequire(import.meta.url);
+      const coreCjs = require('particlepro');
+      const presetsCjs = require('particlepro/presets');
+      assert.equal(typeof coreCjs.Particles, 'function');
+      assert.equal(presetsCjs.allPresets.length, 168);
+      console.log('SSR_OK');
+    `;
+
+    const out = execFileSync(process.execPath, ['--input-type=module', '-e', ssrScript], {
+      cwd: REPO_ROOT,
+      encoding: 'utf8',
+    });
+    assert.match(out, /SSR_OK/);
+  });
+
+  it('passes tsc --noEmit consumer type checks across all 7 entry points under both Bundler and NodeNext', () => {
+    const tmpDir = path.join(__dirname, '.tmp-tsc-consumer');
+    fs.mkdirSync(tmpDir, { recursive: true });
+
+    const consumerTs = `
+import {
+  Particles,
+  normalizeOptions,
+  patterns,
+  shapes,
+  type ParticleOptions,
+  type AttachOptions,
+  type ParticleMetrics,
+  type PresetDefinition,
+} from 'particlepro';
+import {
+  allPresets,
+  presetOptionsMap,
+  presetCategories,
+  getPreset,
+  searchPresets,
+  composePresets,
+  type PaletteName,
+  type PresetCategoryMeta,
+  type PresetSearchFilters,
+} from 'particlepro/presets';
+import {
+  registerWebGLRenderer,
+  createWebGL2Renderer,
+  isWebGL2Supported,
+} from 'particlepro/webgl';
+import {
+  ParticleProElement,
+  defineParticleElement,
+  initDeclarativeParticles,
+  destroyDeclarativeParticles,
+} from 'particlepro/elements';
+import {
+  Particles as ReactParticles,
+  ParticlePro as ReactParticlePro,
+  useParticles as useReactParticles,
+  useParticleBurst as useReactParticleBurst,
+  type ParticlesProps,
+  type ParticlesHandle,
+} from 'particlepro/react';
+import {
+  ParticlePro as VueParticlePro,
+  useParticles as useVueParticles,
+  useParticleBurst as useVueParticleBurst,
+} from 'particlepro/vue';
+import {
+  particles as svelteParticles,
+  particleBurst as svelteParticleBurst,
+} from 'particlepro/svelte';
+
+registerWebGLRenderer();
+Particles.registerPresets(presetOptionsMap);
+defineParticleElement();
+
+const opts: ParticleOptions = normalizeOptions({
+  pattern: patterns[0],
+  shape: shapes[0],
+  count: 40,
+  seed: 42,
+});
+const attachOpts: AttachOptions = { ...opts, layer: 'background', trigger: 'hover', overflow: 'bleed' };
+const preset: PresetDefinition | undefined = getPreset(allPresets[0]!.id);
+const filters: PresetSearchFilters = { mobileSafe: true };
+const found: PresetDefinition[] = searchPresets('aurora', filters);
+const categories: readonly PresetCategoryMeta[] = presetCategories;
+const paletteKey: PaletteName = 'aurora';
+const merged: ParticleOptions = composePresets(allPresets[0]!, { count: 25 });
+
+const _typeEvidence: unknown[] = [
+  attachOpts,
+  preset,
+  found,
+  categories,
+  paletteKey,
+  merged,
+  createWebGL2Renderer,
+  isWebGL2Supported(),
+  ParticleProElement,
+  initDeclarativeParticles,
+  destroyDeclarativeParticles,
+  ReactParticles,
+  ReactParticlePro,
+  useReactParticles,
+  useReactParticleBurst,
+  VueParticlePro,
+  useVueParticles,
+  useVueParticleBurst,
+  svelteParticles,
+  svelteParticleBurst,
+];
+export type ConsumerCheck = {
+  props: ParticlesProps;
+  handle: ParticlesHandle;
+  metrics: ParticleMetrics;
+  evidence: typeof _typeEvidence;
+};
+`;
+
+    const tscBin = path.join(REPO_ROOT, 'node_modules', 'typescript', 'bin', 'tsc');
+
+    try {
+      fs.writeFileSync(path.join(tmpDir, 'consumer.ts'), consumerTs, 'utf8');
+
+      // 1. moduleResolution: "bundler"
+      const bundlerConfig = path.join(tmpDir, 'tsconfig.bundler.json');
+      fs.writeFileSync(
+        bundlerConfig,
+        JSON.stringify(
+          {
+            compilerOptions: {
+              target: 'ES2022',
+              module: 'ESNext',
+              moduleResolution: 'bundler',
+              strict: true,
+              skipLibCheck: true,
+              noEmit: true,
+              lib: ['ES2022', 'DOM', 'DOM.Iterable'],
+            },
+            include: ['consumer.ts'],
+          },
+          null,
+          2
+        ),
+        'utf8'
+      );
+      execFileSync(process.execPath, [tscBin, '-p', bundlerConfig], {
+        cwd: REPO_ROOT,
+        encoding: 'utf8',
+      });
+
+      // 2. moduleResolution: "nodenext"
+      const nodenextConfig = path.join(tmpDir, 'tsconfig.nodenext.json');
+      fs.writeFileSync(
+        nodenextConfig,
+        JSON.stringify(
+          {
+            compilerOptions: {
+              target: 'ES2022',
+              module: 'NodeNext',
+              moduleResolution: 'NodeNext',
+              strict: true,
+              skipLibCheck: true,
+              noEmit: true,
+              lib: ['ES2022', 'DOM', 'DOM.Iterable'],
+            },
+            include: ['consumer.ts'],
+          },
+          null,
+          2
+        ),
+        'utf8'
+      );
+      execFileSync(process.execPath, [tscBin, '-p', nodenextConfig], {
+        cwd: REPO_ROOT,
+        encoding: 'utf8',
+      });
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+});

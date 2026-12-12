@@ -1,0 +1,220 @@
+# ParticlePro (`particlepro@1.0.0`) — Complete LLM Reference
+
+> Universal, zero-dependency UI particle effects engine for any element, any layer, and any web stack.
+> Links: [Concise Index](/llms.txt) | [Agent Skill](/SKILL.md) | [JSON Schema](/preset.schema.json)
+
+---
+
+## 1. Overview & Measured Bundle Sizes
+
+ParticlePro attaches hardware-friendly particle canvases directly to any DOM element (`<section>`, `<button>`, `<article>`, `<input>`, `<div>`, or `<canvas>`) without forcing manual ResizeObserver boilerplate, and cleans up automatically on unmount.
+
+| Subpath | Purpose | Minified | Gzip |
+| --- | --- | --- | --- |
+| `particlepro` | Core engine, `attach`, `burst`, 30 patterns, 12 shapes, Canvas 2D | 36.05 KB | 11.39 KB |
+| `particlepro/presets` | 168 curated presets, 36 palettes, search/compose helpers | 91.26 KB | 20.72 KB |
+| `particlepro/webgl` | Zero-dependency WebGL2 instanced GPU renderer plugin | 9.73 KB | 3.59 KB |
+| `particlepro/elements` | `<particle-pro>` Web Component & `data-particles` auto-init | 15.52 KB | 4.16 KB |
+| `particlepro/react` | React 18/19 SSR & StrictMode-safe `<ParticlePro>` + hooks | 6.89 KB | 2.40 KB |
+| `particlepro/vue` | Vue 3 / Nuxt `<ParticlePro>` + composables | 3.87 KB | 1.41 KB |
+| `particlepro/svelte` | Svelte 4/5 actions (`use:particles`, `use:particleBurst`) | 1.39 KB | 0.69 KB |
+| `particlepro/browser` | All-in-one CDN global script (`dist/browser.global.js`) | 153.95 KB | 39.84 KB |
+
+---
+
+## 2. Core API Reference
+
+### `Particles` Class (`import { Particles } from 'particlepro'`)
+- `new Particles(canvasOrSelector, options?)` — Mount directly to a `<canvas>`.
+- `Particles.attach(elementOrSelector, attachOptions?)` — Attach managed particle layer to ANY HTML element. Returns `AttachedParticles` (`{ instance, element, canvas, configure, burst, start, pause, getMetrics, destroy }`).
+- `Particles.burst(elementOrSelectorOrPoint, burstOptions?)` — Fire a self-cleaning one-shot viewport burst from an element or `{ x, y }` point. Returns `{ stop(), promise }`.
+- `Particles.registerPresets(presetOptionsMap)` — Register the 168 curated presets from `particlepro/presets`.
+- `Particles.registerPreset(id, options)` — Register a custom named preset.
+- `Particles.registerPattern(name, kernel, is3d?)` — Register a custom procedural motion kernel.
+- `Particles.registerRenderer(name, factory)` — Register a custom renderer (e.g., via `registerWebGLRenderer(Particles)` from `particlepro/webgl`).
+
+### `ParticleOptions`
+- `preset?: string` — Named preset ID (merged under explicit overrides).
+- `pattern?: PatternName` — One of 30 kernels:
+  - 2D Ambient & Weather (10): `snow`, `rain`, `fireflies`, `confetti`, `dust`, `bubbles`, `petals`, `embers`, `aurora`, `fog`
+  - 2D Dynamic & Geometric (8): `wave`, `vortex`, `fountain`, `constellation`, `flowfield`, `matrix`, `ripples`, `border-orbit`
+  - Perspective 3D (8): `stars`, `galaxy`, `sphere`, `helix`, `tunnel`, `torus`, `cube`, `dna`
+  - Event & Burst (4): `burst`, `fireworks`, `sparkle-pop`, `shockwave`
+- `shape?: ParticleShape` — One of 12 shapes: `circle`, `glow`, `ring`, `star`, `diamond`, `square`, `triangle`, `hex`, `streak`, `confetti`, `spark`, `heart`
+- `count?: number` (`0..50000`)
+- `speed?: number` (`0..20`)
+- `size?: number` (`0.1..100`)
+- `sizeVariation?: number` (`0..1`)
+- `opacity?: number` (`0..1`)
+- `colors?: readonly string[]` — CSS colors or CSS variables like `var(--accent)`
+- `background?: string` — CSS color or `'transparent'`
+- `blendMode?: 'source-over' | 'lighter' | 'screen' | 'multiply'`
+- `glow?: number` (`0..30`)
+- `trail?: number` (`0..0.95`)
+- `links?: boolean | { enabled?: boolean; distance?: number; opacity?: number; width?: number }`
+- `gravity?: number` (`-2..2`)
+- `turbulence?: number` (`0..3`)
+- `spread?: number` (`0.1..5`)
+- `rotation?: number` (`-10..10`, 3D Y-axis rotation rad/s)
+- `perspective?: number` (`100..5000`, 3D camera distance)
+- `interaction?: number` (`0..500`, pointer radius in CSS px)
+- `interactionMode?: 'none' | 'repel' | 'attract' | 'connect' | 'vortex' | 'orbit' | 'bubble' | 'pulse' | 'scatter'`
+- `interactionStrength?: number` (`0..5`)
+- `pixelRatio?: number` (`0.5..4`)
+- `seed?: number | null` — Deterministic Mulberry32 PRNG seed
+- `respectReducedMotion?: boolean` (default `true`)
+- `autoPauseOffscreen?: boolean` (default `true`)
+- `adaptiveFps?: boolean` (default `true`)
+- `maxFps?: number` (`15..240`)
+- `renderer?: 'canvas2d' | 'webgl' | 'auto'`
+- `autoStart?: boolean` (default `true`)
+
+### `AttachOptions` (extends `ParticleOptions`)
+- `layer?: 'background' | 'foreground' | 'overlay' | 'border'`
+- `trigger?: 'always' | 'hover' | 'click' | 'focus' | 'visible' | 'scroll'`
+- `overflow?: 'clip' | 'bleed'`
+- `bleedPadding?: number` (`0..500`, extra px around host when `overflow: 'bleed'`)
+- `zIndex?: number`
+- `burstDuration?: number` (`50..30000`, ms for `click`/`focus` triggers)
+
+---
+
+## 3. All 8 Preset Categories (168 Curated Presets)
+
+Import from `particlepro/presets`: `allPresets`, `presetCategories`, `presetsById`, `presetOptionsMap`, `getPreset`, `getPresetsByCategory`, `searchPresets`, `palettes`, `composePresets`.
+
+1. **`ambient` (21 presets)** — Subtle SaaS heroes, soft bokeh, glassmorphic halos, editorial textures.
+   Popular IDs: `saas-aurora-drift`, `velvet-dust-motes`, `soft-bokeh-orbs`, `glassmorphic-halo`, `minimal-dot-field`, `paper-ink-speckles`
+2. **`cosmic-3d` (21 presets)** — Perspective 3D starfields, galaxies, spheres, tunnels, cubes, torus rings, DNA helices.
+   Popular IDs: `deep-space-warp`, `spiral-galaxy-core`, `neutron-starfield`, `crystal-fibonacci-sphere`, `quantum-double-helix`, `neon-hyperspace-tunnel`
+3. **`weather` (21 presets)** — Snowfall, neon rain, fireflies, cherry blossoms, embers, bubbles, fog.
+   Popular IDs: `gentle-snowfall`, `arctic-blizzard`, `neon-cyber-rain`, `monsoon-downpour`, `firefly-meadow`, `sakura-cherry-blossoms`
+4. **`ui-bursts` (21 presets)** — Click confetti, button sparks, heart reactions, shockwaves, hover sparkles.
+   Popular IDs: `cta-click-confetti`, `electric-spark-pop`, `golden-star-burst`, `heart-like-reaction`, `checkout-celebration`, `plasma-shockwave`
+5. **`geometric-cyber` (21 presets)** — Constellation networks, neural graphs, matrix rain, laser circuits, synthwave grids.
+   Popular IDs: `cyber-constellation`, `neural-ai-mesh`, `cyber-matrix-rain`, `laser-circuit-orbit`, `hexagon-hive-pulse`, `diamond-prism-lattice`
+6. **`organic-fluid` (21 presets)** — Curl flow-fields, silk ribbons, bioluminescent plankton, ink eddies, aurora curtains.
+   Popular IDs: `curl-flow-field`, `silk-violet-ribbons`, `bioluminescent-plankton`, `sumi-ink-eddies`, `magnetic-plasma-vortex`, `aurora-borealis-curtains`
+7. **`festive` (21 presets)** — Fireworks, carnival confetti, champagne bubbles, sky lanterns, holiday sparkles.
+   Popular IDs: `midnight-fireworks`, `carnival-confetti-rain`, `champagne-effervescence`, `floating-sky-lanterns`, `winter-wonderland-sparkle`, `lunar-gold-sparks`
+8. **`cursor-scroll` (21 presets)** — Pointer trails, magnetic repel, gravity wells, neural tethers, hover borders, scroll reveals.
+   Popular IDs: `stardust-cursor-trail`, `magnetic-repel-field`, `gravity-well-attract`, `neural-pointer-connect`, `orbital-ring-cursor`, `bubble-magnifier-field`
+
+---
+
+## 4. Framework & Stack Recipes
+
+### Vanilla JS / TypeScript
+```ts
+import { Particles } from 'particlepro';
+import { presetOptionsMap } from 'particlepro/presets';
+
+Particles.registerPresets(presetOptionsMap);
+
+const hero = Particles.attach('#hero', {
+  preset: 'saas-aurora-drift',
+  layer: 'background',
+  trigger: 'visible',
+  background: 'transparent',
+});
+
+document.querySelector('#cta')?.addEventListener('click', (e) => {
+  Particles.burst(e.currentTarget as HTMLElement, {
+    preset: 'cta-click-confetti',
+    count: 42,
+    duration: 1100,
+  });
+});
+```
+
+### React / Next.js App Router
+```tsx
+'use client';
+import { ParticlePro, useParticleBurst } from 'particlepro/react';
+
+export function Hero() {
+  const burst = useParticleBurst();
+  return (
+    <ParticlePro
+      as="section"
+      preset="saas-aurora-drift"
+      layer="background"
+      trigger="visible"
+      background="transparent"
+      className="relative min-h-[60vh]"
+    >
+      <button onClick={(e) => burst(e.currentTarget, { pattern: 'confetti', shape: 'confetti', count: 40 })}>
+        Launch
+      </button>
+    </ParticlePro>
+  );
+}
+```
+
+### Vue 3 / Nuxt 3
+```vue
+<script setup lang="ts">
+import { ParticlePro } from 'particlepro/vue';
+</script>
+<template>
+  <ParticlePro preset="velvet-dust-motes" layer="background" trigger="visible" background="transparent">
+    <div class="content">Vue 3 Hero</div>
+  </ParticlePro>
+</template>
+```
+
+### Svelte 4 / 5 & SvelteKit
+```svelte
+<script lang="ts">
+  import { particles } from 'particlepro/svelte';
+</script>
+<section use:particles={{ preset: 'spiral-galaxy-core', layer: 'background', trigger: 'visible', background: 'transparent' }}>
+  <h1>Svelte Hero</h1>
+</section>
+```
+
+### Plain HTML / Django / Laravel / Rails / WordPress (Zero Build Step)
+```html
+<section
+  data-particles="saas-aurora-drift"
+  data-particles-layer="background"
+  data-particles-trigger="visible"
+  data-particles-background="transparent"
+>
+  <h1>Zero-JS Particles</h1>
+</section>
+
+<particle-pro preset="crystal-fibonacci-sphere" layer="background" trigger="visible">
+  <div class="card-body">Native Web Component</div>
+</particle-pro>
+
+<script src="https://cdn.jsdelivr.net/npm/particlepro@1/dist/browser.global.js" defer></script>
+```
+
+### WebGL2 High-Count Mode (1,000–50,000 Particles)
+```ts
+import { Particles } from 'particlepro';
+import { registerWebGLRenderer } from 'particlepro/webgl';
+
+registerWebGLRenderer(Particles);
+
+Particles.attach('#gpu-stage', {
+  pattern: 'galaxy',
+  shape: 'glow',
+  count: 5000,
+  renderer: 'auto',
+  layer: 'background',
+  trigger: 'visible',
+});
+```
+
+---
+
+## 5. Accessibility, SSR & Performance Rules (Non-Negotiable)
+
+1. **SSR Safety**: Never construct `Particles` or call `Particles.attach()` / `Particles.burst()` during SSR. Use `'use client'` in Next.js App Router, `onMounted` in Vue/Nuxt, or Svelte actions (`use:particles`).
+2. **Lifecycle Cleanup**: Always call `handle.destroy()` in unmount callbacks so React 18/19 StrictMode and SPA route transitions never leak canvases or animation frames.
+3. **Reduced Motion**: Keep `respectReducedMotion: true` (the default). Do not disable unless explicitly paired with a user-controlled toggle.
+4. **Non-Blocking UI**: Managed canvases set `aria-hidden="true"` and `pointer-events: none`. Ensure links, buttons, and page scroll remain 100% unobstructed.
+5. **Mobile Budgets**: Keep `autoPauseOffscreen: true` and `adaptiveFps: true`. Prefer `mobileSafe: true` presets; on mobile Canvas 2D keep `count <= 150`.
+6. **Transparent Backgrounds**: Set `background: 'transparent'` whenever attaching to an element with existing CSS backgrounds/gradients.

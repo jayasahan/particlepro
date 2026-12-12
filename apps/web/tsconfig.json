@@ -1,0 +1,16 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "baseUrl": "../..",
+    "paths": {
+      "particlepro": ["packages/particlepro/dist/index.d.ts"],
+      "particlepro/presets": ["packages/particlepro/dist/presets.d.ts"],
+      "particlepro/webgl": ["packages/particlepro/dist/webgl.d.ts"],
+      "particlepro/elements": ["packages/particlepro/dist/elements.d.ts"],
+      "particlepro/react": ["packages/particlepro/dist/react.d.ts"]
+    }
+  },
+  "include": ["src/**/*.ts", "src/**/*.tsx"]
+}
