@@ -4,9 +4,12 @@
 
 A zero-dependency, SSR-safe UI particle effects engine that attaches to **any DOM element** (heroes, cards, buttons, inputs, modals, sections) on **any stacking layer** (`background`, `foreground`, `overlay`, `border`) with **30 procedural motion kernels**, **12 shapes**, **160+ curated presets**, **Canvas 2D + opt-in WebGL2**, native **`<particle-pro>`** Web Components, declarative **`data-particles`** HTML, first-party **React / Vue / Svelte** adapters, and a distributable **AI Agent Skill**.
 
+[![Live Studio](https://img.shields.io/badge/Live%20Studio-particlepro.vercel.app-5ef2d6?style=flat&logo=vercel&logoColor=060913)](https://particlepro.vercel.app)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Zero Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](packages/particlepro/package.json)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6.svg)](packages/core/src/types.ts)
+
+> **Interactive Studio & Docs:** [https://particlepro.vercel.app](https://particlepro.vercel.app) · **AI Agent Context:** [`/llms.txt`](https://particlepro.vercel.app/llms.txt) · [`/SKILL.md`](https://particlepro.vercel.app/SKILL.md) · [`/preset.schema.json`](https://particlepro.vercel.app/preset.schema.json)
 
 ---
 
