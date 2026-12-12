@@ -186,10 +186,15 @@ jobs:
           fi
 
       - name: Verify jsDelivr & UNPKG CDN availability
-        if: inputs.dry_run != true && secrets.NPM_TOKEN != ''
+        if: inputs.dry_run != true
         env:
+          NPM_TOKEN_PRESENT: ${{ secrets.NPM_TOKEN != '' }}
           PKG_VERSION: ${{ needs.check-version.outputs.version }}
         run: |
+          if [ "${NPM_TOKEN_PRESENT}" != "true" ]; then
+            echo "Skipping CDN verification because NPM_TOKEN is not configured yet."
+            exit 0
+          fi
           echo "Verifying CDN URLs for particlepro@${PKG_VERSION}..."
           for attempt in 1 2 3 4 5; do
             JSDELIVR_STATUS=$(curl -s -o /dev/null -w "%{http_code}" "https://cdn.jsdelivr.net/npm/particlepro@${PKG_VERSION}/dist/browser.global.js")
@@ -204,7 +209,12 @@ jobs:
           echo "::notice::CDN propagation still in progress. Check URLs in a few minutes."
 
       - name: Trigger Vercel Studio deployment hook (if configured)
-        if: inputs.dry_run != true && secrets.VERCEL_DEPLOY_HOOK != ''
+        if: inputs.dry_run != true
         env:
           HOOK_URL: ${{ secrets.VERCEL_DEPLOY_HOOK }}
-        run: curl -fsSL -X POST "${HOOK_URL}"
+        run: |
+          if [ -z "${HOOK_URL}" ]; then
+            echo "VERCEL_DEPLOY_HOOK not set; skipping deploy hook."
+            exit 0
+          fi
+          curl -fsSL -X POST "${HOOK_URL}"
