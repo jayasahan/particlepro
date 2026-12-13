@@ -364,7 +364,7 @@ export const Stage: React.FC<StageProps> = ({
         <div className="design-lang-bar-head">
           <span className="design-lang-kicker mono">
             <span className="signal-dot" aria-hidden="true" />
-            v1.1 DESIGN LANGUAGES
+            v1.2 DESIGN LANGUAGES
           </span>
           <label
             className="style-lock-toggle mono"
@@ -381,10 +381,13 @@ export const Stage: React.FC<StageProps> = ({
 
         <div className="design-lang-strip" role="group" aria-label="Select a design language">
           {DESIGN_LANGUAGE_SHOWCASE.map((item) => {
-            const active = config.style === item.style;
+            const active =
+              item.style === 'default'
+                ? config.presetId === item.presetId || config.presetId === item.darkPresetId
+                : config.style === item.style;
             return (
               <button
-                key={item.style}
+                key={item.presetId}
                 type="button"
                 aria-pressed={active}
                 className={`design-lang-pill${active ? ' is-active' : ''}`}
@@ -515,7 +518,7 @@ export const Stage: React.FC<StageProps> = ({
           <div className="stage-overlay stage-overlay--hero">
             <div className="hero-pill mono">
               <span className="signal-dot" aria-hidden="true" />
-              <span>v1.1.0 · 10 DESIGN LANGUAGES · 210 PRESETS</span>
+              <span>v1.2.0 · 11 DESIGN LANGUAGES · 240 PRESETS</span>
             </div>
             <h1 className="hero-title">
               Universal UI particles.
@@ -629,13 +632,13 @@ export const Stage: React.FC<StageProps> = ({
                 <span className="card-tier-badge mono">
                   {cardTrigger === 'hover' ? 'HOVER CARD TO IGNITE' : 'ALWAYS-ON ATTACHED LAYER'}
                 </span>
-                <h3>ParticlePro v1.1 Engine</h3>
+                <h3>ParticlePro v1.2 Engine</h3>
                 <div className="card-price">
                   <span className="price-num mono">$0</span>
                   <span className="price-unit">MIT Open Source</span>
                 </div>
                 <ul className="card-features">
-                  <li>10 Design Languages &amp; 210 curated presets</li>
+                  <li>11 Design Languages &amp; 240 curated presets</li>
                   <li>Attach to any card, button, modal, or input</li>
                   <li>Automatic ResizeObserver, offscreen pause &amp; reduced-motion</li>
                 </ul>

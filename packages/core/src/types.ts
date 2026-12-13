@@ -18,9 +18,15 @@ export type PatternName =
   | 'constellation'
   | 'flowfield'
   | 'matrix'
+  | 'matrix-rain'
   | 'ripples'
   | 'border-orbit'
   | 'fluid-ring'
+  // Chinese Donghua & Xianxia
+  | 'flying-swords'
+  | 'spirit-arrows'
+  | 'bagua-array'
+  | 'hanzi-stream'
   // Perspective 3D
   | 'stars'
   | 'galaxy'
@@ -49,7 +55,11 @@ export type ParticleShape =
   | 'streak'
   | 'confetti'
   | 'spark'
-  | 'heart';
+  | 'heart'
+  | 'sword'
+  | 'arrow'
+  | 'hanzi'
+  | 'symbol';
 
 export type InteractionMode =
   | 'none'
@@ -73,7 +83,8 @@ export type DesignStyle =
   | 'plushy'
   | 'pencil-sketch'
   | 'ink-blueprint'
-  | 'halftone';
+  | 'halftone'
+  | 'ink-wash';
 export type RendererKind = 'canvas2d' | 'webgl' | 'auto';
 export type AttachLayer = 'background' | 'foreground' | 'overlay' | 'border';
 export type AttachTrigger = 'always' | 'hover' | 'click' | 'focus' | 'visible' | 'scroll';
@@ -105,12 +116,14 @@ export interface ProjectedParticle {
   color: string;
   rotation: number;
   index: number;
+  /** Optional glyph/character override for hanzi & matrix symbol streams. */
+  glyph?: string;
 }
 
 export interface ParticleOptions {
   /** Named preset from registered presets (merged under explicit overrides). */
   preset?: string;
-  /** Motion kernel name (32 built-in or custom registered). */
+  /** Motion kernel name (37 built-in or custom registered). */
   pattern?: PatternName;
   /** Visual design language / artistic rendering method. */
   style?: DesignStyle;
@@ -257,7 +270,8 @@ export interface ParticleRenderer {
     height: number,
     pointer: readonly [number, number] | null,
     resolvedColors: readonly string[],
-    resolvedBackground: string
+    resolvedBackground: string,
+    time?: number
   ): void;
   clear(width: number, height: number): void;
   destroy(): void;
@@ -267,6 +281,8 @@ export type RendererFactory = (canvas: HTMLCanvasElement) => ParticleRenderer | 
 
 export type PresetCategory =
   | 'design-languages'
+  | 'donghua-xianxia'
+  | 'matrix-code'
   | 'ambient'
   | 'cosmic-3d'
   | 'weather'

@@ -16,6 +16,8 @@ export {
 } from './genome.js';
 
 import { designLanguagesPresets } from './categories/design-languages.js';
+import { donghuaXianxiaPresets } from './categories/donghua-xianxia.js';
+import { matrixCodePresets } from './categories/matrix-code.js';
 import { ambientPresets } from './categories/ambient.js';
 import { cosmic3dPresets } from './categories/cosmic-3d.js';
 import { weatherPresets } from './categories/weather.js';
@@ -28,6 +30,8 @@ import type { PresetCategoryMeta } from './genome.js';
 
 export {
   designLanguagesPresets,
+  donghuaXianxiaPresets,
+  matrixCodePresets,
   ambientPresets,
   cosmic3dPresets,
   weatherPresets,
@@ -40,6 +44,8 @@ export {
 
 export const allPresets: readonly PresetDefinition[] = [
   ...designLanguagesPresets,
+  ...donghuaXianxiaPresets,
+  ...matrixCodePresets,
   ...ambientPresets,
   ...cosmic3dPresets,
   ...weatherPresets,
@@ -56,6 +62,18 @@ export const presetCategories: readonly PresetCategoryMeta[] = [
     label: 'Design Languages',
     description: 'Curated Modern Fluid, Editorial Pastel, Swiss Brutalist, Liquid Glass, Plushy 3D, Pencil Sketch, Ink Blueprint, Duotone, and Halftone systems.',
     count: designLanguagesPresets.length,
+  },
+  {
+    id: 'donghua-xianxia',
+    label: 'Donghua & Xianxia',
+    description: 'Chinese Donghua flying sword formations (Wan Jian Gui Zong), golden Bagua arrays, spirit arrow volleys, Daoist hanzi talismans, and Shuimo ink-wash scrolls.',
+    count: donghuaXianxiaPresets.length,
+  },
+  {
+    id: 'matrix-code',
+    label: 'Matrix & Code Streams',
+    description: 'Digital binary rain, cyber syntax streams, Swiss light-mode terminal paper, CAD blueprint columns, 3D binary spheres, and interactive cursor decoders.',
+    count: matrixCodePresets.length,
   },
   {
     id: 'ambient',
@@ -125,6 +143,8 @@ export const presetOptionsMap: Record<string, ParticleOptions> = /*#__PURE__*/ (
 
 const presetsByCategoryMap: Record<PresetCategory, readonly PresetDefinition[]> = {
   'design-languages': designLanguagesPresets,
+  'donghua-xianxia': donghuaXianxiaPresets,
+  'matrix-code': matrixCodePresets,
   ambient: ambientPresets,
   'cosmic-3d': cosmic3dPresets,
   weather: weatherPresets,

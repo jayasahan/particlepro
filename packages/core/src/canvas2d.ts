@@ -11,6 +11,20 @@ const TAU = Math.PI * 2;
 const SQRT1_2 = Math.SQRT1_2;
 const MAX_LINKS_PER_PARTICLE = 6;
 
+export const XIANXIA_HANZI_POOL: readonly string[] = Object.freeze([
+  '道', '剑', '灵', '气', '阵', '仙', '风', '雷', '火', '水', '星',
+  '光', '龙', '玄', '墨', '天', '极', '御', '无', '莲', '魂', '诀',
+]);
+
+export const MATRIX_SYMBOL_POOL: readonly string[] = Object.freeze([
+  '0', '1', '1', '0', '0', '1', '10', '01', '0', '1',
+  '{}', '[]', '=>', '::', '0x', 'λ', 'Σ', 'Δ', '/', '<', '>',
+  'ア', 'イ', 'ウ', 'エ', 'オ', 'カ', 'キ', 'ク',
+]);
+
+// Authentic 8 Bagua trigrams (bit 0 = inner line, bit 1 = middle, bit 2 = outer; 1 = Yang solid, 0 = Yin broken)
+const BAGUA_TRIGRAMS = [0b111, 0b011, 0b101, 0b001, 0b110, 0b010, 0b100, 0b000] as const;
+
 function packCellKey(cx: number, cy: number): number {
   return ((cx + 32768) << 16) | ((cy + 32768) & 0xffff);
 }
@@ -156,11 +170,53 @@ function traceShapePath(
       }
       return;
     }
+
+    case 'sword': {
+      const c = Math.cos(rot);
+      const s = Math.sin(rot);
+      const px = (lx: number, ly: number): number => x + lx * c - ly * s;
+      const py = (lx: number, ly: number): number => y + lx * s + ly * c;
+      ctx.beginPath();
+      ctx.moveTo(px(r * 4.4, 0), py(r * 4.4, 0));
+      ctx.lineTo(px(r * 1.1, -r * 0.45), py(r * 1.1, -r * 0.45));
+      ctx.lineTo(px(-r * 0.25, -r * 0.36), py(-r * 0.25, -r * 0.36));
+      ctx.lineTo(px(-r * 0.25, -r * 1.1), py(-r * 0.25, -r * 1.1));
+      ctx.lineTo(px(-r * 0.55, -r * 0.32), py(-r * 0.55, -r * 0.32));
+      ctx.lineTo(px(-r * 1.35, 0), py(-r * 1.35, 0));
+      ctx.lineTo(px(-r * 0.55, r * 0.32), py(-r * 0.55, r * 0.32));
+      ctx.lineTo(px(-r * 0.25, r * 1.1), py(-r * 0.25, r * 1.1));
+      ctx.lineTo(px(-r * 0.25, r * 0.36), py(-r * 0.25, r * 0.36));
+      ctx.lineTo(px(r * 1.1, r * 0.45), py(r * 1.1, r * 0.45));
+      ctx.closePath();
+      return;
+    }
+
+    case 'arrow': {
+      const c = Math.cos(rot);
+      const s = Math.sin(rot);
+      const px = (lx: number, ly: number): number => x + lx * c - ly * s;
+      const py = (lx: number, ly: number): number => y + lx * s + ly * c;
+      ctx.beginPath();
+      ctx.moveTo(px(r * 3.8, 0), py(r * 3.8, 0));
+      ctx.lineTo(px(r * 1.65, -r * 0.78), py(r * 1.65, -r * 0.78));
+      ctx.lineTo(px(r * 2.0, -r * 0.18), py(r * 2.0, -r * 0.18));
+      ctx.lineTo(px(-r * 3.8, -r * 0.16), py(-r * 3.8, -r * 0.16));
+      ctx.lineTo(px(-r * 3.8, r * 0.16), py(-r * 3.8, r * 0.16));
+      ctx.lineTo(px(r * 2.0, r * 0.18), py(r * 2.0, r * 0.18));
+      ctx.lineTo(px(r * 1.65, r * 0.78), py(r * 1.65, r * 0.78));
+      ctx.closePath();
+      return;
+    }
+
+    case 'hanzi':
+    case 'symbol':
+      traceRotatedQuad(ctx, x, y, r * 0.95, r * 0.95, rot);
+      return;
   }
 }
 
 /**
- * Draws any of the 12 built-in particle shapes without expensive save/restore calls
+ * Draws any of the 16 built-in particle shapes without expensive save/restore calls
  * on simple primitives.
  */
 export function drawParticleShape(
@@ -170,7 +226,9 @@ export function drawParticleShape(
   y: number,
   r: number,
   rot: number,
-  color: string
+  color: string,
+  glyph?: string,
+  index = 0
 ): void {
   ctx.fillStyle = color;
   switch (shape) {
@@ -234,6 +292,242 @@ export function drawParticleShape(
       return;
     }
 
+    case 'sword': {
+      if (
+        typeof ctx.save === 'function' &&
+        typeof ctx.translate === 'function' &&
+        typeof ctx.rotate === 'function'
+      ) {
+        const baseAlpha = ctx.globalAlpha;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(rot);
+
+        // 1. Soft luminous sword-qi energy wake tapering behind the hilt (-5.2r .. -1.4r)
+        ctx.globalAlpha = baseAlpha * 0.22;
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(-r * 5.2, 0);
+        ctx.lineTo(-r * 1.4, -r * 0.56);
+        ctx.lineTo(-r * 0.85, 0);
+        ctx.lineTo(-r * 1.4, r * 0.56);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.globalAlpha = baseAlpha * 0.45;
+        ctx.beginPath();
+        ctx.moveTo(-r * 3.9, 0);
+        ctx.lineTo(-r * 1.3, -r * 0.22);
+        ctx.lineTo(-r * 1.0, 0);
+        ctx.lineTo(-r * 1.3, r * 0.22);
+        ctx.closePath();
+        ctx.fill();
+
+        // 2. Sleek tapered needle-sharp double-edged blade (0 .. +4.4r, width 0.45r)
+        ctx.globalAlpha = baseAlpha;
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(r * 4.4, 0);
+        ctx.lineTo(r * 1.15, -r * 0.45);
+        ctx.lineTo(-r * 0.25, -r * 0.36);
+        ctx.lineTo(-r * 0.25, r * 0.36);
+        ctx.lineTo(r * 1.15, r * 0.45);
+        ctx.closePath();
+        ctx.fill();
+
+        // 3. Sculpted crescent crossguard (x = -0.25r, wings +-1.15r)
+        ctx.beginPath();
+        ctx.moveTo(r * 0.14, -r * 1.15);
+        ctx.lineTo(-r * 0.14, -r * 0.36);
+        ctx.lineTo(-r * 0.52, -r * 0.46);
+        ctx.lineTo(-r * 0.34, 0);
+        ctx.lineTo(-r * 0.52, r * 0.46);
+        ctx.lineTo(-r * 0.14, r * 0.36);
+        ctx.lineTo(r * 0.14, r * 1.15);
+        ctx.lineTo(-r * 0.3, r * 0.84);
+        ctx.lineTo(-r * 0.52, 0);
+        ctx.lineTo(-r * 0.3, -r * 0.84);
+        ctx.closePath();
+        ctx.fill();
+
+        // Slender hilt & pommel gem (-1.35r)
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.34, -r * 0.16);
+        ctx.lineTo(-r * 1.24, -r * 0.12);
+        ctx.lineTo(-r * 1.24, r * 0.12);
+        ctx.lineTo(-r * 0.34, r * 0.16);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(-r * 1.35, 0, Math.max(0.5, r * 0.26), 0, TAU);
+        ctx.fill();
+
+        // 4. Bright metallic/spirit center spine highlight
+        ctx.globalAlpha = Math.min(1, baseAlpha * 0.82);
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineCap = 'round';
+        ctx.lineWidth = Math.max(0.55, r * 0.14);
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.08, 0);
+        ctx.lineTo(r * 3.85, 0);
+        ctx.stroke();
+
+        ctx.globalAlpha = baseAlpha;
+        ctx.restore();
+      } else {
+        traceShapePath(ctx, 'sword', x, y, r, rot);
+        ctx.fill();
+      }
+      return;
+    }
+
+    case 'arrow': {
+      if (
+        typeof ctx.save === 'function' &&
+        typeof ctx.translate === 'function' &&
+        typeof ctx.rotate === 'function'
+      ) {
+        const baseAlpha = ctx.globalAlpha;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(rot);
+
+        // Subtle spirit trail behind fletchings
+        ctx.globalAlpha = baseAlpha * 0.28;
+        ctx.strokeStyle = color;
+        ctx.lineCap = 'round';
+        ctx.lineWidth = Math.max(0.7, r * 0.2);
+        ctx.beginPath();
+        ctx.moveTo(-r * 5.2, 0);
+        ctx.lineTo(-r * 3.5, 0);
+        ctx.stroke();
+
+        // Glowing shaft (-3.8r .. +3.2r)
+        ctx.globalAlpha = baseAlpha;
+        ctx.strokeStyle = color;
+        ctx.lineCap = 'round';
+        ctx.lineWidth = Math.max(0.9, r * 0.28);
+        ctx.beginPath();
+        ctx.moveTo(-r * 3.8, 0);
+        ctx.lineTo(r * 3.2, 0);
+        ctx.stroke();
+
+        // Razor barbed diamond arrowhead (+3.8r)
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(r * 3.8, 0);
+        ctx.lineTo(r * 1.65, -r * 0.78);
+        ctx.lineTo(r * 2.18, 0);
+        ctx.lineTo(r * 1.65, r * 0.78);
+        ctx.closePath();
+        ctx.fill();
+
+        // Twin angled feather fletchings at the tail (-3.8r)
+        ctx.beginPath();
+        ctx.moveTo(-r * 2.55, -r * 0.08);
+        ctx.lineTo(-r * 3.55, -r * 0.88);
+        ctx.lineTo(-r * 4.18, -r * 0.72);
+        ctx.lineTo(-r * 3.38, -r * 0.08);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(-r * 2.55, r * 0.08);
+        ctx.lineTo(-r * 3.55, r * 0.88);
+        ctx.lineTo(-r * 4.18, r * 0.72);
+        ctx.lineTo(-r * 3.38, r * 0.08);
+        ctx.closePath();
+        ctx.fill();
+
+        // Bright spirit arrowhead glint
+        ctx.globalAlpha = Math.min(1, baseAlpha * 0.75);
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = Math.max(0.5, r * 0.12);
+        ctx.beginPath();
+        ctx.moveTo(r * 2.15, 0);
+        ctx.lineTo(r * 3.55, 0);
+        ctx.stroke();
+
+        ctx.globalAlpha = baseAlpha;
+        ctx.restore();
+      } else {
+        traceShapePath(ctx, 'arrow', x, y, r, rot);
+        ctx.fill();
+      }
+      return;
+    }
+
+    case 'hanzi': {
+      const ch =
+        glyph ||
+        XIANXIA_HANZI_POOL[Math.abs(index) % XIANXIA_HANZI_POOL.length]!;
+      if (typeof ctx.fillText === 'function') {
+        const fontSize = Math.max(8, Math.round(r * 3.1));
+        ctx.font =
+          '600 ' +
+          fontSize +
+          'px "Noto Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = color;
+        if (
+          Math.abs(rot) > 0.005 &&
+          typeof ctx.save === 'function' &&
+          typeof ctx.translate === 'function' &&
+          typeof ctx.rotate === 'function'
+        ) {
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate(rot);
+          ctx.fillText(ch, 0, 0);
+          ctx.restore();
+        } else {
+          ctx.fillText(ch, x, y);
+        }
+      } else {
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, TAU);
+        ctx.fill();
+      }
+      return;
+    }
+
+    case 'symbol': {
+      const ch =
+        glyph ||
+        MATRIX_SYMBOL_POOL[Math.abs(index) % MATRIX_SYMBOL_POOL.length]!;
+      if (typeof ctx.fillText === 'function') {
+        const fontSize = Math.max(8, Math.round(r * 2.6));
+        ctx.font =
+          '600 ' +
+          fontSize +
+          'px "JetBrains Mono", "Roboto Mono", ui-monospace, monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = color;
+        if (
+          Math.abs(rot) > 0.005 &&
+          typeof ctx.save === 'function' &&
+          typeof ctx.translate === 'function' &&
+          typeof ctx.rotate === 'function'
+        ) {
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate(rot);
+          ctx.fillText(ch, 0, 0);
+          ctx.restore();
+        } else {
+          ctx.fillText(ch, x, y);
+        }
+      } else {
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, TAU);
+        ctx.fill();
+      }
+      return;
+    }
+
     default:
       traceShapePath(ctx, shape, x, y, r, rot);
       ctx.fill();
@@ -254,7 +548,7 @@ function drawStyledParticle(
   switch (style) {
     case 'default':
       ctx.globalAlpha = alpha;
-      drawParticleShape(ctx, shape, x, y, r, rot, color);
+      drawParticleShape(ctx, shape, x, y, r, rot, color, p.glyph, index);
       return;
 
     case 'modern-fluid': {
@@ -612,13 +906,190 @@ function drawStyledParticle(
       }
       return;
     }
+
+    case 'ink-wash': {
+      const s1 = deterministicHash(index * 19.193 + 0.7);
+      const s2 = deterministicHash(index * 47.731 + 2.3);
+      const haloR = r * (1.85 + s1 * 0.25);
+      const bleedX = x + (s1 - 0.5) * r * 0.28;
+      const bleedY = y + (s2 - 0.5) * r * 0.28;
+
+      // 1. Soft organic watercolor / sumi-e ink-bleed outer halo
+      if (typeof ctx.createRadialGradient === 'function') {
+        const grad = ctx.createRadialGradient(bleedX, bleedY, 0, bleedX, bleedY, haloR);
+        if (grad && typeof grad.addColorStop === 'function') {
+          const rgb = parseColorRgb(color);
+          const fadeOut = rgb
+            ? `rgba(${rgb[0]},${rgb[1]},${rgb[2]},0)`
+            : 'rgba(0,0,0,0)';
+          grad.addColorStop(0, color);
+          grad.addColorStop(0.55, color);
+          grad.addColorStop(1, fadeOut);
+          ctx.globalAlpha = alpha * 0.16;
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(bleedX, bleedY, haloR, 0, TAU);
+          ctx.fill();
+        } else {
+          ctx.globalAlpha = alpha * 0.16;
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.arc(bleedX, bleedY, haloR, 0, TAU);
+          ctx.fill();
+        }
+      } else {
+        ctx.globalAlpha = alpha * 0.16;
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(bleedX, bleedY, haloR, 0, TAU);
+        ctx.fill();
+      }
+
+      // 2. Subtle calligraphic brush-flick taper stroke
+      if (r >= 1.5 && shape !== 'hanzi' && shape !== 'symbol') {
+        const c = Math.cos(rot);
+        const s = Math.sin(rot);
+        ctx.globalAlpha = alpha * 0.34;
+        ctx.strokeStyle = color;
+        ctx.lineCap = 'round';
+        ctx.lineWidth = Math.max(0.8, r * 0.36);
+        ctx.beginPath();
+        ctx.moveTo(x - c * r * 1.85, y - s * r * 1.85);
+        ctx.lineTo(x + c * r * 0.45, y + s * r * 0.45);
+        ctx.stroke();
+      }
+
+      // 3. Bold calligraphic core shape
+      ctx.globalAlpha = Math.min(1, alpha * 0.92);
+      drawParticleShape(ctx, shape, x, y, r, rot, color, p.glyph, index);
+
+      // 4. Faint vermilion (light rice-paper) or imperial gold (dark midnight) spirit seal fleck
+      if (index % 7 === 0 && r >= 1.4) {
+        ctx.globalAlpha = Math.min(1, alpha * 0.72);
+        ctx.fillStyle = isDark ? '#f3c969' : '#c93b2b';
+        ctx.beginPath();
+        ctx.arc(
+          x + r * (0.45 + s1 * 0.35),
+          y - r * (0.35 + s2 * 0.35),
+          Math.max(0.7, r * 0.25),
+          0,
+          TAU
+        );
+        ctx.fill();
+      }
+      return;
+    }
   }
 }
 
+function renderBaguaFormation(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  options: NormalizedParticleOptions,
+  resolvedColors: readonly string[],
+  time: number
+): void {
+  const baseR = Math.min(width, height) * 0.36 * options.spread;
+  if (baseR <= 4) return;
+
+  const cx = width * 0.5;
+  const cy = height * 0.5;
+  const strokeCol = resolvedColors[0] ?? '#f5d078';
+  const baseAlpha = Math.max(0.08, Math.min(1, options.opacity));
+
+  ctx.strokeStyle = strokeCol;
+  ctx.lineCap = 'round';
+
+  // 1. Two crisp concentric sacred circles (inner core + outer halo + delicate companion guide)
+  ctx.lineWidth = Math.max(0.9, Math.min(1.8, baseR * 0.008));
+  ctx.globalAlpha = baseAlpha * 0.22;
+  ctx.beginPath();
+  ctx.arc(cx, cy, baseR * 1.05, 0, TAU);
+  ctx.stroke();
+
+  ctx.globalAlpha = baseAlpha * 0.18;
+  ctx.beginPath();
+  ctx.arc(cx, cy, baseR * 0.32, 0, TAU);
+  ctx.stroke();
+
+  ctx.lineWidth = Math.max(0.65, Math.min(1.2, baseR * 0.005));
+  ctx.globalAlpha = baseAlpha * 0.13;
+  ctx.beginPath();
+  ctx.arc(cx, cy, baseR * 0.99, 0, TAU);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(cx, cy, baseR * 0.54, 0, TAU);
+  ctx.stroke();
+
+  // 2. Subtle octagon & 8-point sacred star connecting cardinal points
+  const starRot = time * 0.14;
+  const starR = baseR * 0.99;
+  ctx.globalAlpha = baseAlpha * 0.14;
+  ctx.beginPath();
+  for (let k = 0; k < 8; k++) {
+    const a0 = (k * TAU) / 8 + starRot;
+    const px = cx + Math.cos(a0) * starR;
+    const py = cy + Math.sin(a0) * starR;
+    if (k === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+  ctx.stroke();
+
+  // Interlaced cardinal octagram lines
+  ctx.globalAlpha = baseAlpha * 0.09;
+  ctx.beginPath();
+  for (let k = 0; k < 8; k++) {
+    const a0 = (k * TAU) / 8 + starRot;
+    const a1 = (((k + 3) % 8) * TAU) / 8 + starRot;
+    ctx.moveTo(cx + Math.cos(a0) * starR, cy + Math.sin(a0) * starR);
+    ctx.lineTo(cx + Math.cos(a1) * starR, cy + Math.sin(a1) * starR);
+  }
+  ctx.stroke();
+
+  // 3. 8 Authentic Bagua trigram bar trios around the mid-ring (counter-rotating at -0.35 * t)
+  const trigramR = baseR * 0.68;
+  const halfLen = baseR * 0.115;
+  const gapHalf = halfLen * 0.22;
+  const barStep = baseR * 0.046;
+
+  ctx.globalAlpha = baseAlpha * 0.28;
+  ctx.lineWidth = Math.max(1.2, Math.min(2.6, baseR * 0.015));
+  ctx.beginPath();
+  for (let k = 0; k < 8; k++) {
+    const mask = BAGUA_TRIGRAMS[k]!;
+    const ang = (k * TAU) / 8 - time * 0.35;
+    const rx = Math.cos(ang);
+    const ry = Math.sin(ang);
+    const tx = -ry;
+    const ty = rx;
+
+    for (let line = 0; line < 3; line++) {
+      const rr = trigramR + (line - 1) * barStep;
+      const bx = cx + rx * rr;
+      const by = cy + ry * rr;
+      if (((mask >> line) & 1) === 1) {
+        // Solid Yang bar
+        ctx.moveTo(bx - tx * halfLen, by - ty * halfLen);
+        ctx.lineTo(bx + tx * halfLen, by + ty * halfLen);
+      } else {
+        // Broken Yin bar
+        ctx.moveTo(bx - tx * halfLen, by - ty * halfLen);
+        ctx.lineTo(bx - tx * gapHalf, by - ty * gapHalf);
+        ctx.moveTo(bx + tx * gapHalf, by + ty * gapHalf);
+        ctx.lineTo(bx + tx * halfLen, by + ty * halfLen);
+      }
+    }
+  }
+  ctx.stroke();
+}
+
 /**
- * Ultra-lightweight Canvas 2D renderer supporting all 12 shapes, all 10 design language
- * styles, transparent backgrounds, motion trails, glow halos, composite blend modes,
- * spatial-hashed constellation links, and pointer connection lines.
+ * Ultra-lightweight Canvas 2D renderer supporting all 16 shapes, all 11 design language
+ * styles, Bagua sacred formation geometry, transparent backgrounds, motion trails, glow
+ * halos, composite blend modes, spatial-hashed constellation links, and pointer lines.
  */
 export class Canvas2DRenderer implements ParticleRenderer {
   readonly kind = 'canvas2d' as const;
@@ -656,7 +1127,8 @@ export class Canvas2DRenderer implements ParticleRenderer {
     height: number,
     pointer: readonly [number, number] | null,
     resolvedColors: readonly string[],
-    resolvedBackground: string
+    resolvedBackground: string,
+    time = 0
   ): void {
     const ctx = this.ctx;
     this.lastWidth = width;
@@ -728,6 +1200,11 @@ export class Canvas2DRenderer implements ParticleRenderer {
       }
     }
 
+    // 4b. Sacred Bagua formation drafting overlay for bagua-array
+    if (options.pattern === 'bagua-array' && width > 0 && height > 0) {
+      renderBaguaFormation(ctx, width, height, options, resolvedColors, time);
+    }
+
     // 5. Render particles using selected design language style + optional glow
     const style = options.style;
     const suppressGlow =
@@ -749,7 +1226,17 @@ export class Canvas2DRenderer implements ParticleRenderer {
         if (useGlow) {
           ctx.shadowColor = p.color;
         }
-        drawParticleShape(ctx, shape, p.x, p.y, p.radius, p.rotation, p.color);
+        drawParticleShape(
+          ctx,
+          shape,
+          p.x,
+          p.y,
+          p.radius,
+          p.rotation,
+          p.color,
+          p.glyph,
+          p.index
+        );
       }
     } else {
       const isDark = isDarkSurface(resolvedBackground);

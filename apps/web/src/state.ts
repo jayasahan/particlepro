@@ -146,6 +146,30 @@ export const DESIGN_LANGUAGE_SHOWCASE: readonly DesignLanguageItem[] = [
     swatch: ['#18181b', '#ef4444'],
   },
   {
+    style: 'ink-wash',
+    label: 'Ink-Wash',
+    shortLabel: 'Ink-Wash',
+    presetId: 'wan-jian-shuimo',
+    accent: '#b91c1c',
+    swatch: ['#18181b', '#3f3f46', '#b91c1c'],
+  },
+  {
+    style: 'default',
+    label: 'Flying Swords',
+    shortLabel: 'Flying Swords',
+    presetId: 'wan-jian-gui-zong',
+    accent: '#38bdf8',
+    swatch: ['#38bdf8', '#7dd3fc', '#60a5fa'],
+  },
+  {
+    style: 'default',
+    label: 'Matrix 1010',
+    shortLabel: 'Matrix 1010',
+    presetId: 'matrix-binary-rain',
+    accent: '#00ff66',
+    swatch: ['#00ff66', '#22c55e', '#86efac'],
+  },
+  {
     style: 'default',
     label: 'Classic / 3D',
     shortLabel: 'Classic / 3D',
@@ -166,6 +190,7 @@ export const DESIGN_STYLE_LABELS: Record<DesignStyle, string> = {
   'pencil-sketch': 'Pencil Sketch',
   'ink-blueprint': 'Ink Blueprint CAD',
   halftone: 'Halftone Screenprint',
+  'ink-wash': 'Ink-Wash (水墨)',
 };
 
 export const QUICK_PALETTES: readonly { id: PaletteName; label: string; colors: readonly string[] }[] = [
@@ -181,6 +206,12 @@ export const QUICK_PALETTES: readonly { id: PaletteName; label: string; colors: 
   { id: 'risographDuo', label: 'Risograph', colors: palettes.risographDuo },
   { id: 'vermilionDuo', label: 'Vermilion', colors: palettes.vermilionDuo },
   { id: 'halftoneNews', label: 'Halftone', colors: palettes.halftoneNews },
+  { id: 'xianxiaAzure', label: 'Xianxia Azure', colors: palettes.xianxiaAzure },
+  { id: 'shuimoInk', label: 'Shuimo Ink', colors: palettes.shuimoInk },
+  { id: 'immortalGold', label: 'Immortal Gold', colors: palettes.immortalGold },
+  { id: 'zhuxianCrimson', label: 'Zhuxian Red', colors: palettes.zhuxianCrimson },
+  { id: 'matrixEmerald', label: 'Matrix Green', colors: palettes.matrixEmerald },
+  { id: 'matrixSwissInk', label: 'Matrix Ink', colors: palettes.matrixSwissInk },
   { id: 'aurora', label: 'Aurora', colors: palettes.aurora },
   { id: 'bioluminescent', label: 'Biolum', colors: palettes.bioluminescent },
   { id: 'cyberNeon', label: 'Cyber Neon', colors: palettes.cyberNeon },
@@ -280,48 +311,59 @@ export function studioConfigFromPreset(preset: PresetDefinition): StudioConfig {
   };
 }
 
-export function getInitialStudioConfig(initialTheme: ThemeMode = 'light'): StudioConfig {
-  const fromHash = typeof window !== 'undefined' ? decodeConfigFromHash(window.location.hash) : null;
-  if (fromHash) return fromHash;
-
-  const preferredId =
-    initialTheme === 'dark' ? 'antigravity-fluid-ring-dark' : DEFAULT_PRESET_ID;
-  const fallbackPreset = getPreset(preferredId) ?? getPreset(DEFAULT_PRESET_ID);
-  if (fallbackPreset) return studioConfigFromPreset(fallbackPreset);
+export function createDefaultConfig(initialTheme: ThemeMode = 'light'): StudioConfig {
+  const bg = initialTheme === 'dark' ? '#0e1116' : '#ffffff';
+  const basePreset = getPreset(DEFAULT_PRESET_ID);
+  const base = basePreset ? studioConfigFromPreset(basePreset) : null;
 
   return {
-    presetId: null,
+    presetId: 'antigravity-fluid-ring',
     pattern: 'fluid-ring',
-    style: 'modern-fluid',
-    shape: defaults.shape,
-    renderer: 'auto',
-    blendMode: defaults.blendMode,
-    count: 1800,
-    speed: 0.85,
-    size: 2.2,
-    sizeVariation: 0.45,
-    opacity: 0.92,
-    spread: 1.0,
-    glow: 0,
-    trail: 0,
-    gravity: 0,
-    turbulence: 0.2,
-    rotation: 0.2,
-    perspective: 600,
-    interaction: 160,
-    interactionMode: 'repel',
-    interactionStrength: 1.25,
-    linksEnabled: false,
-    linksDistance: 120,
-    colors: [...palettes.antigravitySpectrum],
-    background: initialTheme === 'dark' ? '#0e1116' : '#ffffff',
-    lastOpaqueBg: initialTheme === 'dark' ? '#0e1116' : '#ffffff',
+    style: 'default',
+    shape: 'circle',
+    renderer: 'canvas2d',
+    blendMode: base?.blendMode ?? defaults.blendMode,
+    count: 365,
+    speed: 0.2,
+    size: 1.7,
+    sizeVariation: base?.sizeVariation ?? 0.45,
+    opacity: base?.opacity ?? 0.92,
+    spread: base?.spread ?? 1.0,
+    glow: base?.glow ?? 0,
+    trail: base?.trail ?? 0,
+    gravity: base?.gravity ?? 0,
+    turbulence: base?.turbulence ?? 0.2,
+    rotation: base?.rotation ?? 0.2,
+    perspective: base?.perspective ?? 600,
+    interaction: base?.interaction ?? 160,
+    interactionMode: base?.interactionMode ?? 'repel',
+    interactionStrength: base?.interactionStrength ?? 1.25,
+    linksEnabled: base?.linksEnabled ?? false,
+    linksDistance: base?.linksDistance ?? 120,
+    colors: [
+      '#1a73e8',
+      '#4285f4',
+      '#6366f1',
+      '#9333ea',
+      '#e11d48',
+      '#ea4335',
+      '#f97316',
+      '#fbbc04',
+    ],
+    background: bg,
+    lastOpaqueBg: bg,
     layer: 'background',
     trigger: 'always',
     overflow: 'clip',
     seed: null,
     respectReducedMotion: true,
   };
+}
+
+export function getInitialStudioConfig(initialTheme: ThemeMode = 'light'): StudioConfig {
+  const fromHash = typeof window !== 'undefined' ? decodeConfigFromHash(window.location.hash) : null;
+  if (fromHash) return fromHash;
+  return createDefaultConfig(initialTheme);
 }
 
 export function toParticleOptions(config: StudioConfig): ParticleOptions {

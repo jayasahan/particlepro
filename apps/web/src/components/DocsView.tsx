@@ -13,16 +13,16 @@ interface BundleMetricRow {
 const BUNDLE_ROWS: readonly BundleMetricRow[] = [
   {
     subpath: 'particlepro',
-    contents: 'Core engine, attach(), burst(), 32 patterns, 10 Design Languages, 12 shapes, Canvas 2D',
-    rawKb: '47.29',
-    gzKb: '14.76',
+    contents: 'Core engine, attach(), burst(), 37 patterns, 11 Design Languages, 16 shapes, Canvas 2D',
+    rawKb: '57.37',
+    gzKb: '17.60',
     note: 'Core ESM · 0 deps',
   },
   {
     subpath: 'particlepro/webgl',
     contents: 'Zero-dependency WebGL2 instanced GPU renderer plugin',
-    rawKb: '9.73',
-    gzKb: '3.59',
+    rawKb: '9.76',
+    gzKb: '3.61',
     note: 'Opt-in GPU',
   },
   {
@@ -49,22 +49,22 @@ const BUNDLE_ROWS: readonly BundleMetricRow[] = [
   {
     subpath: 'particlepro/elements',
     contents: 'Native <particle-pro design-style=...> Web Component & data-particles-* auto-boot',
-    rawKb: '16.13',
-    gzKb: '4.31',
+    rawKb: '15.83',
+    gzKb: '4.14',
     note: 'Framework-free',
   },
   {
     subpath: 'particlepro/presets',
-    contents: 'All 210 curated presets (9 categories, 42 Design Language presets), 48 palettes',
-    rawKb: '117.84',
-    gzKb: '25.84',
-    note: '210 presets',
+    contents: 'All 240 curated presets (11 categories: 42 Design Language, 18 Donghua, 12 Matrix), 58 palettes',
+    rawKb: '137.49',
+    gzKb: '30.15',
+    note: '240 presets',
   },
   {
     subpath: 'particlepro/browser',
-    contents: 'All-in-one CDN browser.global.js (Core + 210 presets + 10 Design Languages + WebGL2 + WC)',
-    rawKb: '192.50',
-    gzKb: '48.46',
+    contents: 'All-in-one CDN browser.global.js (Core + 240 presets + 11 Design Languages + WebGL2 + WC)',
+    rawKb: '221.97',
+    gzKb: '55.24',
     note: 'Zero-build CDN',
   },
 ];
@@ -87,7 +87,7 @@ const INSTALL_CARDS: readonly {
     id: 'cdn',
     title: 'jsDelivr CDN (1-Line Zero Build)',
     tag: 'Plain HTML',
-    description: `Pin to @${PACKAGE_VERSION}. Auto-registers 210 presets, 10 Design Languages, WebGL2 & Web Components.`,
+    description: `Pin to @${PACKAGE_VERSION}. Auto-registers 240 presets, 11 Design Languages, WebGL2 & Web Components.`,
     code: `<script src="https://cdn.jsdelivr.net/npm/particlepro@${PACKAGE_VERSION}/dist/browser.global.js" defer></script>\n\n<!-- Trigger a celebratory burst anywhere -->\n<button onclick="ParticlePro.Particles.burst(this, { preset: 'swiss-click-stamp' })">\n  Celebrate\n</button>`,
   },
   {
@@ -123,6 +123,18 @@ const ROADMAP_ITEMS: readonly {
       '10 artistic styles: modern-fluid, editorial-pastel, swiss-brutalist, liquid-glass, plushy, pencil-sketch, ink-blueprint, duotone, halftone, default',
       'Flagship fluid-ring interactive spectrum ring (with click radial pulse waves) & matte pastel-orbs motion kernels',
       '210 curated presets across 9 categories + Swiss Brutalist × iOS Fluid light-first Studio',
+    ],
+  },
+  {
+    version: 'v1.2.0',
+    status: 'SHIPPED',
+    title: 'Donghua Xianxia & Matrix Code',
+    summary:
+      'Cinematic Eastern ink-wash sword formations, sacred Bagua arrays, Hanzi glyph streams, and crisp binary/code Matrix rain across light and dark canvases.',
+    highlights: [
+      '11th Design Language: ink-wash (水墨) with sumi-e brushwork & vermilion seal strokes + 4 new shapes (sword, arrow, hanzi, symbol)',
+      '5 new motion kernels: flying-swords, spirit-arrows, bagua-array, hanzi-stream, and matrix-rain (37 patterns total)',
+      '30 new presets across Donghua Xianxia (18) & Matrix Code (12) — 240 curated presets & 58 palettes',
     ],
   },
   {
@@ -181,7 +193,7 @@ const COMPARISON_ROWS: readonly {
   },
   {
     feature: 'Built-In Design Languages (Light & Dark)',
-    particlepro: '10 artistic styles',
+    particlepro: '11 artistic styles',
     tsparticles: 'Manual styling',
     particlesjs: 'No',
     confetti: 'No',
@@ -221,7 +233,7 @@ const COMPARISON_ROWS: readonly {
   },
   {
     feature: 'Built-In 2D & 3D Presets',
-    particlepro: '32 patterns · 210 presets',
+    particlepro: '37 patterns · 240 presets',
     tsparticles: 'Separate npm presets',
     particlesjs: '1 network pattern',
     confetti: 'Confetti bursts only',
@@ -268,9 +280,10 @@ export const DocsView: React.FC<{ onOpenAgentHub: () => void }> = ({ onOpenAgent
         <span className="kicker mono">02 / DOCUMENTATION &amp; ARCHITECTURE · v{PACKAGE_VERSION}</span>
         <h1>Drop into any web stack in 30 seconds.</h1>
         <p>
-          Zero dependencies, strict TypeScript, <strong>10 Design Languages</strong>,{' '}
-          <strong>32 motion kernels</strong>, <strong>210 curated presets</strong>, SSR &amp; React
-          19 StrictMode safe, and tree-shakeable down to <strong>14.76 KB gzip</strong>.
+          Zero dependencies, strict TypeScript, <strong>11 Design Languages</strong>,{' '}
+          <strong>37 motion kernels</strong>, <strong>16 shapes</strong>,{' '}
+          <strong>240 curated presets</strong>, SSR &amp; React 19 StrictMode safe, and
+          tree-shakeable down to <strong>17.60 KB gzip</strong>.
         </p>
       </header>
 
@@ -340,7 +353,7 @@ export const DocsView: React.FC<{ onOpenAgentHub: () => void }> = ({ onOpenAgent
             <tbody>
               {BUNDLE_ROWS.map((row) => {
                 const gz = parseFloat(row.gzKb);
-                const pct = Math.min(100, Math.round((gz / 50) * 100));
+                const pct = Math.min(100, Math.round((gz / 56) * 100));
                 return (
                   <tr key={row.subpath}>
                     <td className="mono accent-text">{row.subpath}</td>

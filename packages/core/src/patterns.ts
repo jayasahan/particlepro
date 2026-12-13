@@ -211,6 +211,17 @@ function builtinPosition(
       y = wrap(p.b + t * (colSpeed + g * 0.08)) * 2 - 1;
       break;
     }
+    case 'matrix-rain': {
+      const cols = 42;
+      const colIdx = Math.min(cols - 1, Math.floor(p.a * cols));
+      const colSpeed = 0.16 + ((colIdx * 19 + 7) % 13) * 0.022;
+      const colOffset = ((colIdx * 37) % 29) / 29;
+      const headY = wrap(colOffset + t * (colSpeed + g * 0.08));
+      const yNorm = wrap(headY - p.b * 0.58);
+      x = (((colIdx + 0.5) / cols) * 2 - 1) * spread;
+      y = yNorm * 2 - 1;
+      break;
+    }
     case 'ripples': {
       const ring = wrap(p.b + t * 0.22);
       const radius = ring * spread;
@@ -246,6 +257,87 @@ function builtinPosition(
       const jy = (d - 0.5) * 0.06;
       x = Math.max(-1, Math.min(1, gx + jx)) * spread;
       y = Math.max(-1, Math.min(1, gy + jy)) * spread;
+      break;
+    }
+
+    // ── Chinese Donghua & Xianxia ─────────────────────────────────
+    case 'flying-swords': {
+      if (p.c < 0.62) {
+        // Sweeping orbital sword bands (smooth C∞ harmonic ribbons)
+        const band = Math.floor(p.c * 8);
+        const dir = band % 2 === 0 ? 1 : -1;
+        const ang = a + t * (0.48 + d * 0.24) * dir;
+        const orbR = (0.32 + p.b * 0.56) * spread;
+        const ribbon = Math.sin(ang * 2 + band * 1.3 + phase * 0.25) * 0.16 * spread;
+        x = Math.cos(ang) * (orbR + ribbon) * 1.12;
+        y =
+          Math.sin(ang) * (orbR * 0.62 - ribbon * 0.42) +
+          Math.sin(ang * 3 + band) * 0.075 * spread +
+          g * 0.06;
+      } else {
+        // Converging high-speed swooping sword arcs (Wan Jian Gui Zong)
+        const phi = a + t * (0.62 + d * 0.34);
+        const lane = (p.b - 0.5) * 0.9;
+        const swoopR =
+          (0.22 + 0.72 * (0.5 + 0.5 * Math.sin(phi * 0.5 + phase))) * spread;
+        x = Math.cos(phi) * swoopR * 1.18 + Math.sin(phi * 2 + lane) * 0.12 * spread;
+        y = Math.sin(phi * 1.5 + lane) * swoopR * 0.68 + g * 0.08;
+      }
+      break;
+    }
+    case 'spirit-arrows': {
+      const age = wrap(p.b + t * (0.36 + d * 0.18));
+      const originY = (p.a - 0.32) * 1.15 * spread;
+      const arcLift = (1.35 + p.c * 0.65) * spread;
+      const gravPull = (1.75 + g * 0.65) * spread;
+      x = (-1.18 + age * 2.36) * spread;
+      y =
+        originY -
+        arcLift * age +
+        gravPull * age * age +
+        Math.sin(a + age * 3) * 0.03 * spread;
+      break;
+    }
+    case 'bagua-array': {
+      if (p.c < 0.22) {
+        // Inner core ring rotating clockwise
+        const ang = a + t * 0.7;
+        const rad = (0.26 + (p.b - 0.5) * 0.04) * spread;
+        x = Math.cos(ang) * rad;
+        y = Math.sin(ang) * rad;
+      } else if (p.c < 0.58) {
+        // 8 Trigram cardinal clusters rotating counter-clockwise
+        const sector = Math.floor(p.a * 8) % 8;
+        const baseAng = (sector * TAU) / 8 - t * 0.35;
+        const arcSpread = (p.b - 0.5) * 0.22;
+        const rad = (0.56 + (d - 0.5) * 0.07) * spread;
+        x = Math.cos(baseAng + arcSpread) * rad;
+        y = Math.sin(baseAng + arcSpread) * rad;
+      } else if (p.c < 0.86) {
+        // Outer boundary sword/rune halo rotating clockwise
+        const ang = a + t * 0.22;
+        const rad = (0.86 + (p.b - 0.5) * 0.05) * spread;
+        x = Math.cos(ang) * rad;
+        y = Math.sin(ang) * rad;
+      } else {
+        // Connecting energy beams & orbiting spirit beads pulsing between rings
+        const spoke = Math.floor(p.a * 8) % 8;
+        const ang = (spoke * TAU) / 8 + t * 0.14 * (spoke % 2 === 0 ? 1 : -1);
+        const pulse = 0.26 + wrap(p.b + t * 0.32) * 0.6;
+        const rad = pulse * spread;
+        x = Math.cos(ang) * rad;
+        y = Math.sin(ang) * rad;
+      }
+      break;
+    }
+    case 'hanzi-stream': {
+      const cols = 18;
+      const col = Math.min(cols - 1, Math.floor(p.a * cols));
+      const colX = ((col + 0.5) / cols) * 2 - 1;
+      const sway = Math.sin(t * (0.45 + d * 0.28) + p.b * TAU + col * 0.7) * 0.032;
+      const riseSpeed = 0.065 + ((col * 13) % 7) * 0.011 + d * 0.025;
+      x = (colX + (p.c - 0.5) * 0.045 + sway) * spread;
+      y = wrap(p.b - t * riseSpeed + t * g * 0.04) * 2 - 1;
       break;
     }
 

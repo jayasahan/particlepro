@@ -32,9 +32,15 @@ export const patterns = Object.freeze([
   'constellation',
   'flowfield',
   'matrix',
+  'matrix-rain',
   'ripples',
   'border-orbit',
   'fluid-ring',
+  // Chinese Donghua & Xianxia
+  'flying-swords',
+  'spirit-arrows',
+  'bagua-array',
+  'hanzi-stream',
   // Perspective 3D
   'stars',
   'galaxy',
@@ -62,6 +68,7 @@ export const designStyles = Object.freeze([
   'pencil-sketch',
   'ink-blueprint',
   'halftone',
+  'ink-wash',
 ] as const satisfies readonly DesignStyle[]);
 
 export const shapes = Object.freeze([
@@ -77,6 +84,10 @@ export const shapes = Object.freeze([
   'confetti',
   'spark',
   'heart',
+  'sword',
+  'arrow',
+  'hanzi',
+  'symbol',
 ] as const satisfies readonly ParticleShape[]);
 
 export const interactions = Object.freeze([

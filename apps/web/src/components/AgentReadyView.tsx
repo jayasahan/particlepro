@@ -14,21 +14,21 @@ const ENDPOINTS = [
     title: 'AI Coding Agent Skill',
     badge: 'Agent Playbook',
     description:
-      'Prescriptive integration skill for Antigravity, Claude Code, Cursor, Codex & Copilot covering all 10 Design Languages, element attachment, SSR/StrictMode safety, WebGL2 thresholds, and a11y guardrails.',
+      'Prescriptive integration skill for Antigravity, Claude Code, Cursor, Codex & Copilot covering all 11 Design Languages, element attachment, SSR/StrictMode safety, WebGL2 thresholds, and a11y guardrails.',
   },
   {
     path: '/llms.txt',
     title: 'llms.txt Concise Index',
     badge: 'llmstxt.org',
     description:
-      'Compact machine-readable discovery file with v1.1.0 package subpaths, measured bundle sizes, Design Languages, CDN URLs, and mandatory agent guardrails.',
+      'Compact machine-readable discovery file with v1.2.0 package subpaths, measured bundle sizes, Design Languages, CDN URLs, and mandatory agent guardrails.',
   },
   {
     path: '/llms-full.txt',
     title: 'llms-full.txt Complete Docs',
     badge: 'Full Reference',
     description:
-      'Single-fetch complete API reference, all 9 preset categories (210 presets), 32 patterns, 10 Design Languages, and copy-paste recipes for React, Vue, Svelte, HTML, Django, Laravel, Rails, and WordPress.',
+      'Single-fetch complete API reference, all 11 preset categories (240 presets), 37 patterns, 16 shapes, 11 Design Languages, and copy-paste recipes for React, Vue, Svelte, HTML, Django, Laravel, Rails, and WordPress.',
   },
   {
     path: '/preset.schema.json',

@@ -16,7 +16,11 @@ import {
 } from './options';
 import { position, registerPattern } from './patterns';
 import { parseColorRgb, resolveColor, resolvePalette } from './colors';
-import { Canvas2DRenderer } from './canvas2d';
+import {
+  Canvas2DRenderer,
+  MATRIX_SYMBOL_POOL,
+  XIANXIA_HANZI_POOL,
+} from './canvas2d';
 import { scheduler, type ScheduledTask } from './scheduler';
 import {
   attachParticlesWith,
@@ -790,6 +794,7 @@ export class Particles {
         item.color = color;
         item.rotation = rotation;
         item.index = i;
+        item.glyph = undefined;
       }
       poolIdx++;
       projected.push(item);
@@ -833,7 +838,8 @@ export class Particles {
         h,
         activePointer,
         colors,
-        this.resolvedBackground
+        this.resolvedBackground,
+        this.time
       );
       return this;
     }
@@ -847,6 +853,12 @@ export class Particles {
 
     const colorLen = Math.max(1, colors.length);
     const isStreakMotion = o.shape === 'streak' || o.pattern === 'rain';
+    const isVelocityAligned =
+      o.pattern === 'flying-swords' || o.pattern === 'spirit-arrows';
+    const isBagua = o.pattern === 'bagua-array';
+    const isMatrixRain = o.pattern === 'matrix-rain';
+    const isHanziStream = o.pattern === 'hanzi-stream';
+    const baguaUnit = Math.min(w, h) * 0.44;
     const rainAngle = Math.atan2(0.6, 0.08);
 
     const projected: ProjectedParticle[] = [];
@@ -868,12 +880,17 @@ export class Particles {
       if (depth <= 20) continue;
 
       const persp = o.perspective / depth;
-      let sx = w * 0.5 + x * (is3d ? scale : w * 0.5) * persp;
-      let sy = h * 0.5 + y * (is3d ? scale : h * 0.5) * persp;
+      let sx = isBagua
+        ? w * 0.5 + x * baguaUnit
+        : w * 0.5 + x * (is3d ? scale : w * 0.5) * persp;
+      let sy = isBagua
+        ? h * 0.5 + y * baguaUnit
+        : h * 0.5 + y * (is3d ? scale : h * 0.5) * persp;
 
       const sizeFactor = p.sizeFactor ?? 0.5;
       const sizeMult = Math.max(0.1, 1 + (sizeFactor - 0.5) * 2 * o.sizeVariation);
       let radius = Math.min(100, Math.max(0.1, o.size * sizeMult * persp));
+      let interactForce = 0;
 
       if (canInteract && activePointer) {
         const [px, py] = activePointer;
@@ -883,6 +900,7 @@ export class Particles {
 
         if (dist < o.interaction) {
           const force = (1 - dist / o.interaction) * o.interactionStrength;
+          interactForce = force;
           const dir = dist > 0 ? Math.atan2(dy, dx) : i * GOLDEN_ANGLE;
           const ux = Math.cos(dir);
           const uy = Math.sin(dir);
@@ -934,13 +952,95 @@ export class Particles {
       }
 
       const colorIdx = p.colorIndex !== undefined ? p.colorIndex : i;
-      const color = colors[colorIdx % colorLen] ?? '#ffffff';
-      const rotation = isStreakMotion
-        ? rainAngle
-        : (p.phase ?? 0) + this.time * (0.6 + (p.d ?? 0.5) * 1.2);
-      const alpha = is3d
+      let color = colors[colorIdx % colorLen] ?? '#ffffff';
+      let rotation: number;
+
+      if (isVelocityAligned) {
+        const dt = 0.012;
+        const [x2, y2] = position(o.pattern, p, this.time + dt, o.spread, o);
+        let vx = (x2 - x) * w;
+        let vy = (y2 - y) * h;
+        if (Math.abs(x2 - x) > 0.9 || Math.abs(y2 - y) > 0.9) {
+          const [x0, y0] = position(o.pattern, p, this.time - dt, o.spread, o);
+          vx = (x - x0) * w;
+          vy = (y - y0) * h;
+        }
+        rotation = vx !== 0 || vy !== 0 ? Math.atan2(vy, vx) : 0;
+
+        if (
+          interactForce > 0 &&
+          activePointer &&
+          (o.interactionMode === 'attract' || o.interactionMode === 'orbit')
+        ) {
+          const targetAng =
+            o.interactionMode === 'attract'
+              ? Math.atan2(activePointer[1] - sy, activePointer[0] - sx)
+              : Math.atan2(sy - activePointer[1], sx - activePointer[0]) +
+                Math.PI / 2;
+          const diff = Math.atan2(
+            Math.sin(targetAng - rotation),
+            Math.cos(targetAng - rotation)
+          );
+          rotation += diff * Math.min(0.75, interactForce * 0.55);
+        }
+      } else if (isBagua) {
+        if (p.c >= 0.86) {
+          rotation = Math.atan2(y, x);
+        } else if (p.c >= 0.22 && p.c < 0.58) {
+          rotation = Math.atan2(y, x) - Math.PI / 2;
+        } else {
+          rotation = Math.atan2(y, x) + Math.PI / 2;
+        }
+      } else if (isMatrixRain) {
+        rotation = 0;
+      } else if (isHanziStream) {
+        rotation = Math.sin(this.time * 0.65 + (p.phase ?? 0)) * 0.06;
+      } else if (isStreakMotion) {
+        rotation = rainAngle;
+      } else {
+        rotation = (p.phase ?? 0) + this.time * (0.6 + (p.d ?? 0.5) * 1.2);
+      }
+
+      let alpha = is3d
         ? Math.min(1, Math.max(0.15, o.opacity * Math.min(1.2, persp)))
         : o.opacity;
+      let glyph: string | undefined;
+
+      if (isMatrixRain) {
+        const isHead = p.b < 0.085;
+        const headProx = 1 - p.b;
+        const headFade = isHead ? 1 : 0.1 + Math.pow(headProx, 1.45) * 0.88;
+        alpha = Math.min(1, Math.max(0.06, o.opacity * headFade));
+        if (isHead) {
+          const rgb = this.resolvedRgb[colorIdx % colorLen];
+          if (rgb) {
+            const hr = Math.round(rgb[0] + (255 - rgb[0]) * 0.72);
+            const hg = Math.round(rgb[1] + (255 - rgb[1]) * 0.72);
+            const hb = Math.round(rgb[2] + (255 - rgb[2]) * 0.72);
+            color = `rgb(${hr},${hg},${hb})`;
+          } else {
+            color = '#ecfff5';
+          }
+        }
+        const tick = Math.floor(this.time * 5 + (p.phase ?? 0) * 10);
+        const poolLen = MATRIX_SYMBOL_POOL.length;
+        const gIdx = (((i * 7 + tick) % poolLen) + poolLen) % poolLen;
+        glyph = MATRIX_SYMBOL_POOL[gIdx];
+      } else if (isHanziStream) {
+        const gIdx = (i + Math.floor(p.a * 97)) % XIANXIA_HANZI_POOL.length;
+        glyph = XIANXIA_HANZI_POOL[gIdx];
+        const yNorm = Math.max(0.02, Math.min(0.98, (y + 1) * 0.5));
+        const edgeFade = Math.min(1, Math.sin(yNorm * Math.PI) * 1.45);
+        alpha = Math.min(1, Math.max(0.06, o.opacity * edgeFade));
+      } else if (o.shape === 'hanzi') {
+        const gIdx = (i + Math.floor(p.a * 97)) % XIANXIA_HANZI_POOL.length;
+        glyph = XIANXIA_HANZI_POOL[gIdx];
+      } else if (o.shape === 'symbol') {
+        const tick = Math.floor(this.time * 3 + (p.phase ?? 0) * 6);
+        const poolLen = MATRIX_SYMBOL_POOL.length;
+        const gIdx = (((i * 7 + tick) % poolLen) + poolLen) % poolLen;
+        glyph = MATRIX_SYMBOL_POOL[gIdx];
+      }
 
       let item = this.projectedPool[poolIdx];
       if (!item) {
@@ -953,6 +1053,7 @@ export class Particles {
           color,
           rotation,
           index: i,
+          glyph,
         };
         this.projectedPool[poolIdx] = item;
       } else {
@@ -964,6 +1065,7 @@ export class Particles {
         item.color = color;
         item.rotation = rotation;
         item.index = i;
+        item.glyph = glyph;
       }
       poolIdx++;
       projected.push(item);
@@ -980,7 +1082,8 @@ export class Particles {
       h,
       activePointer,
       colors,
-      this.resolvedBackground
+      this.resolvedBackground,
+      this.time
     );
 
     return this;

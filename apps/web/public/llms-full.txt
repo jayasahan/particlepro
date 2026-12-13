@@ -1,24 +1,24 @@
-# ParticlePro (`particlepro@1.1.0`) — Complete LLM Reference
+# ParticlePro (`particlepro@1.2.0`) — Complete LLM Reference
 
 > Universal, zero-dependency UI particle effects engine for any element, any layer, any Design Language, and any web stack.
 > Links: [Concise Index](/llms.txt) | [Agent Skill](/SKILL.md) | [JSON Schema](/preset.schema.json)
 
 ---
 
-## 1. Overview & Measured Bundle Sizes (v1.1.0)
+## 1. Overview & Measured Bundle Sizes (v1.2.0)
 
 ParticlePro attaches hardware-friendly particle canvases directly to any DOM element (`<section>`, `<button>`, `<article>`, `<input>`, `<div>`, or `<canvas>`) without forcing manual ResizeObserver boilerplate, and cleans up automatically on unmount.
 
 | Subpath | Purpose | Minified | Gzip |
 | --- | --- | --- | --- |
-| `particlepro` | Core engine, `attach`, `burst`, 32 patterns, 10 Design Languages, 12 shapes, Canvas 2D | 47.29 KB | 14.76 KB |
-| `particlepro/presets` | 210 curated presets (9 categories), 48 palettes, search/compose helpers | 117.84 KB | 25.84 KB |
-| `particlepro/webgl` | Zero-dependency WebGL2 instanced GPU renderer plugin | 9.73 KB | 3.59 KB |
-| `particlepro/elements` | `<particle-pro design-style=...>` Web Component & `data-particles` auto-init | 16.13 KB | 4.31 KB |
+| `particlepro` | Core engine, `attach`, `burst`, 37 patterns, 11 Design Languages, 16 shapes, Canvas 2D | 57.37 KB | 17.60 KB |
+| `particlepro/presets` | 240 curated presets (11 categories), 58 palettes, search/compose helpers | 137.49 KB | 30.15 KB |
+| `particlepro/webgl` | Zero-dependency WebGL2 instanced GPU renderer plugin | 9.76 KB | 3.61 KB |
+| `particlepro/elements` | `<particle-pro design-style=...>` Web Component & `data-particles` auto-init | 15.83 KB | 4.14 KB |
 | `particlepro/react` | React 18/19 SSR & StrictMode-safe `<ParticlePro designStyle=...>` + hooks | 6.94 KB | 2.42 KB |
 | `particlepro/vue` | Vue 3 / Nuxt `<ParticlePro>` + composables | 3.87 KB | 1.41 KB |
 | `particlepro/svelte` | Svelte 4/5 actions (`use:particles`, `use:particleBurst`) | 1.39 KB | 0.69 KB |
-| `particlepro/browser` | All-in-one CDN global script (`dist/browser.global.js`) | 192.50 KB | 48.46 KB |
+| `particlepro/browser` | All-in-one CDN global script (`dist/browser.global.js`) | 221.97 KB | 55.24 KB |
 
 ---
 
@@ -28,14 +28,14 @@ ParticlePro attaches hardware-friendly particle canvases directly to any DOM ele
 - `new Particles(canvasOrSelector, options?)` — Mount directly to a `<canvas>`.
 - `Particles.attach(elementOrSelector, attachOptions?)` — Attach managed particle layer to ANY HTML element. Returns `AttachedParticles` (`{ instance, element, canvas, configure, burst, start, pause, getMetrics, destroy }`).
 - `Particles.burst(elementOrSelectorOrPoint, burstOptions?)` — Fire a self-cleaning one-shot viewport burst from an element or `{ x, y }` point. Returns `{ stop(), promise }`.
-- `Particles.registerPresets(presetOptionsMap)` — Register all 210 curated presets from `particlepro/presets`.
+- `Particles.registerPresets(presetOptionsMap)` — Register all 240 curated presets from `particlepro/presets`.
 - `Particles.registerPreset(id, options)` — Register a custom named preset.
 - `Particles.registerPattern(name, kernel, is3d?)` — Register a custom procedural motion kernel.
 - `Particles.registerRenderer(name, factory)` — Register a custom renderer (e.g., via `registerWebGLRenderer(Particles)` from `particlepro/webgl`).
 
 ### `ParticleOptions`
 - `preset?: string` — Named preset ID (merged under explicit overrides).
-- `style?: DesignStyle` — One of 10 artistic Design Languages:
+- `style?: DesignStyle` — One of 11 artistic Design Languages:
   - `'modern-fluid'` — Iridescent spectrum fluid ring & sleek light/dark motion
   - `'editorial-pastel'` — Soft matte lilac/blush/peach gallery circles
   - `'swiss-brutalist'` — High-contrast jet ink & signal red architectural geometry
@@ -45,13 +45,14 @@ ParticlePro attaches hardware-friendly particle canvases directly to any DOM ele
   - `'ink-blueprint'` — Technical CAD cobalt crosshairs & precision drafting marks
   - `'duotone'` — Misregistered two-plate risograph print aesthetic
   - `'halftone'` — Retro screenprint halftone dot rosettes
+  - `'ink-wash'` — Traditional Shuimo (水墨) sumi-e ink brushwork & vermilion seal strokes
   - `'default'` — Classic luminous / 3D rendering
-- `pattern?: PatternName` — One of 32 kernels:
+- `pattern?: PatternName` — One of 37 kernels:
   - 2D Ambient & Weather (11): `snow`, `rain`, `fireflies`, `confetti`, `dust`, `bubbles`, `petals`, `embers`, `aurora`, `fog`, `pastel-orbs`
-  - 2D Dynamic & Geometric (9): `wave`, `vortex`, `fountain`, `constellation`, `flowfield`, `matrix`, `ripples`, `border-orbit`, `fluid-ring`
+  - 2D Dynamic, Donghua & Matrix (14): `wave`, `vortex`, `fountain`, `constellation`, `flowfield`, `matrix`, `matrix-rain`, `ripples`, `border-orbit`, `fluid-ring`, `flying-swords`, `spirit-arrows`, `bagua-array`, `hanzi-stream`
   - Perspective 3D (8): `stars`, `galaxy`, `sphere`, `helix`, `tunnel`, `torus`, `cube`, `dna`
   - Event & Burst (4): `burst`, `fireworks`, `sparkle-pop`, `shockwave`
-- `shape?: ParticleShape` — One of 12 shapes: `circle`, `glow`, `ring`, `star`, `diamond`, `square`, `triangle`, `hex`, `streak`, `confetti`, `spark`, `heart`
+- `shape?: ParticleShape` — One of 16 shapes: `circle`, `glow`, `ring`, `star`, `diamond`, `square`, `triangle`, `hex`, `streak`, `confetti`, `spark`, `heart`, `sword`, `arrow`, `hanzi`, `symbol`
 - `count?: number` (`0..50000`)
 - `speed?: number` (`0..20`)
 - `size?: number` (`0.1..100`)
@@ -90,28 +91,32 @@ ParticlePro attaches hardware-friendly particle canvases directly to any DOM ele
 
 ---
 
-## 3. All 9 Preset Categories (210 Curated Presets)
+## 3. All 11 Preset Categories (240 Curated Presets)
 
 Import from `particlepro/presets`: `allPresets`, `presetCategories`, `presetsById`, `presetOptionsMap`, `getPreset`, `getPresetsByCategory`, `searchPresets`, `palettes`, `composePresets`.
 
-1. **`design-languages` (42 presets)** — Flagship light & dark design systems across all 10 Design Languages.
+1. **`design-languages` (42 presets)** — Flagship light & dark design systems across all 11 Design Languages.
    Popular IDs: `antigravity-fluid-ring`, `antigravity-fluid-ring-dark`, `editorial-pastel-orbs`, `swiss-grid-mono`, `liquid-glass-bubbles`, `plushy-pastel-balls`, `pencil-sketch-notebook`, `ink-blueprint-constellation`, `duotone-risograph-drift`, `halftone-pop-wave`
-2. **`ambient` (21 presets)** — Subtle SaaS heroes, soft bokeh, glassmorphic halos, editorial textures.
+2. **`donghua-xianxia` (18 presets)** — Cinematic Eastern flying sword seas, Shuimo ink-wash scrolls, Bagua arrays, spirit arrows, and Hanzi glyph streams.
+   Popular IDs: `wan-jian-gui-zong`, `wan-jian-shuimo`, `yujian-azure-flight`, `jade-lotus-swords`, `bagua-immortal-array`, `bagua-ink-scroll`
+3. **`matrix-code` (12 presets)** — Binary `101010` rain, cyber syntax streams, amber mainframes, and crisp Swiss light-surface code terminals.
+   Popular IDs: `matrix-binary-rain`, `matrix-cyber-symbols`, `matrix-array-syntax`, `matrix-light-terminal`, `matrix-amber-mainframe`, `matrix-crimson-breach`
+4. **`ambient` (21 presets)** — Subtle SaaS heroes, soft bokeh, glassmorphic halos, editorial textures.
    Popular IDs: `saas-aurora-drift`, `velvet-dust-motes`, `soft-bokeh-orbs`, `glassmorphic-halo`, `minimal-dot-field`, `paper-ink-speckles`
-3. **`cosmic-3d` (21 presets)** — Perspective 3D starfields, galaxies, spheres, tunnels, cubes, torus rings, DNA helices.
+5. **`cosmic-3d` (21 presets)** — Perspective 3D starfields, galaxies, spheres, tunnels, cubes, torus rings, DNA helices.
    Popular IDs: `deep-space-warp`, `spiral-galaxy-core`, `neutron-starfield`, `crystal-fibonacci-sphere`, `quantum-double-helix`, `neon-hyperspace-tunnel`
-4. **`weather` (21 presets)** — Snowfall, neon rain, fireflies, cherry blossoms, embers, bubbles, fog.
+6. **`weather` (21 presets)** — Snowfall, neon rain, fireflies, cherry blossoms, embers, bubbles, fog.
    Popular IDs: `gentle-snowfall`, `arctic-blizzard`, `neon-cyber-rain`, `monsoon-downpour`, `firefly-meadow`, `sakura-cherry-blossoms`
-5. **`ui-bursts` (21 presets)** — Click confetti, button sparks, heart reactions, shockwaves, hover sparkles.
+7. **`ui-bursts` (21 presets)** — Click confetti, button sparks, heart reactions, shockwaves, hover sparkles.
    Popular IDs: `cta-click-confetti`, `electric-spark-pop`, `golden-star-burst`, `heart-like-reaction`, `checkout-celebration`, `plasma-shockwave`
-6. **`geometric-cyber` (21 presets)** — Constellation networks, neural graphs, matrix rain, laser circuits, synthwave grids.
+8. **`geometric-cyber` (21 presets)** — Constellation networks, neural graphs, matrix rain, laser circuits, synthwave grids.
    Popular IDs: `cyber-constellation`, `neural-ai-mesh`, `cyber-matrix-rain`, `laser-circuit-orbit`, `hexagon-hive-pulse`, `diamond-prism-lattice`
-7. **`organic-fluid` (21 presets)** — Curl flow-fields, silk ribbons, bioluminescent plankton, ink eddies, aurora curtains.
+9. **`organic-fluid` (21 presets)** — Curl flow-fields, silk ribbons, bioluminescent plankton, ink eddies, aurora curtains.
    Popular IDs: `curl-flow-field`, `silk-violet-ribbons`, `bioluminescent-plankton`, `sumi-ink-eddies`, `magnetic-plasma-vortex`, `aurora-borealis-curtains`
-8. **`festive` (21 presets)** — Fireworks, carnival confetti, champagne bubbles, sky lanterns, holiday sparkles.
-   Popular IDs: `midnight-fireworks`, `carnival-confetti-rain`, `champagne-effervescence`, `floating-sky-lanterns`, `winter-wonderland-sparkle`, `lunar-gold-sparks`
-9. **`cursor-scroll` (21 presets)** — Pointer trails, magnetic repel, gravity wells, neural tethers, hover borders, scroll reveals.
-   Popular IDs: `stardust-cursor-trail`, `magnetic-repel-field`, `gravity-well-attract`, `neural-pointer-connect`, `orbital-ring-cursor`, `bubble-magnifier-field`
+10. **`festive` (21 presets)** — Fireworks, carnival confetti, champagne bubbles, sky lanterns, holiday sparkles.
+    Popular IDs: `midnight-fireworks`, `carnival-confetti-rain`, `champagne-effervescence`, `floating-sky-lanterns`, `winter-wonderland-sparkle`, `lunar-gold-sparks`
+11. **`cursor-scroll` (21 presets)** — Pointer trails, magnetic repel, gravity wells, neural tethers, hover borders, scroll reveals.
+    Popular IDs: `stardust-cursor-trail`, `magnetic-repel-field`, `gravity-well-attract`, `neural-pointer-connect`, `orbital-ring-cursor`, `bubble-magnifier-field`
 
 ---
 
@@ -205,7 +210,7 @@ const options = { style: 'editorial-pastel', background: '#f3f3f3' };
   <div class="card-body">Native Web Component</div>
 </particle-pro>
 
-<script src="https://cdn.jsdelivr.net/npm/particlepro@1.1.0/dist/browser.global.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/particlepro@1.2.0/dist/browser.global.js" defer></script>
 ```
 
 ### WebGL2 High-Count Mode (1,000–50,000 Particles)

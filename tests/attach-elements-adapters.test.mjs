@@ -19,9 +19,13 @@ function createLightweight2dContext() {
     globalCompositeOperation: 'source-over',
     shadowBlur: 0,
     shadowColor: 'transparent',
+    font: '12px sans-serif',
+    textAlign: 'center',
+    textBaseline: 'middle',
     setTransform() {},
     clearRect() {},
     fillRect() {},
+    fillText() {},
     beginPath() {},
     closePath() {},
     moveTo() {},
@@ -489,6 +493,28 @@ describe('ParticlePro Attach, Burst, WebGL, Elements, SSR & TypeScript Consumer 
     assert.equal(styledEl.instance, null);
     assert.equal(scheduler.size, 0);
 
+    // 1c. v1.2.0 <particle-pro design-style="ink-wash" pattern="bagua-array" shape="hanzi">
+    const xianxiaEl = document.createElement('particle-pro');
+    xianxiaEl.setAttribute('design-style', 'ink-wash');
+    xianxiaEl.setAttribute('pattern', 'bagua-array');
+    xianxiaEl.setAttribute('shape', 'hanzi');
+    xianxiaEl.setAttribute('count', '24');
+    document.body.appendChild(xianxiaEl);
+
+    assert.ok(xianxiaEl.instance, 'v1.2.0 <particle-pro> with ink-wash/bagua-array/hanzi must mount');
+    assert.equal(xianxiaEl.options.style, 'ink-wash');
+    assert.equal(xianxiaEl.options.pattern, 'bagua-array');
+    assert.equal(xianxiaEl.options.shape, 'hanzi');
+    assert.equal(xianxiaEl.instance.options.style, 'ink-wash');
+    assert.equal(xianxiaEl.instance.options.pattern, 'bagua-array');
+    assert.equal(xianxiaEl.instance.options.shape, 'hanzi');
+    assert.equal(xianxiaEl.getMetrics().particleCount, 24);
+    assert.equal(xianxiaEl.getMetrics().running, true);
+
+    xianxiaEl.remove();
+    assert.equal(xianxiaEl.instance, null);
+    assert.equal(scheduler.size, 0);
+
     // 2. Declarative [data-particles] parsing + WeakMap idempotency + data-particles-style
     const container = document.createElement('section');
     const d1 = document.createElement('div');
@@ -559,7 +585,7 @@ describe('ParticlePro Attach, Burst, WebGL, Elements, SSR & TypeScript Consumer 
       const svelteAdapter = await import('particlepro/svelte');
 
       assert.equal(typeof core.Particles, 'function');
-      assert.equal(presets.allPresets.length, 210);
+      assert.equal(presets.allPresets.length, 240);
       assert.equal(webgl.isWebGL2Supported(), false);
       assert.equal(elements.defineParticleElement(), false);
       assert.deepEqual(elements.initDeclarativeParticles(), []);
@@ -577,7 +603,7 @@ describe('ParticlePro Attach, Burst, WebGL, Elements, SSR & TypeScript Consumer 
       const coreCjs = require('particlepro');
       const presetsCjs = require('particlepro/presets');
       assert.equal(typeof coreCjs.Particles, 'function');
-      assert.equal(presetsCjs.allPresets.length, 210);
+      assert.equal(presetsCjs.allPresets.length, 240);
       console.log('SSR_OK');
     `;
 
@@ -665,6 +691,9 @@ const categories: readonly PresetCategoryMeta[] = presetCategories;
 const paletteKey: PaletteName = 'aurora';
 const merged: ParticleOptions = composePresets(allPresets[0]!, { count: 25 });
 const reactPlushyCheck = <Particles designStyle="plushy" style={{ height: 400 }} />;
+const reactInkWashCheck = (
+  <Particles designStyle="ink-wash" pattern="bagua-array" shape="hanzi" style={{ height: 400 }} />
+);
 
 const _typeEvidence: unknown[] = [
   attachOpts,
@@ -674,6 +703,7 @@ const _typeEvidence: unknown[] = [
   paletteKey,
   merged,
   reactPlushyCheck,
+  reactInkWashCheck,
   createWebGL2Renderer,
   isWebGL2Supported(),
   ParticleProElement,

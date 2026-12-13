@@ -53,6 +53,18 @@ export const palettes = {
   risographDuo: ['#ff3366', '#14213d'],
   vermilionDuo: ['#ea580c', '#18181b'],
   halftoneNews: ['#18181b', '#ef4444', '#3f3f46'],
+  // Chinese Donghua Xianxia & Shuimo ink-wash palettes
+  xianxiaAzure: ['#38bdf8', '#7dd3fc', '#e0f2fe', '#60a5fa', '#ffffff'],
+  shuimoInk: ['#18181b', '#3f3f46', '#27272a', '#b91c1c', '#71717a'],
+  immortalGold: ['#fbbf24', '#fde68a', '#f59e0b', '#fffbeb', '#d97706'],
+  zhuxianCrimson: ['#dc2626', '#ef4444', '#fca5a5', '#991b1b', '#f97316'],
+  jadeLotus: ['#34d399', '#6ee7b7', '#fde68a', '#10b981', '#ecfdf5'],
+  thunderTribulation: ['#a855f7', '#c084fc', '#6366f1', '#e9d5ff', '#38bdf8'],
+  // Matrix code stream palettes
+  matrixEmerald: ['#00ff66', '#22c55e', '#86efac', '#16a34a', '#dcfce7'],
+  matrixAmber: ['#fbbf24', '#f59e0b', '#fde68a', '#d97706'],
+  matrixSwissInk: ['#111111', '#1a73e8', '#333333', '#0052cc'],
+  matrixCrimson: ['#ff3b30', '#fb7185', '#f43f5e', '#fecdd3'],
 } as const satisfies Record<string, readonly string[]>;
 
 export type PaletteName = keyof typeof palettes;

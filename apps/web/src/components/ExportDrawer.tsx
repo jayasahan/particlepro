@@ -69,7 +69,7 @@ export const ExportDrawer: React.FC<ExportDrawerProps> = ({
                 type="button"
                 role="tab"
                 aria-selected={active}
-                className={`export-tab${active ? ' is-active' : ''}${tab.featured ? ' is-featured' : ''}`}
+                className={`export-tab${active ? ' is-active' : ''}${tab.featured ? ' is-featured export-tab--agent' : ''}`}
                 onClick={() => {
                   onTargetChange(tab.id);
                   if (!expanded) setExpanded(true);

@@ -1,11 +1,11 @@
 ---
 name: particlepro
-description: Add, customize, or audit UI particle effects on any web element, layer, or stack using ParticlePro (`particlepro`). Activate when the user asks for hero backgrounds (light or dark), Design Language particle aesthetics (Swiss Brutalist, Liquid Glass, Plushy 3D, Pencil Sketch, Ink Blueprint, Halftone, Editorial Pastel, Modern Fluid, Duotone), fluid rings, hover/click sparkles, confetti bursts, 3D starfields/galaxies, weather overlays, card border glows, WebGL2 particle scenes, or pastes a ParticlePro Studio "Copy for AI Agent" JSON payload into React, Next.js, Vue, Nuxt, Svelte, SvelteKit, Astro, plain HTML, Django, Laravel, Rails, or WordPress.
+description: Add, customize, or audit UI particle effects on any web element, layer, or stack using ParticlePro (`particlepro`). Activate when the user asks for hero backgrounds (light or dark), Design Language particle aesthetics (Swiss Brutalist, Liquid Glass, Plushy 3D, Pencil Sketch, Ink Blueprint, Halftone, Editorial Pastel, Modern Fluid, Duotone, Ink Wash / Shuimo), Chinese Donghua Xianxia effects (flying swords / Wan Jian Gui Zong, spirit arrows, Bagua sword array, Hanzi talisman calligraphy), Matrix binary & cyber code rain, fluid rings, hover/click sparkles, confetti bursts, 3D starfields/galaxies, weather overlays, card border glows, WebGL2 particle scenes, or pastes a ParticlePro Studio "Copy for AI Agent" JSON payload into React, Next.js, Vue, Nuxt, Svelte, SvelteKit, Astro, plain HTML, Django, Laravel, Rails, or WordPress.
 ---
 
 # ParticlePro (`particlepro`) — AI Coding Agent Skill
 
-ParticlePro is a zero-dependency, SSR-safe UI particle effects engine that attaches to **any DOM element** on **any stacking layer** across **any web stack** (Canvas 2D + opt-in WebGL2, **32 motion kernels**, **10 Design Languages**, **12 shapes**, **210 presets**).
+ParticlePro is a zero-dependency, SSR-safe UI particle effects engine that attaches to **any DOM element** on **any stacking layer** across **any web stack** (Canvas 2D + opt-in WebGL2, **37 motion kernels**, **11 Design Languages**, **16 shapes**, **240 presets**).
 
 For full copy-paste recipes (Next.js App Router, React, Vue 3, Svelte 4/5, Astro, Plain HTML, Django, Laravel, Rails, WordPress, WebGL2), read [references/integration-recipes.md](references/integration-recipes.md).
 
@@ -20,7 +20,7 @@ Match the host project's stack — do not introduce a bundler into a plain HTML 
 | JS/TS bundler (Vite, Next, Nuxt, SvelteKit, Astro) | `npm install particlepro` | `particlepro`, `particlepro/presets`, `particlepro/react`, `particlepro/vue`, `particlepro/svelte`, `particlepro/webgl`, `particlepro/elements` |
 | Plain HTML / Django / Laravel / Rails / WordPress | 1-line CDN `<script>` (pin major/exact version) | `https://cdn.jsdelivr.net/npm/particlepro@1/dist/browser.global.js` (or `https://unpkg.com/particlepro@1/dist/browser.global.js`) |
 
-The browser bundle (`particlepro/browser` / `browser.global.js`) auto-registers all 210 presets, WebGL2 support, `<particle-pro>`, and `data-particles` on `DOMContentLoaded`.
+The browser bundle (`particlepro/browser` / `browser.global.js`) auto-registers all 240 presets, WebGL2 support, `<particle-pro>`, and `data-particles` on `DOMContentLoaded`.
 
 ---
 
@@ -28,7 +28,7 @@ The browser bundle (`particlepro/browser` / `browser.global.js`) auto-registers 
 
 **Inspect whether the target page is light-mode or dark-mode before choosing a preset.** Never drop glowing neon dark-mode particles onto a crisp white, cream, or paper website.
 
-ParticlePro's `style` option (`DesignStyle`) switches the particle renderer between **10 authentic Design Languages**:
+ParticlePro's `style` option (`DesignStyle`) switches the particle renderer between **11 authentic Design Languages**:
 
 | `style` (`DesignStyle`) | Aesthetic & Behavior | Best For |
 | --- | --- | --- |
@@ -42,10 +42,16 @@ ParticlePro's `style` option (`DesignStyle`) switches the particle renderer betw
 | `'pencil-sketch'` | Hand-drawn graphite strokes & notebook cross-hatching | Paper, education, docs & sketchbook aesthetics |
 | `'ink-blueprint'` | Technical CAD drafting lines, ticks & blueprint ink | Engineering tools, architecture & developer docs |
 | `'halftone'` | Vintage print Ben-Day dot screen shading | Creative agencies, posters & zine layouts |
+| `'ink-wash'` | Traditional *Shuimo* (水墨画) sumi-ink wash & calligraphic diffusion | Light rice-paper art sites, Donghua/Xianxia & poetic editorial themes |
 
-### New Motion Kernels Built for Modern UI (`v1.1.0`)
+### Motion Kernels for Modern UI, Donghua Xianxia & Matrix Code
 - **`pattern: 'fluid-ring'`**: Spring-tracked hollow undulating radial dash field that smoothly follows the pointer and emits ripples/pulses on click. Pairs natively with `style: 'modern-fluid'`.
 - **`pattern: 'pastel-orbs'`**: Soft, buoyant atmospheric spheres engineered for clean light and editorial hero backgrounds. Pairs natively with `style: 'editorial-pastel'`, `'liquid-glass'`, or `'plushy'`.
+- **`pattern: 'flying-swords'`** (*Wan Jian Gui Zong*): Soaring formations of luminous spirit swords sweeping in unison. Pairs naturally with `shape: 'sword'` and `'default'` or `'ink-wash'` style.
+- **`pattern: 'spirit-arrows'`**: Ethereal high-velocity arrow volleys with directional velocity arcs. Pairs naturally with `shape: 'arrow'`.
+- **`pattern: 'bagua-array'`** (*Bagua Jianzhen*): Sacred rotating Bagua trigram rings and immortal sword-array geometry.
+- **`pattern: 'hanzi-stream'`** (*Spirit Talisman Calligraphy*): Flowing calligraphic Hanzi talisman glyphs and mystic script streams. Pairs naturally with `shape: 'hanzi'` and `style: 'ink-wash'`.
+- **`pattern: 'matrix-rain'`**: Cascading `101010100` binary streams, code arrays (`[]`, `{}`), and cyber symbols with bright leading head-character highlights. Pairs naturally with `shape: 'symbol'` (works on both dark cyber terminals and light Swiss terminal themes).
 
 ### How to Pass Design Style Across Surfaces
 - **Vanilla JS / `Particles.attach()` / `Particles.burst()`**: pass `style: 'swiss-brutalist'` directly in `ParticleOptions` / `AttachOptions`.
@@ -67,7 +73,7 @@ ParticlePro's `style` option (`DesignStyle`) switches the particle renderer betw
   Particles.registerPresets(presetOptionsMap);
   ```
 - Discover presets programmatically with `searchPresets(query)`, `getPresetsByCategory(category)`, or `getPreset(id)` from `particlepro/presets`.
-- Preset categories (`PresetCategory`, 9 total): `design-languages`, `ambient`, `cosmic-3d`, `weather`, `ui-bursts`, `geometric-cyber`, `organic-fluid`, `festive`, `cursor-scroll`.
+- Preset categories (`PresetCategory`, 11 total): `design-languages`, `donghua-xianxia`, `matrix-code`, `ambient`, `cosmic-3d`, `weather`, `ui-bursts`, `geometric-cyber`, `organic-fluid`, `festive`, `cursor-scroll`.
 - **High-signal Light-Theme & Design-Language starter presets** (category: `design-languages`):
   - Modern Fluid Hero (Light or Dark): `antigravity-fluid-ring` (`fluid-ring` + `modern-fluid`)
   - Warm Editorial / Cream Light Hero: `editorial-pastel-orbs` (`pastel-orbs` + `editorial-pastel`)
@@ -77,6 +83,12 @@ ParticlePro's `style` option (`DesignStyle`) switches the particle renderer betw
   - Paper / Notebook / Hand-Drawn Site: `pencil-sketch-notebook` (`pencil-sketch`)
   - Engineering / Technical Blueprint Docs: `ink-blueprint-constellation` (`ink-blueprint`)
   - Indie Print / Risograph Studio: `duotone-risograph-drift` (`duotone`)
+- **High-signal Donghua Xianxia & Matrix Code starter presets** (`donghua-xianxia` — 18 presets, `matrix-code` — 12 presets):
+  - Flying Spirit Swords (*Wan Jian Gui Zong*): `wan-jian-gui-zong` (dark azure), `wan-jian-shuimo` (light rice-paper `ink-wash`), `yujian-azure-flight` (transparent backdrop)
+  - Sacred Bagua Sword Array (*Bagua Jianzhen*): `bagua-immortal-array` (dark golden Daoist), `bagua-ink-scroll` (light rice-paper `ink-wash`), `zhuxian-crimson-array` (crimson battle qi)
+  - Spirit Arrows & Hanzi Talismans: `meteor-spirit-arrows`, `ink-archer-volley` (light `ink-wash`), `golden-talisman-runes`, `shuimo-calligraphy-drift` (light `ink-wash`), `sword-qi-burst` (click burst)
+  - Matrix Binary & Cyber Code Rain: `matrix-binary-rain` (classic emerald `101010`), `matrix-array-syntax` (IDE brackets/arrays), `matrix-light-terminal` (light Swiss binary paper), `matrix-blueprint-data` (light `ink-blueprint`), `matrix-orbital-code` (3D binary sphere), `matrix-click-compile` (click burst), `matrix-cursor-decode` (interactive lens)
+  - Discover all 18 Donghua Xianxia and 12 Matrix Code presets programmatically via `getPresetsByCategory('donghua-xianxia')`, `getPresetsByCategory('matrix-code')`, or `searchPresets(...)`.
 - **High-signal Dark-Theme & Classic starter presets**:
   - SaaS / Editorial Heroes: `saas-aurora-drift`, `velvet-dust-motes`, `soft-bokeh-orbs`, `minimal-dot-field`
   - Glass Cards: `glassmorphic-halo`
@@ -220,7 +232,7 @@ Include `browser.global.js` once (e.g., before `</body>`) and annotate any eleme
 
 ## 7. WebGL2 High-Count Mode (`particlepro/webgl`)
 
-Canvas 2D is the default and ideal for `<= 600` particles and all 10 artistic Design Languages (`style`). When a scene needs `1,000–50,000` particles (e.g., dense galaxy, warp tunnel, GPU flowfield), register the opt-in WebGL2 renderer:
+Canvas 2D is the default and ideal for `<= 600` particles and all 11 artistic Design Languages (`style`). When a scene needs `1,000–50,000` particles (e.g., dense galaxy, warp tunnel, GPU flowfield), register the opt-in WebGL2 renderer:
 
 ```ts
 import { Particles } from 'particlepro';
@@ -288,13 +300,14 @@ Follow this exact workflow when you receive a Studio JSON payload:
 
 ## 10. Complete Options Quick Reference (`ParticleOptions`)
 
-- **32 Patterns**:
+- **37 Patterns**:
   - 2D Ambient/Weather (11): `snow`, `rain`, `fireflies`, `confetti`, `dust`, `bubbles`, `petals`, `embers`, `aurora`, `fog`, `pastel-orbs`
-  - 2D Dynamic/Geometric (9): `wave`, `vortex`, `fountain`, `constellation`, `flowfield`, `matrix`, `ripples`, `border-orbit`, `fluid-ring`
+  - 2D Dynamic/Geometric (10): `wave`, `vortex`, `fountain`, `constellation`, `flowfield`, `matrix`, `matrix-rain`, `ripples`, `border-orbit`, `fluid-ring`
+  - Chinese Donghua & Xianxia (4): `flying-swords`, `spirit-arrows`, `bagua-array`, `hanzi-stream`
   - Perspective 3D (8): `stars`, `galaxy`, `sphere`, `helix`, `tunnel`, `torus`, `cube`, `dna`
   - Event/Burst (4): `burst`, `fireworks`, `sparkle-pop`, `shockwave`
-- **10 Design Languages (`style`)**: `default`, `modern-fluid`, `swiss-brutalist`, `editorial-pastel`, `duotone`, `liquid-glass`, `plushy`, `pencil-sketch`, `ink-blueprint`, `halftone`
-- **12 Shapes**: `circle`, `glow`, `ring`, `star`, `diamond`, `square`, `triangle`, `hex`, `streak`, `confetti`, `spark`, `heart`
+- **11 Design Languages (`style`)**: `default`, `modern-fluid`, `swiss-brutalist`, `editorial-pastel`, `duotone`, `liquid-glass`, `plushy`, `pencil-sketch`, `ink-blueprint`, `halftone`, `ink-wash`
+- **16 Shapes**: `circle`, `glow`, `ring`, `star`, `diamond`, `square`, `triangle`, `hex`, `streak`, `confetti`, `spark`, `heart`, `sword`, `arrow`, `hanzi`, `symbol`
 - **9 Interaction Modes**: `none`, `repel`, `attract`, `connect`, `vortex`, `orbit`, `bubble`, `pulse`, `scatter`
 - **4 Blend Modes**: `source-over`, `lighter`, `screen`, `multiply`
 - **Key Controls**: `preset`, `pattern`, `style`, `shape`, `count` (`0..50000`), `speed` (`0..20`), `size` (`0.1..100`), `sizeVariation` (`0..1`), `opacity` (`0..1`), `colors`, `background`, `glow` (`0..30`), `trail` (`0..0.95`), `links` (`boolean | { enabled, distance, opacity, width }`), `gravity` (`-2..2`), `turbulence` (`0..3`), `spread` (`0.1..5`), `rotation` (`-10..10`), `perspective` (`100..5000`), `interaction` (`0..500`), `interactionStrength` (`0..5`), `pixelRatio` (`0.5..4`), `seed` (`number | null`), `respectReducedMotion`, `autoPauseOffscreen`, `adaptiveFps`, `maxFps` (`15..240`), `renderer` (`'canvas2d' | 'webgl' | 'auto'`), `autoStart`.

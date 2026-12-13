@@ -4,6 +4,29 @@ All notable changes to **ParticlePro** (`particlepro`) are documented in this fi
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] - 2026-12-13
+
+Introduces the **Chinese Donghua Xianxia & Matrix Code Edition** — adding **5 new motion kernels** (`flying-swords`, `spirit-arrows`, `bagua-array`, `hanzi-stream`, `matrix-rain` for **37 built-in patterns**), the **`ink-wash` (*Shuimo* 水墨画)** Design Language (**11 total**), **4 new particle shapes** (`sword`, `arrow`, `hanzi`, `symbol` for **16 total**), **30 new curated presets** across 2 new categories (**240 total across 11 categories**), and ParticlePro Studio refinements.
+
+### Added
+
+- **4 Chinese Donghua & Xianxia Motion Kernels**:
+  - `flying-swords` (*Wan Jian Gui Zong*): Soaring spirit sword formations sweeping across the canvas.
+  - `spirit-arrows`: High-velocity ethereal arrow volleys with crisp directional flow.
+  - `bagua-array` (*Bagua Jianzhen*): Sacred rotating Bagua trigram rings and immortal sword-array formations.
+  - `hanzi-stream` (*Spirit Talisman Calligraphy*): Flowing calligraphic Hanzi talisman glyphs and mystic script streams.
+- **Matrix & Cyber Code Kernel (`matrix-rain`)**: Cascading `101010100` binary digits, code arrays (`[]`, `{}`), and cyber symbols with bright head-character highlighting — bringing the engine to **37 built-in patterns**.
+- **`ink-wash` (*Shuimo* 水墨画) Design Language (11 total)**: Added `'ink-wash'` to `DesignStyle` for traditional painterly ink-wash rendering across both dark midnight and light rice-paper surfaces.
+- **4 New Particle Shapes (16 total)**: Added `sword`, `arrow`, `hanzi`, and `symbol` to `ParticleShape`, along with optional `glyph` overrides on `ProjectedParticle` for calligraphic Hanzi and Matrix symbol streams.
+- **30 New Curated Presets Across 2 New Categories (240 total across 11 categories)**:
+  - `donghua-xianxia` (**18 presets**): Dark midnight cultivation scenes and serene light rice-paper *Shuimo* variants, including `wan-jian-gui-zong`, `wan-jian-shuimo`, `bagua-immortal-array`, `bagua-ink-scroll`, `meteor-spirit-arrows`, and `shuimo-calligraphy-drift`.
+  - `matrix-code` (**12 presets**): Classic emerald binary cascades (`matrix-binary-rain`), IDE bracket/array streams (`matrix-array-syntax`), clean light Swiss terminal themes (`matrix-light-terminal`), and 3D binary spheres (`matrix-orbital-code`).
+
+### Changed
+
+- **ParticlePro Studio Refinements**: Tuned the default landing `fluid-ring` configuration (`count: 365`, `speed: 0.2`, `size: 1.7`) for a calmer editorial entrance, and added a subtle animated invitation glow to the **Copy for AI Agent** and **Copy Snippet** buttons.
+- **Updated Documentation, Roadmap & AI Agent Skill (`SKILL.md`)**: Documented the v1.2.0 Donghua Xianxia & Matrix Code kernels, `ink-wash` design language, 4 new shapes, and 240 curated presets across 11 categories so developers and AI coding agents can wire them immediately.
+
 ## [1.1.0] - 2026-12-13
 
 Introduces **10 Design Languages**, two new organic/editorial motion kernels (`fluid-ring` and `pastel-orbs`), **42 new presets** (bringing the catalog to **210 curated presets**), declarative style attributes for HTML/Web Components, and a redesigned **Swiss Brutalist × iOS Fluid Light/Dark Studio**.
@@ -56,6 +79,7 @@ Initial prototype released as Ukussa Particles:
 - Live `configure()`, automatic `ResizeObserver` sizing, `prefers-reduced-motion` support, and deterministic `destroy()` cleanup.
 - Interactive demo playground, Node tests, and initial publishing guide.
 
+[1.2.0]: https://github.com/jayasahan/particlepro/releases/tag/v1.2.0
 [1.1.0]: https://github.com/jayasahan/particlepro/releases/tag/v1.1.0
 [1.0.0]: https://github.com/jayasahan/particlepro/releases/tag/v1.0.0
 [0.1.0]: https://github.com/jayasahan/particlepro/releases/tag/v0.1.0

@@ -21,7 +21,8 @@ import {
  * Note: This tests deterministic engine math, lifecycle, scheduling, validation, and
  * Canvas 2D command emission in Node — NOT real browser GPU compositing.
  */
-function createCanvasMock(width = 400, height = 300) {
+function createCanvasMock(width = 400, height = 300, options = {}) {
+  const withFillText = options.withFillText ?? true;
   const drawLog = [];
   const listeners = new Map();
   let totalActiveListeners = 0;
@@ -35,6 +36,9 @@ function createCanvasMock(width = 400, height = 300) {
     globalCompositeOperation: 'source-over',
     shadowBlur: 0,
     shadowColor: 'transparent',
+    font: '12px sans-serif',
+    textAlign: 'start',
+    textBaseline: 'alphabetic',
   };
 
   function record(op, args) {
@@ -100,6 +104,24 @@ function createCanvasMock(width = 400, height = 300) {
     set shadowColor(v) {
       state.shadowColor = v;
     },
+    get font() {
+      return state.font;
+    },
+    set font(v) {
+      state.font = v;
+    },
+    get textAlign() {
+      return state.textAlign;
+    },
+    set textAlign(v) {
+      state.textAlign = v;
+    },
+    get textBaseline() {
+      return state.textBaseline;
+    },
+    set textBaseline(v) {
+      state.textBaseline = v;
+    },
     setTransform(a, b, c, d, e, f) {
       record('setTransform', [a, b, c, d, e, f]);
     },
@@ -156,6 +178,12 @@ function createCanvasMock(width = 400, height = 300) {
       };
     },
   };
+
+  if (withFillText) {
+    ctx.fillText = (text, x, y) => {
+      record('fillText', [text, x, y]);
+    };
+  }
 
   const canvas = {
     width: 0,
@@ -464,10 +492,19 @@ describe('ParticlePro Core Engine', () => {
     p3.destroy();
   });
 
-  it('evaluates all 32 built-in patterns (including fluid-ring and pastel-orbs) to strictly finite [x, y, z] across extreme times and boundary seeds', () => {
-    assert.equal(patterns.length, 32, 'expected exactly 32 built-in patterns');
+  it('evaluates all 37 built-in patterns (including v1.2.0 Donghua Xianxia & Matrix Code kernels) to strictly finite [x, y, z] across extreme times and boundary seeds', () => {
+    assert.equal(patterns.length, 37, 'expected exactly 37 built-in patterns');
     assert.ok(patterns.includes('fluid-ring'), 'patterns must include fluid-ring');
     assert.ok(patterns.includes('pastel-orbs'), 'patterns must include pastel-orbs');
+    for (const v12Pattern of [
+      'flying-swords',
+      'spirit-arrows',
+      'bagua-array',
+      'hanzi-stream',
+      'matrix-rain',
+    ]) {
+      assert.ok(patterns.includes(v12Pattern), `patterns must include ${v12Pattern}`);
+    }
 
     const times = [0, 0.5, 1, 100, 10000];
     const boundaryVals = [0, 0.5, 1];
@@ -797,15 +834,18 @@ describe('ParticlePro Core Engine', () => {
     pAllowed.destroy();
   });
 
-  it('draws all 12 shapes, all 9 interaction modes, connect strokes, inter-particle links, and motion trails cleanly', () => {
-    assert.equal(shapes.length, 12, 'expected 12 built-in shapes');
+  it('draws all 16 shapes (including sword, arrow, hanzi, symbol with and without ctx.fillText), all 9 interaction modes, connect strokes, inter-particle links, and motion trails cleanly', () => {
+    assert.equal(shapes.length, 16, 'expected 16 built-in shapes');
+    for (const v12Shape of ['sword', 'arrow', 'hanzi', 'symbol']) {
+      assert.ok(shapes.includes(v12Shape), `shapes must include ${v12Shape}`);
+    }
     assert.equal(interactions.length, 9, 'expected 9 built-in interaction modes');
     assert.equal(blendModes.length, 4);
     assert.equal(renderers.length, 3);
 
-    // 1. All 12 shapes
+    // 1. All 16 shapes (with ctx.fillText available)
     for (const shape of shapes) {
-      const canvas = createCanvasMock(300, 200);
+      const canvas = createCanvasMock(300, 200, { withFillText: true });
       const p = new Particles(canvas, {
         pattern: 'constellation',
         shape,
@@ -818,9 +858,49 @@ describe('ParticlePro Core Engine', () => {
       p.seek(0.5);
       assertAllDrawArgsFinite(canvas.drawLog, `shape=${shape}`);
       const drewPrimitive = canvas.drawLog.some(
+        (entry) =>
+          entry.op === 'fill' || entry.op === 'stroke' || entry.op === 'fillText'
+      );
+      assert.ok(drewPrimitive, `shape=${shape} must invoke fill, stroke, or fillText`);
+      if (shape === 'hanzi' || shape === 'symbol') {
+        const textOps = canvas.drawLog.filter((entry) => entry.op === 'fillText');
+        assert.ok(
+          textOps.length > 0,
+          `shape=${shape} must invoke ctx.fillText when available`
+        );
+        for (const op of textOps) {
+          assert.equal(typeof op.args[0], 'string');
+          assert.ok(op.args[0].length > 0, `shape=${shape} must pass non-empty glyph`);
+        }
+      }
+      p.destroy();
+    }
+
+    // 1b. v1.2.0 shapes ('sword', 'arrow', 'hanzi', 'symbol') without ctx.fillText
+    for (const shape of ['sword', 'arrow', 'hanzi', 'symbol']) {
+      const canvas = createCanvasMock(300, 200, { withFillText: false });
+      const p = new Particles(canvas, {
+        pattern: 'constellation',
+        shape,
+        count: 18,
+        seed: 11,
+        autoStart: false,
+      });
+      canvas.clearLog();
+      p.seek(0.5);
+      assertAllDrawArgsFinite(canvas.drawLog, `shape=${shape} (no fillText)`);
+      const drewFallback = canvas.drawLog.some(
         (entry) => entry.op === 'fill' || entry.op === 'stroke'
       );
-      assert.ok(drewPrimitive, `shape=${shape} must invoke fill or stroke`);
+      assert.ok(
+        drewFallback,
+        `shape=${shape} must render cleanly via fill/stroke when ctx.fillText is absent`
+      );
+      assert.equal(
+        canvas.drawLog.some((entry) => entry.op === 'fillText'),
+        false,
+        `shape=${shape} must not invoke missing ctx.fillText`
+      );
       p.destroy();
     }
 
@@ -999,7 +1079,7 @@ describe('ParticlePro Core Engine', () => {
     p.destroy();
   });
 
-  it('exposes all 10 designStyles and renders each on both light (#f5f5f2) and dark (#0e1116) backgrounds with strictly finite coordinates', () => {
+  it('exposes all 11 designStyles and renders each on both light and dark backgrounds (including ink-wash on #f6f4ee and #090b10) with strictly finite coordinates', () => {
     const expectedStyles = [
       'default',
       'modern-fluid',
@@ -1011,8 +1091,9 @@ describe('ParticlePro Core Engine', () => {
       'pencil-sketch',
       'ink-blueprint',
       'halftone',
+      'ink-wash',
     ];
-    assert.equal(designStyles.length, 10, 'expected exactly 10 built-in design styles');
+    assert.equal(designStyles.length, 11, 'expected exactly 11 built-in design styles');
     assert.deepEqual([...designStyles], expectedStyles);
 
     const backgrounds = ['#f5f5f2', '#0e1116'];
@@ -1047,6 +1128,44 @@ describe('ParticlePro Core Engine', () => {
         );
         p.destroy();
       }
+    }
+
+    // Dedicated ink-wash check on light rice-paper (#f6f4ee) and dark midnight (#090b10)
+    const inkWashSurfaces = [
+      { background: '#f6f4ee', expectedSealColor: '#c93b2b', label: 'light rice-paper' },
+      { background: '#090b10', expectedSealColor: '#f3c969', label: 'dark midnight' },
+    ];
+    for (const { background, expectedSealColor, label } of inkWashSurfaces) {
+      const canvas = createCanvasMock(320, 240);
+      const p = new Particles(canvas, {
+        pattern: 'flying-swords',
+        style: 'ink-wash',
+        shape: 'sword',
+        background,
+        colors: ['#1a1a1a', '#4a5568', '#c93b2b'],
+        count: 24,
+        size: 6,
+        sizeVariation: 0.35,
+        seed: 42,
+        autoStart: false,
+      });
+      assert.equal(p.options.style, 'ink-wash');
+
+      canvas.clearLog();
+      p.seek(1.0);
+      assertAllDrawArgsFinite(canvas.drawLog, `ink-wash on ${label} (${background})`);
+
+      const drewFill = canvas.drawLog.some((entry) => entry.op === 'fill');
+      const drewStroke = canvas.drawLog.some((entry) => entry.op === 'stroke');
+      assert.ok(drewFill && drewStroke, `ink-wash on ${label} must invoke both fill and stroke`);
+      const drewSealAccent = canvas.drawLog.some(
+        (entry) => entry.op === 'fill' && entry.fillStyle === expectedSealColor
+      );
+      assert.ok(
+        drewSealAccent,
+        `ink-wash on ${label} (${background}) must draw ${expectedSealColor} spirit seal fleck`
+      );
+      p.destroy();
     }
   });
 
@@ -1171,5 +1290,190 @@ describe('ParticlePro Core Engine', () => {
     );
 
     pReduced.destroy();
+  });
+
+  it('renders v1.2.0 Donghua Xianxia & Matrix Code kernels: bagua-array concentric formation strokes, flying-swords & spirit-arrows finite velocity-tangent rotations, and matrix-rain glyphs across time steps', () => {
+    // 1. bagua-array draws concentric formation strokes + rotating trigram geometry
+    {
+      const canvas = createCanvasMock(400, 300, { withFillText: true });
+      const p = new Particles(canvas, {
+        pattern: 'bagua-array',
+        shape: 'hanzi',
+        colors: ['#f5d078', '#fbbf24', '#fef3c7'],
+        background: '#090a12',
+        count: 32,
+        size: 8,
+        spread: 1,
+        opacity: 0.9,
+        links: false,
+        seed: 42,
+        autoStart: false,
+      });
+
+      canvas.clearLog();
+      p.seek(0.75);
+      assertAllDrawArgsFinite(canvas.drawLog, 'bagua-array t=0.75');
+
+      const concentricArcs = canvas.drawLog.filter(
+        (entry) =>
+          entry.op === 'arc' &&
+          Math.abs(entry.args[0] - 200) < 1e-6 &&
+          Math.abs(entry.args[1] - 150) < 1e-6 &&
+          entry.args[2] > 10
+      );
+      const distinctRadii = new Set(
+        concentricArcs.map((entry) => Math.round(entry.args[2] * 100) / 100)
+      );
+      assert.ok(
+        distinctRadii.size >= 4,
+        `bagua-array must draw at least 4 concentric formation circles, got ${distinctRadii.size}`
+      );
+
+      const strokeCalls = canvas.drawLog.filter((entry) => entry.op === 'stroke');
+      assert.ok(
+        strokeCalls.length >= 6,
+        `bagua-array must stroke concentric rings, octagon, octagram, and Bagua trigrams (got ${strokeCalls.length} strokes)`
+      );
+
+      const frameA = JSON.stringify(canvas.drawLog);
+      canvas.clearLog();
+      p.seek(2.25);
+      assertAllDrawArgsFinite(canvas.drawLog, 'bagua-array t=2.25');
+      assert.notEqual(
+        JSON.stringify(canvas.drawLog),
+        frameA,
+        'bagua-array formation must rotate across time steps'
+      );
+
+      p.destroy();
+    }
+
+    // 2. flying-swords and spirit-arrows compute finite velocity-tangent rotations
+    for (const { pattern, shape } of [
+      { pattern: 'flying-swords', shape: 'sword' },
+      { pattern: 'spirit-arrows', shape: 'arrow' },
+    ]) {
+      const canvas = createCanvasMock(400, 300);
+      const p = new Particles(canvas, {
+        pattern,
+        shape,
+        colors: ['#38bdf8', '#93c5fd', '#ffffff'],
+        background: '#070b14',
+        count: 28,
+        speed: 1.15,
+        size: 7,
+        interaction: 180,
+        interactionMode: 'attract',
+        interactionStrength: 1.25,
+        seed: 42,
+        autoStart: false,
+      });
+
+      const rotationSnapshots = [];
+      for (const t of [0.2, 1.4, 2.8]) {
+        canvas.clearLog();
+        p.seek(t);
+        assertAllDrawArgsFinite(canvas.drawLog, `${pattern} t=${t}`);
+
+        const rotations = canvas.drawLog
+          .filter((entry) => entry.op === 'rotate')
+          .map((entry) => entry.args[0]);
+
+        assert.equal(
+          rotations.length,
+          28,
+          `${pattern} must emit a velocity-tangent rotate() call for all 28 ${shape} particles`
+        );
+        for (const ang of rotations) {
+          assert.ok(
+            typeof ang === 'number' && Number.isFinite(ang),
+            `${pattern} produced non-finite tangent rotation: ${ang}`
+          );
+        }
+        assert.ok(
+          rotations.some((ang) => Math.abs(ang) > 1e-4),
+          `${pattern} tangent rotations must reflect non-zero velocity direction`
+        );
+        rotationSnapshots.push(rotations);
+      }
+
+      assert.notDeepEqual(
+        rotationSnapshots[0],
+        rotationSnapshots[1],
+        `${pattern} velocity-tangent rotations must update cleanly across time steps`
+      );
+
+      // Exercise pointer-attract steering branch and verify finite rotations
+      p.setPointer([200, 150]);
+      canvas.clearLog();
+      p.seek(1.4);
+      assertAllDrawArgsFinite(canvas.drawLog, `${pattern} with attract pointer`);
+      const pointerRotations = canvas.drawLog
+        .filter((entry) => entry.op === 'rotate')
+        .map((entry) => entry.args[0]);
+      assert.equal(pointerRotations.length, 28);
+      assert.ok(pointerRotations.every((ang) => Number.isFinite(ang)));
+
+      p.destroy();
+    }
+
+    // 3. matrix-rain renders glyphs cleanly across time steps (with and without ctx.fillText)
+    {
+      const canvas = createCanvasMock(400, 300, { withFillText: true });
+      const p = new Particles(canvas, {
+        pattern: 'matrix-rain',
+        shape: 'symbol',
+        colors: ['#10b981', '#34d399', '#6ee7b7'],
+        background: '#050a07',
+        count: 40,
+        speed: 1.15,
+        size: 7.5,
+        seed: 42,
+        autoStart: false,
+      });
+
+      const logsByTime = [];
+      for (const t of [0, 0.5, 1.5, 3.0]) {
+        canvas.clearLog();
+        p.seek(t);
+        assertAllDrawArgsFinite(canvas.drawLog, `matrix-rain t=${t}`);
+
+        const textCalls = canvas.drawLog.filter((entry) => entry.op === 'fillText');
+        assert.equal(
+          textCalls.length,
+          40,
+          `matrix-rain must emit fillText for all 40 particles at t=${t}`
+        );
+        for (const call of textCalls) {
+          const [glyph, gx, gy] = call.args;
+          assert.equal(typeof glyph, 'string');
+          assert.ok(glyph.trim().length > 0, `matrix-rain glyph must be non-empty at t=${t}`);
+          assert.ok(Number.isFinite(gx) && Number.isFinite(gy));
+        }
+        logsByTime.push(JSON.stringify(textCalls));
+      }
+
+      assert.notEqual(
+        logsByTime[0],
+        logsByTime[2],
+        'matrix-rain glyphs and positions must evolve cleanly across time steps'
+      );
+      p.destroy();
+
+      // Verify clean fallback when ctx.fillText is absent
+      const fallbackCanvas = createCanvasMock(400, 300, { withFillText: false });
+      const pFallback = new Particles(fallbackCanvas, {
+        pattern: 'matrix-rain',
+        shape: 'symbol',
+        count: 24,
+        seed: 42,
+        autoStart: false,
+      });
+      fallbackCanvas.clearLog();
+      pFallback.seek(1.0);
+      assertAllDrawArgsFinite(fallbackCanvas.drawLog, 'matrix-rain fallback (no fillText)');
+      assert.ok(fallbackCanvas.drawLog.some((entry) => entry.op === 'fill'));
+      pFallback.destroy();
+    }
   });
 });

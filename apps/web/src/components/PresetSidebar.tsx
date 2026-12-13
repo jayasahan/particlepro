@@ -10,6 +10,8 @@ interface PresetSidebarProps {
 const CATEGORY_FILTERS: readonly { id: 'all' | PresetCategory; label: string }[] = [
   { id: 'all', label: `All (${allPresets.length})` },
   { id: 'design-languages', label: `Design Languages (${designLanguagesPresets.length})` },
+  { id: 'donghua-xianxia', label: 'Donghua Xianxia' },
+  { id: 'matrix-code', label: 'Matrix & Code' },
   { id: 'ambient', label: 'Ambient' },
   { id: 'cosmic-3d', label: 'Cosmic 3D' },
   { id: 'weather', label: 'Weather' },

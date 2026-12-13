@@ -1,70 +1,32 @@
-import type {
-  AttachLayer,
-  AttachOptions,
-  AttachTrigger,
-  BlendMode,
-  DesignStyle,
-  InteractionMode,
-  LinksOptions,
-  OverflowMode,
-  ParticleOptions,
-  ParticleShape,
-  PatternName,
-  RendererKind,
+import {
+  blendModes,
+  designStyles,
+  interactions,
+  renderers,
+  shapes,
+  type AttachLayer,
+  type AttachOptions,
+  type AttachTrigger,
+  type BlendMode,
+  type DesignStyle,
+  type InteractionMode,
+  type LinksOptions,
+  type OverflowMode,
+  type ParticleOptions,
+  type ParticleShape,
+  type PatternName,
+  type RendererKind,
 } from '@particlepro/core';
 
-const VALID_DESIGN_STYLES: ReadonlySet<DesignStyle> = new Set([
-  'default',
-  'modern-fluid',
-  'swiss-brutalist',
-  'editorial-pastel',
-  'duotone',
-  'liquid-glass',
-  'plushy',
-  'pencil-sketch',
-  'ink-blueprint',
-  'halftone',
-]);
+const VALID_DESIGN_STYLES: ReadonlySet<DesignStyle> = new Set(designStyles);
 
-const VALID_SHAPES: ReadonlySet<ParticleShape> = new Set([
-  'circle',
-  'glow',
-  'ring',
-  'star',
-  'diamond',
-  'square',
-  'triangle',
-  'hex',
-  'streak',
-  'confetti',
-  'spark',
-  'heart',
-]);
+const VALID_SHAPES: ReadonlySet<ParticleShape> = new Set(shapes);
 
-const VALID_INTERACTION_MODES: ReadonlySet<InteractionMode> = new Set([
-  'none',
-  'repel',
-  'attract',
-  'connect',
-  'vortex',
-  'orbit',
-  'bubble',
-  'pulse',
-  'scatter',
-]);
+const VALID_INTERACTION_MODES: ReadonlySet<InteractionMode> = new Set(interactions);
 
-const VALID_BLEND_MODES: ReadonlySet<BlendMode> = new Set([
-  'source-over',
-  'lighter',
-  'screen',
-  'multiply',
-]);
+const VALID_BLEND_MODES: ReadonlySet<BlendMode> = new Set(blendModes);
 
-const VALID_RENDERERS: ReadonlySet<RendererKind> = new Set([
-  'canvas2d',
-  'webgl',
-  'auto',
-]);
+const VALID_RENDERERS: ReadonlySet<RendererKind> = new Set(renderers);
 
 const VALID_LAYERS: ReadonlySet<AttachLayer> = new Set([
   'background',

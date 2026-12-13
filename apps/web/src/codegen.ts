@@ -18,7 +18,7 @@ export interface ExportTabMeta {
   language: string;
 }
 
-export const PACKAGE_VERSION = '1.1.0';
+export const PACKAGE_VERSION = '1.2.0';
 
 export const EXPORT_TABS: readonly ExportTabMeta[] = [
   { id: 'ai-agent', label: 'Copy for AI Agent', featured: true, language: 'markdown' },
@@ -204,7 +204,7 @@ export function generateExportCode(target: ExportTarget, config: StudioConfig): 
         `  </div>`,
         `</section>`,
         ``,
-        `<!-- Load once before </body> (auto-registers 210 presets, 10 Design Languages & WebGL2) -->`,
+        `<!-- Load once before </body> (auto-registers 240 presets, 11 Design Languages & WebGL2) -->`,
         `<script src="https://cdn.jsdelivr.net/npm/particlepro@${PACKAGE_VERSION}/dist/browser.global.js" defer></script>`,
       ].join('\n');
     }

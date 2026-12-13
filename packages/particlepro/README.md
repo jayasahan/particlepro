@@ -2,7 +2,7 @@
 
 **Particle effects for any interface. Any element. Any layer. Any design language.**
 
-A zero-dependency, SSR-safe UI particle effects engine that attaches to **any DOM element** (heroes, cards, buttons, inputs, modals, sections) on **any stacking layer** (`background`, `foreground`, `overlay`, `border`) with **32 procedural motion kernels**, **10 Design Languages**, **12 shapes**, **210 curated presets**, **Canvas 2D + opt-in WebGL2**, native **`<particle-pro>`** Web Components, declarative **`data-particles`** HTML, first-party **React / Vue / Svelte** adapters, and a distributable **AI Agent Skill**.
+A zero-dependency, SSR-safe UI particle effects engine that attaches to **any DOM element** (heroes, cards, buttons, inputs, modals, sections) on **any stacking layer** (`background`, `foreground`, `overlay`, `border`) with **37 procedural motion kernels**, **11 Design Languages**, **16 shapes**, **240 curated presets**, **Canvas 2D + opt-in WebGL2**, native **`<particle-pro>`** Web Components, declarative **`data-particles`** HTML, first-party **React / Vue / Svelte** adapters, and a distributable **AI Agent Skill**.
 
 [![Live Studio](https://img.shields.io/badge/Live%20Studio-particlepro.vercel.app-5ef2d6?style=flat&logo=vercel&logoColor=060913)](https://particlepro.vercel.app)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
@@ -18,12 +18,12 @@ A zero-dependency, SSR-safe UI particle effects engine that attaches to **any DO
 | Capability | **ParticlePro** | tsParticles | particles.js | canvas-confetti | Vanta.js |
 | --- | --- | --- | --- | --- | --- |
 | **Runtime dependencies** | **0** | Multiple modular packages | 0 (unmaintained) | 0 | Three.js / p5.js required |
-| **10 Design Languages (Swiss Brutalist, Liquid Glass, Plushy 3D, Pencil Sketch, etc.)** | **Built-in (`style`)** | No | No | No | No |
+| **11 Design Languages (Swiss Brutalist, Liquid Glass, Plushy 3D, Ink Wash, Pencil Sketch, etc.)** | **Built-in (`style`)** | No | No | No | No |
 | **Attach to any element + layer (`background`/`foreground`/`overlay`/`border`)** | **Built-in (`Particles.attach`)** | Manual container CSS | Manual container CSS | Viewport only | Background only |
 | **Triggers (`always`, `hover`, `click`, `focus`, `visible`, `scroll`)** | **Built-in** | Partial | No | Click via manual call | No |
 | **Overflow bleed beyond rounded buttons/cards** | **Built-in (`overflow: 'bleed'`)** | No | No | Viewport only | No |
 | **One-shot UI bursts (`Particles.burst`)** | **Built-in** | Separate confetti plugin | No | Confetti only | No |
-| **32 built-in 2D + 3D patterns & 210 curated presets** | **Built-in (tree-shakeable)** | Separate preset bundles | 1 network pattern | Confetti bursts | ~12 WebGL shaders |
+| **37 built-in 2D + 3D patterns & 240 curated presets** | **Built-in (tree-shakeable)** | Separate preset bundles | 1 network pattern | Confetti bursts | ~12 WebGL shaders |
 | **Canvas 2D + opt-in WebGL2 GPU mode** | **Both (`canvas2d` / `webgl` / `auto`)** | Canvas 2D | Canvas 2D | Canvas 2D | WebGL only (Three.js) |
 | **Zero-JS `<particle-pro>` & `data-particles` HTML** | **Built-in** | No | No | No | No |
 | **React / Vue / Svelte adapters in one package** | **Subpath exports (`particlepro/*`)** | Separate npm packages | Community wrappers | Manual | Manual |
@@ -32,9 +32,9 @@ A zero-dependency, SSR-safe UI particle effects engine that attaches to **any DO
 
 ---
 
-## Design Languages (New in v1.1)
+## Design Languages (11 Built-In Renderers)
 
-Most particle engines only look right on dark neon backgrounds. ParticlePro ships **10 authentic Design Language renderers** via the `style` option (`DesignStyle`) so particles belong natively on **light, editorial, Swiss brutalist, frosted-glass, playful 3D, and print-inspired UIs**:
+Most particle engines only look right on dark neon backgrounds. ParticlePro ships **11 authentic Design Language renderers** via the `style` option (`DesignStyle`) so particles belong natively on **light, editorial, Swiss brutalist, frosted-glass, playful 3D, ink-wash, and print-inspired UIs**:
 
 | `style` | Visual Aesthetic | Ideal Surfaces |
 | --- | --- | --- |
@@ -48,6 +48,7 @@ Most particle engines only look right on dark neon backgrounds. ParticlePro ship
 | `pencil-sketch` | Hand-drawn graphite strokes & notebook cross-hatching | Paper, education & sketchbook themes |
 | `ink-blueprint` | Architectural CAD drafting lines, ticks & blueprint ink | Engineering tools & technical docs |
 | `halftone` | Vintage print Ben-Day dot screen shading | Creative agencies, posters & zines |
+| `ink-wash` | Traditional *Shuimo* (水墨画) sumi-ink brush diffusion & wash | Rice-paper light themes, Donghua Xianxia & artistic heroes |
 
 ```ts
 import { Particles } from 'particlepro';
@@ -75,6 +76,50 @@ In plain HTML, use `design-style` on `<particle-pro>` (avoiding collision with i
 
 ---
 
+## Donghua Xianxia & Matrix Code (New in v1.2)
+
+ParticlePro v1.2 expands into two expressive cinematic realms — **Chinese Donghua / Xianxia** and **Matrix / Cyber Code** — engineered for both dark midnight canvases and crisp light rice-paper or Swiss terminal surfaces:
+
+- **Chinese Donghua & Xianxia (`donghua-xianxia` — 18 presets)**: 4 bespoke kernels (`flying-swords` *Wan Jian Gui Zong*, `spirit-arrows`, `bagua-array` *Bagua Jianzhen* with sacred rotating trigram rings, `hanzi-stream` *Spirit Talisman Calligraphy*), the **`ink-wash` (*Shuimo* 水墨画)** Design Language, and `sword`, `arrow`, and `hanzi` shapes.
+- **Matrix & Cyber Code (`matrix-code` — 12 presets)**: The `matrix-rain` kernel cascading `101010100` binary digits, `[]`/`{}` arrays, and cyber symbols with bright head-character highlighting, the `symbol` shape, light Swiss terminal themes, and 3D binary spheres.
+
+```ts
+import { Particles } from 'particlepro';
+import { presetOptionsMap } from 'particlepro/presets';
+
+Particles.registerPresets(presetOptionsMap);
+
+// 1. Wan Jian Gui Zong — soaring spirit sword formation
+Particles.attach('#xianxia-hero', {
+  preset: 'wan-jian-gui-zong',
+  layer: 'background',
+  trigger: 'visible',
+});
+
+// 2. Bagua Jianzhen — sacred rotating trigram sword array
+Particles.attach('#bagua-stage', {
+  preset: 'bagua-immortal-array',
+  layer: 'background',
+  trigger: 'visible',
+});
+
+// 3. Matrix Binary Rain — cascading 101010100 & cyber symbols with head highlight
+Particles.attach('#terminal-banner', {
+  preset: 'matrix-binary-rain',
+  layer: 'background',
+  trigger: 'visible',
+});
+```
+
+```html
+<!-- Zero-JS HTML examples -->
+<particle-pro preset="wan-jian-gui-zong" design-style="ink-wash" layer="background"></particle-pro>
+<section data-particles="bagua-immortal-array" data-particles-layer="background"></section>
+<section data-particles="matrix-binary-rain" data-particles-layer="background"></section>
+```
+
+---
+
 ## Quickstart
 
 ### Install via npm
@@ -89,7 +134,7 @@ npm install particlepro
 import { Particles } from 'particlepro';
 import { presetOptionsMap } from 'particlepro/presets';
 
-// Register the 210 curated presets once at startup
+// Register the 240 curated presets once at startup
 Particles.registerPresets(presetOptionsMap);
 
 // Attach to any element on any layer with automatic resize, offscreen pause & reduced motion
@@ -223,7 +268,7 @@ import { ParticlePro } from 'particlepro/vue';
 
 ### 6. WebGL2 GPU Mode (`particlepro/webgl`)
 
-Canvas 2D is the lightweight default for typical UI effects (`<= 600` particles) and all 10 Design Languages. Register the opt-in zero-dependency WebGL2 instanced renderer when you want `1,000–50,000` particles with automatic Canvas 2D fallback:
+Canvas 2D is the lightweight default for typical UI effects (`<= 600` particles) and all 11 Design Languages. Register the opt-in zero-dependency WebGL2 instanced renderer when you want `1,000–50,000` particles with automatic Canvas 2D fallback:
 
 ```ts
 import { Particles } from 'particlepro';
@@ -251,8 +296,8 @@ Import only what you need — every subpath is tree-shakeable ESM + CJS with str
 
 | Subpath | Contents | Target Gzip Budget |
 | --- | --- | --- |
-| `particlepro` | Core engine (`Particles`, `attach`, `burst`, 32 patterns, 10 design languages, 12 shapes, Canvas 2D) | `< 14 KB` |
-| `particlepro/presets` | 210 presets across 9 categories, palettes, `getPreset`, `searchPresets`, `getPresetsByCategory` | `< 12 KB` (tree-shakeable) |
+| `particlepro` | Core engine (`Particles`, `attach`, `burst`, 37 patterns, 11 design languages, 16 shapes, Canvas 2D) | `< 14 KB` |
+| `particlepro/presets` | 240 presets across 11 categories, palettes, `getPreset`, `searchPresets`, `getPresetsByCategory` | `< 12 KB` (tree-shakeable) |
 | `particlepro/webgl` | Zero-dependency WebGL2 instanced GPU renderer plugin | `< 5 KB` |
 | `particlepro/elements` | Native `<particle-pro>` Web Component & `data-particles` auto-boot | `< 4 KB` |
 | `particlepro/react` | React 18/19 SSR-safe component & hooks | `< 3 KB` (excl. peer `react`) |
@@ -266,15 +311,16 @@ Import only what you need — every subpath is tree-shakeable ESM + CJS with str
 
 ## Patterns, Design Languages, Shapes & Interactions
 
-- **32 Built-In Patterns**:
+- **37 Built-In Patterns**:
   - **2D Ambient & Weather (11)**: `snow`, `rain`, `fireflies`, `confetti`, `dust`, `bubbles`, `petals`, `embers`, `aurora`, `fog`, `pastel-orbs`
-  - **2D Dynamic & Geometric (9)**: `wave`, `vortex`, `fountain`, `constellation`, `flowfield`, `matrix`, `ripples`, `border-orbit`, `fluid-ring`
+  - **2D Dynamic & Geometric (10)**: `wave`, `vortex`, `fountain`, `constellation`, `flowfield`, `matrix`, `matrix-rain`, `ripples`, `border-orbit`, `fluid-ring`
+  - **Chinese Donghua & Xianxia (4)**: `flying-swords`, `spirit-arrows`, `bagua-array`, `hanzi-stream`
   - **Perspective 3D (8)**: `stars`, `galaxy`, `sphere`, `helix`, `tunnel`, `torus`, `cube`, `dna`
   - **Event & Burst Kernels (4)**: `burst`, `fireworks`, `sparkle-pop`, `shockwave`
   - Plus custom user-registered kernels (`Particles.registerPattern(...)`)
-- **10 Design Languages (`style`)**: `default`, `modern-fluid`, `swiss-brutalist`, `editorial-pastel`, `duotone`, `liquid-glass`, `plushy`, `pencil-sketch`, `ink-blueprint`, `halftone`
-- **210 Curated Presets** across 9 categories: `design-languages`, `ambient`, `cosmic-3d`, `weather`, `ui-bursts`, `geometric-cyber`, `organic-fluid`, `festive`, `cursor-scroll`
-- **12 Shapes**: `circle`, `glow`, `ring`, `star`, `diamond`, `square`, `triangle`, `hex`, `streak`, `confetti`, `spark`, `heart`
+- **11 Design Languages (`style`)**: `default`, `modern-fluid`, `swiss-brutalist`, `editorial-pastel`, `duotone`, `liquid-glass`, `plushy`, `pencil-sketch`, `ink-blueprint`, `halftone`, `ink-wash`
+- **240 Curated Presets** across 11 categories: `design-languages`, `donghua-xianxia`, `matrix-code`, `ambient`, `cosmic-3d`, `weather`, `ui-bursts`, `geometric-cyber`, `organic-fluid`, `festive`, `cursor-scroll`
+- **16 Shapes**: `circle`, `glow`, `ring`, `star`, `diamond`, `square`, `triangle`, `hex`, `streak`, `confetti`, `spark`, `heart`, `sword`, `arrow`, `hanzi`, `symbol`
 - **9 Pointer Interactions**: `none`, `repel`, `attract`, `connect`, `vortex`, `orbit`, `bubble`, `pulse`, `scatter`
 - **Accessibility & Performance Built In**:
   - `respectReducedMotion: true` (default) freezes motion & suppresses pointer effects when OS requests reduced motion

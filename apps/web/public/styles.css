@@ -30,6 +30,12 @@
   --accent-green-soft: rgba(22, 128, 60, 0.1);
   --accent-amber: #b45309;
 
+  --cta-glow-a: rgba(26, 115, 232, 0.24);
+  --cta-glow-b: rgba(99, 102, 241, 0.16);
+  --cta-glow-c: rgba(16, 185, 129, 0.14);
+  --cta-sheen: rgba(255, 255, 255, 0.24);
+  --cta-sheen-surface: rgba(26, 115, 232, 0.13);
+
   --code-bg: #111318;
   --code-ink: #ebedf2;
   --code-border: #232730;
@@ -80,6 +86,12 @@
   --accent-green: #34d399;
   --accent-green-soft: rgba(52, 211, 153, 0.14);
   --accent-amber: #fbbf24;
+
+  --cta-glow-a: rgba(96, 165, 250, 0.34);
+  --cta-glow-b: rgba(129, 140, 248, 0.24);
+  --cta-glow-c: rgba(52, 211, 153, 0.2);
+  --cta-sheen: rgba(255, 255, 255, 0.3);
+  --cta-sheen-surface: rgba(147, 197, 253, 0.2);
 
   --code-bg: #0c0e13;
   --code-ink: #e8ecf4;
@@ -442,8 +454,44 @@ button {
   text-decoration: none;
 }
 
+/* Subtle breathing halo & hairline sheen for Copy / AI Agent CTAs */
+@keyframes ctaGlowPulse {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 0 rgba(26, 115, 232, 0),
+      0 0 10px -2px var(--cta-glow-a),
+      0 0 18px -6px var(--cta-glow-b);
+  }
+  50% {
+    box-shadow:
+      0 0 0 2.5px var(--cta-glow-b),
+      0 0 16px -1px var(--cta-glow-a),
+      0 0 26px -4px var(--cta-glow-c);
+  }
+}
+
+@keyframes ctaSheenSweep {
+  0%,
+  72% {
+    transform: translateX(-160%) skewX(-20deg);
+    opacity: 0;
+  }
+  80% {
+    opacity: 1;
+  }
+  96%,
+  100% {
+    transform: translateX(280%) skewX(-20deg);
+    opacity: 0;
+  }
+}
+
 /* Signature Brutalist Action Pill */
 .btn-agent-cta {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -455,21 +503,42 @@ button {
   font-size: 12px;
   font-weight: 600;
   letter-spacing: -0.01em;
+  animation: ctaGlowPulse 3.8s ease-in-out infinite;
   transition: transform 160ms var(--ease-fluid), box-shadow 160ms var(--ease-fluid),
     background-color 160ms var(--ease-fluid);
 }
 
+.btn-agent-cta::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 44%;
+  background: linear-gradient(90deg, transparent, var(--cta-sheen), transparent);
+  pointer-events: none;
+  animation: ctaSheenSweep 5.4s var(--ease-fluid) infinite;
+}
+
 .btn-agent-cta:hover {
+  animation: none;
   transform: translate(-1.5px, -1.5px);
   box-shadow: var(--shadow-brutal);
 }
 
+.btn-agent-cta:hover::after,
+.btn-agent-cta:active::after,
+.btn-agent-cta.is-copied::after {
+  animation: none;
+  opacity: 0;
+}
+
 .btn-agent-cta:active {
+  animation: none;
   transform: translate(0, 0);
   box-shadow: none;
 }
 
 .btn-agent-cta.is-copied {
+  animation: none;
   background: var(--accent-cobalt);
   border-color: var(--accent-cobalt);
   color: #ffffff;
@@ -1770,9 +1839,39 @@ button {
   background: var(--surface-well);
 }
 
-.export-tab.is-featured {
+.export-tab.is-featured,
+.export-tab--agent {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
   border-color: var(--border-grid);
   color: var(--ink-primary);
+  animation: ctaGlowPulse 4.2s ease-in-out infinite;
+}
+
+.export-tab--agent::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 44%;
+  background: linear-gradient(90deg, transparent, var(--cta-sheen-surface), transparent);
+  pointer-events: none;
+  animation: ctaSheenSweep 5.8s var(--ease-fluid) infinite;
+}
+
+.export-tab--agent.is-active::after {
+  background: linear-gradient(90deg, transparent, var(--cta-sheen), transparent);
+}
+
+.export-tab--agent:hover,
+.export-tab--agent:active {
+  animation: none;
+}
+
+.export-tab--agent:hover::after,
+.export-tab--agent:active::after {
+  animation: none;
+  opacity: 0;
 }
 
 .export-tab.is-active {
@@ -1792,6 +1891,9 @@ button {
 }
 
 .btn-copy {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
   padding: 6px 13px;
   border-radius: var(--radius-pill);
   border: 1px solid var(--border-ink);
@@ -1799,13 +1901,42 @@ button {
   color: var(--ink-primary);
   font-size: 11.5px;
   font-weight: 700;
+  animation: ctaGlowPulse 3.8s ease-in-out infinite;
   transition: transform 150ms var(--ease-fluid), box-shadow 150ms var(--ease-fluid),
     background-color 150ms var(--ease-fluid);
 }
 
+.btn-copy::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 44%;
+  background: linear-gradient(90deg, transparent, var(--cta-sheen-surface), transparent);
+  pointer-events: none;
+  animation: ctaSheenSweep 5.4s var(--ease-fluid) infinite;
+}
+
+.btn-copy.is-featured::after {
+  background: linear-gradient(90deg, transparent, var(--cta-sheen), transparent);
+}
+
 .btn-copy:hover {
+  animation: none;
   transform: translate(-1.5px, -1.5px);
   box-shadow: var(--shadow-brutal-sm);
+}
+
+.btn-copy:active {
+  animation: none;
+  transform: translate(0, 0);
+  box-shadow: none;
+}
+
+.btn-copy:hover::after,
+.btn-copy:active::after,
+.btn-copy.is-copied::after {
+  animation: none;
+  opacity: 0;
 }
 
 .btn-copy.is-featured {
@@ -1814,6 +1945,7 @@ button {
 }
 
 .btn-copy.is-copied {
+  animation: none;
   border-color: var(--accent-cobalt);
   background: var(--accent-cobalt);
   color: #ffffff;
@@ -2739,5 +2871,18 @@ button {
   *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+  }
+
+  .btn-agent-cta,
+  .btn-copy,
+  .export-tab--agent {
+    animation: none !important;
+  }
+
+  .btn-agent-cta::after,
+  .btn-copy::after,
+  .export-tab--agent::after {
+    display: none !important;
+    animation: none !important;
   }
 }

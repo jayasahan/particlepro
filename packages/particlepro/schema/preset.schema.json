@@ -14,7 +14,7 @@
   "$defs": {
     "PatternName": {
       "type": "string",
-      "description": "Built-in motion kernel name (32 kernels across 2D ambient, dynamic/geometric, 3D perspective, and event bursts).",
+      "description": "Built-in motion kernel name (37 kernels across 2D ambient, dynamic/geometric, Chinese Donghua & Xianxia, 3D perspective, and event bursts).",
       "enum": [
         "snow",
         "rain",
@@ -33,9 +33,14 @@
         "constellation",
         "flowfield",
         "matrix",
+        "matrix-rain",
         "ripples",
         "border-orbit",
         "fluid-ring",
+        "flying-swords",
+        "spirit-arrows",
+        "bagua-array",
+        "hanzi-stream",
         "stars",
         "galaxy",
         "sphere",
@@ -52,7 +57,7 @@
     },
     "DesignStyle": {
       "type": "string",
-      "description": "Visual design language / artistic rendering method (10 curated styles).",
+      "description": "Visual design language / artistic rendering method (11 curated styles).",
       "enum": [
         "default",
         "modern-fluid",
@@ -63,12 +68,13 @@
         "plushy",
         "pencil-sketch",
         "ink-blueprint",
-        "halftone"
+        "halftone",
+        "ink-wash"
       ]
     },
     "ParticleShape": {
       "type": "string",
-      "description": "Visual particle geometry drawn by Canvas 2D or WebGL2 renderers.",
+      "description": "Visual particle geometry drawn by Canvas 2D or WebGL2 renderers (16 shapes).",
       "enum": [
         "circle",
         "glow",
@@ -81,7 +87,11 @@
         "streak",
         "confetti",
         "spark",
-        "heart"
+        "heart",
+        "sword",
+        "arrow",
+        "hanzi",
+        "symbol"
       ]
     },
     "InteractionMode": {
@@ -150,9 +160,11 @@
     },
     "PresetCategory": {
       "type": "string",
-      "description": "Curated ParticlePro preset gallery category.",
+      "description": "Curated ParticlePro preset gallery category (11 categories).",
       "enum": [
         "design-languages",
+        "donghua-xianxia",
+        "matrix-code",
         "ambient",
         "cosmic-3d",
         "weather",

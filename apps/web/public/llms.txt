@@ -1,24 +1,24 @@
 # ParticlePro
 
-> Universal, zero-dependency UI particle effects engine (`particlepro@1.1.0`) — attach particle effects to any DOM element on any stacking layer (`background`, `foreground`, `overlay`, `border`) across any web stack. Ships 32 motion kernels (including `fluid-ring` & `pastel-orbs`), 10 artistic Design Languages (`modern-fluid`, `editorial-pastel`, `swiss-brutalist`, `liquid-glass`, `plushy`, `pencil-sketch`, `ink-blueprint`, `duotone`, `halftone`, `default`), 12 shapes, 210 curated presets across 9 categories, Canvas 2D + opt-in WebGL2 GPU mode, `<particle-pro>` Web Component, declarative `data-particles` HTML, and first-party React, Vue, and Svelte adapters.
+> Universal, zero-dependency UI particle effects engine (`particlepro@1.2.0`) — attach particle effects to any DOM element on any stacking layer (`background`, `foreground`, `overlay`, `border`) across any web stack. Ships 37 motion kernels (including `fluid-ring`, `pastel-orbs`, `flying-swords`, `spirit-arrows`, `bagua-array`, `hanzi-stream`, and `matrix-rain`), 11 artistic Design Languages (`modern-fluid`, `editorial-pastel`, `swiss-brutalist`, `liquid-glass`, `plushy`, `pencil-sketch`, `ink-blueprint`, `duotone`, `halftone`, `ink-wash`, `default`), 16 shapes, 240 curated presets across 11 categories, Canvas 2D + opt-in WebGL2 GPU mode, `<particle-pro>` Web Component, declarative `data-particles` HTML, and first-party React, Vue, and Svelte adapters.
 
 ## Core Resources for AI Coding Agents
 
-- [Complete Documentation & Recipes](/llms-full.txt): Full API reference, all 10 Design Languages, all 9 preset categories (210 presets), framework & backend copy-paste recipes, accessibility and SSR guardrails.
+- [Complete Documentation & Recipes](/llms-full.txt): Full API reference, all 11 Design Languages, all 11 preset categories (240 presets), framework & backend copy-paste recipes, accessibility and SSR guardrails.
 - [AI Coding Agent Skill (SKILL.md)](/SKILL.md): Concise, prescriptive playbook for Antigravity, Claude Code, Cursor, Codex, and GitHub Copilot.
 - [JSON Schema (Draft 2020-12)](/preset.schema.json): Strict validation schema for `ParticleOptions`, `DesignStyle`, `AttachOptions`, and `PresetDefinition`.
-- [CDN Browser Global Script](/browser.global.js): All-in-one zero-build browser bundle (also on jsDelivr: `https://cdn.jsdelivr.net/npm/particlepro@1.1.0/dist/browser.global.js`).
+- [CDN Browser Global Script](/browser.global.js): All-in-one zero-build browser bundle (also on jsDelivr: `https://cdn.jsdelivr.net/npm/particlepro@1.2.0/dist/browser.global.js`).
 
-## Package Subpaths (`npm install particlepro@1.1.0`)
+## Package Subpaths (`npm install particlepro@1.2.0`)
 
-- `particlepro` — Core engine (`Particles`, `Particles.attach`, `Particles.burst`, 32 patterns, 10 Design Languages, 12 shapes, Canvas 2D; 14.76 KB gzip)
-- `particlepro/presets` — 210 curated presets (9 categories, including 42 Design Language presets), 48 palettes, `presetOptionsMap`, `searchPresets`, `getPreset`, `getPresetsByCategory` (25.84 KB gzip)
-- `particlepro/webgl` — Zero-dependency WebGL2 instanced GPU renderer plugin (`registerWebGLRenderer`; 3.59 KB gzip)
-- `particlepro/elements` — Native `<particle-pro design-style="...">` Web Component & `data-particles-style` auto-initializer (4.31 KB gzip)
+- `particlepro` — Core engine (`Particles`, `Particles.attach`, `Particles.burst`, 37 patterns, 11 Design Languages, 16 shapes, Canvas 2D; 17.60 KB gzip)
+- `particlepro/presets` — 240 curated presets (11 categories, including 42 Design Language, 18 Donghua Xianxia, and 12 Matrix Code presets), 58 palettes, `presetOptionsMap`, `searchPresets`, `getPreset`, `getPresetsByCategory` (30.15 KB gzip)
+- `particlepro/webgl` — Zero-dependency WebGL2 instanced GPU renderer plugin (`registerWebGLRenderer`; 3.61 KB gzip)
+- `particlepro/elements` — Native `<particle-pro design-style="...">` Web Component & `data-particles-style` auto-initializer (4.14 KB gzip)
 - `particlepro/react` — React 18/19 SSR-safe `<ParticlePro designStyle="...">`, `useParticles`, `useParticleBurst` (2.42 KB gzip)
 - `particlepro/vue` — Vue 3 / Nuxt `<ParticlePro>` component + composables (1.41 KB gzip)
 - `particlepro/svelte` — Svelte 4/5 actions `use:particles` & `use:particleBurst` (0.69 KB gzip)
-- `particlepro/browser` — All-in-one CDN global bundle (`window.ParticlePro`; 48.46 KB gzip)
+- `particlepro/browser` — All-in-one CDN global bundle (`window.ParticlePro`; 55.24 KB gzip)
 - `particlepro/schema` — JSON Schema (`schema/preset.schema.json`)
 - `particlepro/skill` — Agent skill (`skills/particlepro/SKILL.md`)
 

@@ -13,6 +13,7 @@ import { Stage } from './components/Stage';
 import {
   DEFAULT_PRESET_ID,
   THEME_STORAGE_KEY,
+  createDefaultConfig,
   decodeConfigFromHash,
   encodeConfigToHash,
   getInitialStudioConfig,
@@ -77,32 +78,37 @@ export const App: React.FC = () => {
   const handleThemeChange = useCallback((nextTheme: ThemeMode) => {
     setTheme(nextTheme);
     setConfig((prev) => {
-      // Seamlessly pair light/dark variants for flagship fluid-ring & liquid-glass presets
+      // Seamlessly flip light <-> dark surfaces while preserving tuned fluid-ring parameters
       if (nextTheme === 'dark') {
-        if (prev.presetId === 'antigravity-fluid-ring') {
-          const darkPreset = getPreset('antigravity-fluid-ring-dark');
-          if (darkPreset) return studioConfigFromPreset(darkPreset);
-        }
         if (prev.presetId === 'liquid-glass-bubbles' || prev.presetId === 'liquid-glass-prism') {
           const darkGlass = getPreset('liquid-glass-dark-orbs');
           if (darkGlass) return studioConfigFromPreset(darkGlass);
         }
         if (
-          prev.pattern === 'fluid-ring' &&
+          (prev.presetId === 'antigravity-fluid-ring' || prev.pattern === 'fluid-ring') &&
           LIGHT_PAPER_BACKGROUNDS.has(prev.background.toLowerCase())
         ) {
           return { ...prev, background: '#0e1116', lastOpaqueBg: '#0e1116' };
         }
       } else {
-        if (prev.presetId === 'antigravity-fluid-ring-dark') {
-          const lightPreset = getPreset('antigravity-fluid-ring');
-          if (lightPreset) return studioConfigFromPreset(lightPreset);
-        }
         if (prev.presetId === 'liquid-glass-dark-orbs') {
           const lightGlass = getPreset('liquid-glass-bubbles');
           if (lightGlass) return studioConfigFromPreset(lightGlass);
         }
-        if (prev.pattern === 'fluid-ring' && prev.background.toLowerCase() === '#0e1116') {
+        if (prev.presetId === 'antigravity-fluid-ring-dark') {
+          return {
+            ...prev,
+            presetId: DEFAULT_PRESET_ID,
+            background: '#ffffff',
+            lastOpaqueBg: '#ffffff',
+            blendMode: 'source-over',
+            glow: 0,
+          };
+        }
+        if (
+          (prev.presetId === 'antigravity-fluid-ring' || prev.pattern === 'fluid-ring') &&
+          prev.background.toLowerCase() === '#0e1116'
+        ) {
           return { ...prev, background: '#ffffff', lastOpaqueBg: '#ffffff' };
         }
       }
@@ -137,10 +143,15 @@ export const App: React.FC = () => {
   }, []);
 
   const handleReset = useCallback(() => {
-    const defaultId = theme === 'dark' ? 'antigravity-fluid-ring-dark' : DEFAULT_PRESET_ID;
-    const preset = getPreset(config.presetId ?? defaultId) ?? getPreset(defaultId);
+    if (!config.presetId || config.presetId === DEFAULT_PRESET_ID) {
+      setConfig(createDefaultConfig(theme));
+      return;
+    }
+    const preset = getPreset(config.presetId);
     if (preset) {
       setConfig(studioConfigFromPreset(preset));
+    } else {
+      setConfig(createDefaultConfig(theme));
     }
   }, [config.presetId, theme]);
 

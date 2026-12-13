@@ -39,6 +39,8 @@ const SCHEMA_PATH = path.join(
 const KEBAB_CASE_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const EXPECTED_CATEGORIES = [
   'design-languages',
+  'donghua-xianxia',
+  'matrix-code',
   'ambient',
   'cosmic-3d',
   'weather',
@@ -50,10 +52,10 @@ const EXPECTED_CATEGORIES = [
 ];
 
 describe('ParticlePro Presets & JSON Schema', () => {
-  it('ships 210 presets across all 9 populated categories (including 42 in design-languages) with 100% unique kebab-case IDs and display names', () => {
-    assert.ok(allPresets.length >= 210, `expected >= 210 presets, got ${allPresets.length}`);
-    assert.equal(allPresets.length, 210, `expected exact preset count 210, got ${allPresets.length}`);
-    assert.equal(presetCategories.length, 9, 'expected 9 preset categories');
+  it('ships 240 presets across all 11 populated categories (42 design-languages, 18 donghua-xianxia, 12 matrix-code) with 100% unique kebab-case IDs and display names', () => {
+    assert.ok(allPresets.length >= 240, `expected >= 240 presets, got ${allPresets.length}`);
+    assert.equal(allPresets.length, 240, `expected exact preset count 240, got ${allPresets.length}`);
+    assert.equal(presetCategories.length, 11, 'expected 11 preset categories');
 
     const categoryIds = presetCategories.map((c) => c.id);
     assert.deepEqual(categoryIds, EXPECTED_CATEGORIES);
@@ -61,6 +63,16 @@ describe('ParticlePro Presets & JSON Schema', () => {
       getPresetsByCategory('design-languages').length,
       42,
       'expected exactly 42 presets in design-languages category'
+    );
+    assert.equal(
+      getPresetsByCategory('donghua-xianxia').length,
+      18,
+      'expected exactly 18 presets in donghua-xianxia category'
+    );
+    assert.equal(
+      getPresetsByCategory('matrix-code').length,
+      12,
+      'expected exactly 12 presets in matrix-code category'
     );
 
     let categoryTotal = 0;
@@ -111,7 +123,7 @@ describe('ParticlePro Presets & JSON Schema', () => {
     assert.equal(Object.keys(presetOptionsMap).length, allPresets.length);
   });
 
-  it('registers all 210 presets and validates every preset via normalizeOptions() + finite pattern evaluation with zero throws', () => {
+  it('registers all 240 presets and validates every preset via normalizeOptions() + finite pattern evaluation with zero throws', () => {
     Particles.registerPresets(presetOptionsMap);
 
     const registeredIds = new Set(listRegisteredPresets());
@@ -147,19 +159,19 @@ describe('ParticlePro Presets & JSON Schema', () => {
     assert.equal(schema.$schema, 'https://json-schema.org/draft/2020-12/schema');
     assert.ok(schema.$defs, 'schema must define $defs');
 
-    assert.equal(schema.$defs.PatternName.enum.length, 32, 'schema PatternName must have 32 values');
+    assert.equal(schema.$defs.PatternName.enum.length, 37, 'schema PatternName must have 37 values');
     assert.deepEqual(
       schema.$defs.PatternName.enum,
       [...patterns],
       'schema PatternName enum must match runtime patterns 1:1'
     );
-    assert.equal(schema.$defs.DesignStyle.enum.length, 10, 'schema DesignStyle must have 10 values');
+    assert.equal(schema.$defs.DesignStyle.enum.length, 11, 'schema DesignStyle must have 11 values');
     assert.deepEqual(
       schema.$defs.DesignStyle.enum,
       [...designStyles],
       'schema DesignStyle enum must match runtime designStyles 1:1'
     );
-    assert.equal(schema.$defs.ParticleShape.enum.length, 12, 'schema ParticleShape must have 12 values');
+    assert.equal(schema.$defs.ParticleShape.enum.length, 16, 'schema ParticleShape must have 16 values');
     assert.deepEqual(
       schema.$defs.ParticleShape.enum,
       [...shapes],
@@ -181,7 +193,7 @@ describe('ParticlePro Presets & JSON Schema', () => {
       [...renderers],
       'schema RendererKind enum must match runtime renderers 1:1'
     );
-    assert.equal(schema.$defs.PresetCategory.enum.length, 9, 'schema PresetCategory must have 9 values');
+    assert.equal(schema.$defs.PresetCategory.enum.length, 11, 'schema PresetCategory must have 11 values');
     assert.deepEqual(
       schema.$defs.PresetCategory.enum,
       presetCategories.map((c) => c.id),
@@ -252,6 +264,35 @@ describe('ParticlePro Presets & JSON Schema', () => {
     assert.equal(pastelOrbs.category, 'design-languages');
     assert.equal(pastelOrbs.options.pattern, 'pastel-orbs');
     assert.equal(pastelOrbs.options.style, 'editorial-pastel');
+
+    // v1.2.0 Donghua Xianxia, Matrix Code & Ink-Wash presets
+    const wanJian = getPreset('wan-jian-gui-zong');
+    assert.ok(wanJian, 'expected getPreset("wan-jian-gui-zong") to exist');
+    assert.equal(wanJian.category, 'donghua-xianxia');
+    assert.equal(wanJian.options.pattern, 'flying-swords');
+    assert.equal(wanJian.options.shape, 'sword');
+
+    const baguaArray = getPreset('bagua-immortal-array');
+    assert.ok(baguaArray, 'expected getPreset("bagua-immortal-array") to exist');
+    assert.equal(baguaArray.category, 'donghua-xianxia');
+    assert.equal(baguaArray.options.pattern, 'bagua-array');
+    assert.equal(baguaArray.options.shape, 'hanzi');
+
+    const matrixBinary = getPreset('matrix-binary-rain');
+    assert.ok(matrixBinary, 'expected getPreset("matrix-binary-rain") to exist');
+    assert.equal(matrixBinary.category, 'matrix-code');
+    assert.equal(matrixBinary.options.pattern, 'matrix-rain');
+    assert.equal(matrixBinary.options.shape, 'symbol');
+
+    const inkWashHits = searchPresets('', { style: 'ink-wash' });
+    assert.ok(
+      inkWashHits.length > 0,
+      'expected searchPresets("", { style: "ink-wash" }) to return results'
+    );
+    assert.ok(
+      inkWashHits.every((p) => (p.options.style ?? 'default') === 'ink-wash'),
+      'all ink-wash search results must have style === "ink-wash"'
+    );
 
     // composePresets merges cleanly without mutating inputs
     const base = allPresets[0];
