@@ -1,4 +1,5 @@
-import { rm, mkdir, copyFile, readFile } from 'node:fs/promises';
+import { rm, mkdir, copyFile, readFile, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import path from 'node:path';
@@ -121,10 +122,27 @@ async function build() {
     await copyFile(src, dest);
   }
 
+  // Emit content-hashed asset filenames and wire them into dist/index.html
+  // so returning browsers always load the latest Studio bundle immediately.
+  const appBuf = await readFile(path.join(distDir, 'app.js'));
+  const cssBuf = await readFile(path.join(distDir, 'styles.css'));
+  const appHash = createHash('sha256').update(appBuf).digest('hex').slice(0, 8);
+  const cssHash = createHash('sha256').update(cssBuf).digest('hex').slice(0, 8);
+  const hashedApp = `app.${appHash}.js`;
+  const hashedCss = `styles.${cssHash}.css`;
+  await copyFile(path.join(distDir, 'app.js'), path.join(distDir, hashedApp));
+  await copyFile(path.join(distDir, 'styles.css'), path.join(distDir, hashedCss));
+
+  const htmlPath = path.join(distDir, 'index.html');
+  const html = (await readFile(htmlPath, 'utf8'))
+    .replace('href="/styles.css"', `href="/${hashedCss}"`)
+    .replace('src="/app.js"', `src="/${hashedApp}"`);
+  await writeFile(htmlPath, html);
+
   const outputs = [
     'index.html',
-    'styles.css',
-    'app.js',
+    hashedCss,
+    hashedApp,
     'browser.global.js',
     'llms.txt',
     'llms-full.txt',
