@@ -286,7 +286,7 @@ async function main() {
   console.log('\n4/4 Measured `particlepro` bundle sizes (minified + gzip):');
   const targets = [
     { label: 'particlepro (core ESM)', file: 'index.js', maxGzKb: 35 },
-    { label: 'particlepro/presets (288 presets)', file: 'presets.js', maxGzKb: 40 },
+    { label: 'particlepro/presets (304 presets)', file: 'presets.js', maxGzKb: 42 },
     { label: 'particlepro/webgl (WebGL2 GPU)', file: 'webgl.js', maxGzKb: 6 },
     { label: 'particlepro/elements (WC + data-*)', file: 'elements.js', maxGzKb: 6 },
     { label: 'particlepro/react (React adapter)', file: 'react.js', maxGzKb: 4 },

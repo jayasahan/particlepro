@@ -2,7 +2,7 @@
 
 **Particle effects for any interface. Any element. Any layer. Any design language.**
 
-A zero-dependency, SSR-safe UI particle effects engine that attaches to **any DOM element** (heroes, cards, buttons, inputs, modals, sections) on **any stacking layer** (`background`, `foreground`, `overlay`, `border`) with **45 procedural motion kernels**, **11 Design Languages**, **16 shapes**, **288 curated presets (13 categories)**, **2D/3D Custom Shapes, SVG Paths & 3D Extruded Letters**, **Particle Typography & Text Fireworks**, **Canvas 2D + opt-in WebGL2**, native **`<particle-pro>`** Web Components, declarative **`data-particles`** HTML, first-party **React / Vue / Svelte** adapters, and a distributable **AI Agent Skill**.
+A zero-dependency, SSR-safe UI particle effects engine that attaches to **any DOM element** (heroes, cards, buttons, inputs, modals, sections) on **any stacking layer** (`background`, `foreground`, `overlay`, `border`) with **55 procedural motion kernels**, **11 Design Languages**, **17 shapes** (including custom `emoji`), **304 curated presets (13 categories)**, **Signature Creative & Interactive Patterns**, **2D/3D Custom Shapes, SVG Paths & 3D Extruded Letters**, **Particle Typography & Text Fireworks**, **Canvas 2D + opt-in WebGL2**, native **`<particle-pro>`** Web Components, declarative **`data-particles`** HTML, first-party **React / Vue / Svelte** adapters, and a distributable **AI Agent Skill**.
 
 [![Live Studio](https://img.shields.io/badge/Live%20Studio-particlepro.vercel.app-5ef2d6?style=flat&logo=vercel&logoColor=060913)](https://particlepro.vercel.app)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
@@ -23,7 +23,7 @@ A zero-dependency, SSR-safe UI particle effects engine that attaches to **any DO
 | **Triggers (`always`, `hover`, `click`, `focus`, `visible`, `scroll`)** | **Built-in** | Partial | No | Click via manual call | No |
 | **Overflow bleed beyond rounded buttons/cards** | **Built-in (`overflow: 'bleed'`)** | No | No | Viewport only | No |
 | **One-shot UI & Text Firework bursts (`Particles.burst` & `Particles.burstText`)** | **Built-in** | Separate confetti plugin | No | Confetti only | No |
-| **45 built-in 2D + 3D + SVG + Typography patterns & 288 curated presets (13 categories)** | **Built-in (tree-shakeable)** | Separate preset bundles | 1 network pattern | Confetti bursts | ~12 WebGL shaders |
+| **55 built-in 2D + 3D + SVG + Typography + Creative patterns & 304 curated presets (13 categories)** | **Built-in (tree-shakeable)** | Separate preset bundles | 1 network pattern | Confetti bursts | ~12 WebGL shaders |
 | **Canvas 2D + opt-in WebGL2 GPU mode** | **Both (`canvas2d` / `webgl` / `auto`)** | Canvas 2D | Canvas 2D | Canvas 2D | WebGL only (Three.js) |
 | **Zero-JS `<particle-pro>` & `data-particles` HTML** | **Built-in** | No | No | No | No |
 | **React / Vue / Svelte adapters in one package** | **Subpath exports (`particlepro/*`)** | Separate npm packages | Community wrappers | Manual | Manual |
@@ -76,7 +76,73 @@ In plain HTML, use `design-style` on `<particle-pro>` (avoiding collision with i
 
 ---
 
-## 2D/3D Custom Shapes, SVG Paths & 3D Extruded Letters (New in v1.4)
+## Signature Creative Patterns & Custom Emoji Particles (New in v1.4.1)
+
+ParticlePro v1.4.1 completes the **v1.4** milestone with **10 expressive new creative & interactive patterns** (`agent-swarm`, `jellyfish`, `window-rain`, `breathing-canvas`, `wave-3d`, `particle-field-3d`, `emoji-rain`, `snake-game`, `ink-brush`, `spray-paint` — **55 built-in patterns** total), native **custom `emoji` particles** (`shape: 'emoji'` for **17 shapes** + `emojis` array), and **16 new presets** seamlessly integrated into existing categories (**304 total across 13 categories**):
+
+### Vanilla JS / TypeScript (Custom `emojis` & Creative Patterns)
+
+```ts
+import { Particles } from 'particlepro';
+import { presetOptionsMap } from 'particlepro/presets';
+
+Particles.registerPresets(presetOptionsMap);
+
+// 1. Custom Emoji Rain — pass any emoji or Unicode glyph array
+Particles.attach('#celebration-banner', {
+  pattern: 'emoji-rain',
+  shape: 'emoji',
+  emojis: ['🚀', '✨', '🔥', '🎉'],
+  count: 48,
+  speed: 0.9,
+  layer: 'foreground',
+  trigger: 'visible',
+  background: 'transparent',
+});
+
+// 2. Autonomous AI Agent Swarm Network (or try 'jellyfish', 'window-rain', 'wave-3d', 'ink-brush', 'spray-paint')
+Particles.attach('#ai-hero', {
+  preset: 'agent-swarm-network',
+  layer: 'background',
+  trigger: 'visible',
+  background: 'transparent',
+});
+
+// 3. One-shot Custom Emoji Reaction Burst from any button
+document.querySelector('#react-btn')?.addEventListener('click', (e) => {
+  Particles.burst(e.currentTarget as HTMLElement, {
+    preset: 'emoji-reaction-burst',
+    shape: 'emoji',
+    emojis: ['🚀', '✨', '🔥'],
+    count: 28,
+    duration: 1200,
+  });
+});
+```
+
+### Zero-JS HTML & Web Component (`emojis` & `data-particles-emojis`)
+
+```html
+<particle-pro
+  pattern="emoji-rain"
+  shape="emoji"
+  emojis="🚀, ✨, 🔥"
+  count="40"
+  layer="background"
+  trigger="visible"
+></particle-pro>
+
+<section
+  data-particles="custom-emoji-party"
+  data-particles-shape="emoji"
+  data-particles-emojis="🚀, ✨, 🔥, 💜"
+  data-particles-layer="background"
+></section>
+```
+
+---
+
+## 2D/3D Custom Shapes, SVG Paths & 3D Extruded Letters (v1.4.0)
 
 Render rotating depth-extruded 3D typography, arbitrary inline SVG `<path d="...">` geometry, **16 built-in 2D vector & 3D parametric sculptures**, and scroll-scrubbable shape-to-word morphs — powered by a **zero-DOM pure-math SVG `<path>` parser** (100% SSR/Node-safe, zero Three.js), **4 dedicated kernels** (`text-3d`, `svg-shape`, `shape-3d`, `shape-morph`), **7 new options** (`shapeTarget`, `shapePath`, `shapeMode`, `textDepth`, `tiltX`, `morphSequence`, `morphProgress`), and **24 curated presets** (`shapes-3d`) across all **11 Design Languages**:
 
@@ -295,7 +361,7 @@ npm install particlepro
 import { Particles } from 'particlepro';
 import { presetOptionsMap } from 'particlepro/presets';
 
-// Register the 288 curated presets once at startup
+// Register the 304 curated presets once at startup
 Particles.registerPresets(presetOptionsMap);
 
 // Attach to any element on any layer with automatic resize, offscreen pause & reduced motion
@@ -457,8 +523,8 @@ Import only what you need — every subpath is tree-shakeable ESM + CJS with str
 
 | Subpath | Contents | Target Gzip Budget |
 | --- | --- | --- |
-| `particlepro` | Core engine (`Particles`, `attach`, `burst`, `burstText`, 45 patterns, 11 design languages, 16 shapes, Canvas 2D) | `< 14 KB` |
-| `particlepro/presets` | 288 presets across 13 categories, palettes, `getPreset`, `searchPresets`, `getPresetsByCategory` | `< 12 KB` (tree-shakeable) |
+| `particlepro` | Core engine (`Particles`, `attach`, `burst`, `burstText`, 55 patterns, 11 design languages, 17 shapes, Canvas 2D) | `< 14 KB` |
+| `particlepro/presets` | 304 presets across 13 categories, palettes, `getPreset`, `searchPresets`, `getPresetsByCategory` | `< 12 KB` (tree-shakeable) |
 | `particlepro/webgl` | Zero-dependency WebGL2 instanced GPU renderer plugin | `< 5 KB` |
 | `particlepro/elements` | Native `<particle-pro>` Web Component & `data-particles` auto-boot | `< 4 KB` |
 | `particlepro/react` | React 18/19 SSR-safe component & hooks (`useParticles`, `useParticleBurst`, `useParticleTextBurst`) | `< 3 KB` (excl. peer `react`) |
@@ -472,7 +538,7 @@ Import only what you need — every subpath is tree-shakeable ESM + CJS with str
 
 ## Patterns, Design Languages, Shapes & Interactions
 
-- **45 Built-In Patterns**:
+- **55 Built-In Patterns**:
   - **2D Ambient & Weather (11)**: `snow`, `rain`, `fireflies`, `confetti`, `dust`, `bubbles`, `petals`, `embers`, `aurora`, `fog`, `pastel-orbs`
   - **2D Dynamic & Geometric (10)**: `wave`, `vortex`, `fountain`, `constellation`, `flowfield`, `matrix`, `matrix-rain`, `ripples`, `border-orbit`, `fluid-ring`
   - **Chinese Donghua & Xianxia (4)**: `flying-swords`, `spirit-arrows`, `bagua-array`, `hanzi-stream`
@@ -480,13 +546,14 @@ Import only what you need — every subpath is tree-shakeable ESM + CJS with str
   - **Event & Burst Kernels (4)**: `burst`, `fireworks`, `sparkle-pop`, `shockwave`
   - **Particle Typography & Text Fireworks (4)**: `text`, `text-fireworks`, `text-morph`, `text-wave`
   - **2D/3D Custom Shapes, SVG Paths & 3D Extruded Letters (4)**: `text-3d`, `svg-shape`, `shape-3d`, `shape-morph`
+  - **Signature Creative & Interactive Patterns (10)**: `agent-swarm`, `jellyfish`, `window-rain`, `breathing-canvas`, `wave-3d`, `particle-field-3d`, `emoji-rain`, `snake-game`, `ink-brush`, `spray-paint`
   - Plus custom user-registered kernels (`Particles.registerPattern(...)`)
 - **16 Built-In Shape Targets (`shapeTarget`)**:
   - **2D Vector Silhouettes (8)**: `infinity`, `lotus`, `lightning`, `crown`, `shield`, `rocket`, `heart-vector`, `star-burst`
   - **3D Parametric Sculptures (8)**: `torus-knot`, `mobius`, `icosahedron`, `octahedron`, `pyramid`, `astrolabe`, `hyperboloid`, `fibonacci-shell`
 - **11 Design Languages (`style`)**: `default`, `modern-fluid`, `swiss-brutalist`, `editorial-pastel`, `duotone`, `liquid-glass`, `plushy`, `pencil-sketch`, `ink-blueprint`, `halftone`, `ink-wash`
-- **288 Curated Presets** across 13 categories: `design-languages`, `shapes-3d`, `typography-text`, `donghua-xianxia`, `matrix-code`, `ambient`, `cosmic-3d`, `weather`, `ui-bursts`, `geometric-cyber`, `organic-fluid`, `festive`, `cursor-scroll`
-- **16 Shapes**: `circle`, `glow`, `ring`, `star`, `diamond`, `square`, `triangle`, `hex`, `streak`, `confetti`, `spark`, `heart`, `sword`, `arrow`, `hanzi`, `symbol`
+- **304 Curated Presets** across 13 categories: `design-languages`, `shapes-3d`, `typography-text`, `donghua-xianxia`, `matrix-code`, `ambient`, `cosmic-3d`, `weather`, `ui-bursts`, `geometric-cyber`, `organic-fluid`, `festive`, `cursor-scroll`
+- **17 Shapes**: `circle`, `glow`, `ring`, `star`, `diamond`, `square`, `triangle`, `hex`, `streak`, `confetti`, `spark`, `heart`, `sword`, `arrow`, `hanzi`, `symbol`, `emoji`
 - **9 Pointer Interactions**: `none`, `repel`, `attract`, `connect`, `vortex`, `orbit`, `bubble`, `pulse`, `scatter`
 - **Accessibility & Performance Built In**:
   - `respectReducedMotion: true` (default) freezes motion & suppresses pointer effects when OS requests reduced motion
@@ -509,7 +576,7 @@ ParticlePro is engineered from day one for AI coding agents (**Antigravity**, **
 
 ## Documentation & Community
 
-- [Product Roadmap](ROADMAP.md) — shipped v1.0–v1.4 milestones and upcoming v1.5 features (Custom Emoji, Image/Logo Particles & Community Packs)
+- [Product Roadmap](ROADMAP.md) — shipped v1.0–v1.4.1 milestones and upcoming v1.5 features (Image & Logo Color-Sampled Particle Clouds, Custom Sprite Atlases & Community Preset Packs)
 - [Integration Guide](docs/INTEGRATION.md) — layouts, lifecycles, troubleshooting, and deployment
 - [Publishing & Release Guide](docs/PUBLISHING.md) — npm 2FA/provenance, jsDelivr/UNPKG verification, and Vercel deployment
 - [AI Agent Skill](skills/particlepro/SKILL.md) & [Integration Recipes](skills/particlepro/references/integration-recipes.md)

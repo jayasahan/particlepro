@@ -629,7 +629,36 @@ describe('ParticlePro Attach, Burst, WebGL, Elements, SSR & TypeScript Consumer 
     assert.equal(morphEl.instance, null);
     assert.equal(scheduler.size, 0);
 
-    // 2. Declarative [data-particles] parsing + WeakMap idempotency + data-particles-style + data-particles-text + data-particles-shape-target
+    // 1f. v1.4.1 <particle-pro pattern="emoji-rain" shape="emoji" emojis="🚀,✨,🔥">
+    const emojiEl = document.createElement('particle-pro');
+    emojiEl.setAttribute('pattern', 'emoji-rain');
+    emojiEl.setAttribute('shape', 'emoji');
+    emojiEl.setAttribute('emojis', '🚀,✨,🔥');
+    emojiEl.setAttribute('count', '30');
+    document.body.appendChild(emojiEl);
+
+    assert.ok(emojiEl.instance, 'v1.4.1 <particle-pro> emoji element must mount');
+    assert.equal(emojiEl.options.pattern, 'emoji-rain');
+    assert.equal(emojiEl.options.shape, 'emoji');
+    assert.deepEqual(
+      emojiEl.options.emojis,
+      ['🚀', '✨', '🔥'],
+      'comma-separated emojis attribute must parse into ["🚀", "✨", "🔥"]'
+    );
+    assert.equal(emojiEl.instance.options.pattern, 'emoji-rain');
+    assert.equal(emojiEl.instance.options.shape, 'emoji');
+    assert.deepEqual(emojiEl.instance.options.emojis, ['🚀', '✨', '🔥']);
+
+    // Dynamic update of emojis attribute
+    emojiEl.setAttribute('emojis', '🤖,⚡');
+    assert.deepEqual(emojiEl.options.emojis, ['🤖', '⚡']);
+    assert.deepEqual(emojiEl.instance.options.emojis, ['🤖', '⚡']);
+
+    emojiEl.remove();
+    assert.equal(emojiEl.instance, null);
+    assert.equal(scheduler.size, 0);
+
+    // 2. Declarative [data-particles] parsing + WeakMap idempotency + data-particles-style + data-particles-text + data-particles-shape-target + data-particles-emojis
     const container = document.createElement('section');
     const d1 = document.createElement('div');
     d1.setAttribute('data-particles', allPresets[1].id);
@@ -660,14 +689,22 @@ describe('ParticlePro Attach, Burst, WebGL, Elements, SSR & TypeScript Consumer 
     d4.setAttribute('data-particles-shape-mode', 'outline');
     d4.setAttribute('data-particles-count', '36');
 
+    const d5 = document.createElement('div');
+    d5.setAttribute('data-particles', 'true');
+    d5.setAttribute('data-particles-pattern', 'emoji-rain');
+    d5.setAttribute('data-particles-shape', 'emoji');
+    d5.setAttribute('data-particles-emojis', '🤖,⚡');
+    d5.setAttribute('data-particles-count', '28');
+
     container.appendChild(d1);
     container.appendChild(d2);
     container.appendChild(d3);
     container.appendChild(d4);
+    container.appendChild(d5);
     document.body.appendChild(container);
 
     const firstPass = initDeclarativeParticles(container);
-    assert.equal(firstPass.length, 4, 'first initDeclarativeParticles() mounts 4 elements');
+    assert.equal(firstPass.length, 5, 'first initDeclarativeParticles() mounts 5 elements');
 
     const secondPass = initDeclarativeParticles(container);
     assert.equal(
@@ -680,7 +717,8 @@ describe('ParticlePro Attach, Burst, WebGL, Elements, SSR & TypeScript Consumer 
     const h2 = getAttachedParticles(d2);
     const h3 = getAttachedParticles(d3);
     const h4 = getAttachedParticles(d4);
-    assert.ok(h1 && h2 && h3 && h4);
+    const h5 = getAttachedParticles(d5);
+    assert.ok(h1 && h2 && h3 && h4 && h5);
     assert.equal(h1.instance.options.count, 18);
     assert.equal(h1.instance.options.preset, allPresets[1].id);
     assert.equal(
@@ -706,12 +744,20 @@ describe('ParticlePro Attach, Burst, WebGL, Elements, SSR & TypeScript Consumer 
       'data-particles-shape-target="lotus" must configure options.shapeTarget'
     );
     assert.equal(h4.instance.options.shapeMode, 'outline');
+    assert.equal(h5.instance.options.pattern, 'emoji-rain');
+    assert.equal(h5.instance.options.shape, 'emoji');
+    assert.deepEqual(
+      h5.instance.options.emojis,
+      ['🤖', '⚡'],
+      'data-particles-emojis="🤖,⚡" must configure options.emojis'
+    );
 
     destroyDeclarativeParticles(container);
     assert.equal(getAttachedParticles(d1), undefined);
     assert.equal(getAttachedParticles(d2), undefined);
     assert.equal(getAttachedParticles(d3), undefined);
     assert.equal(getAttachedParticles(d4), undefined);
+    assert.equal(getAttachedParticles(d5), undefined);
     assert.equal(scheduler.size, 0);
   });
 
@@ -742,13 +788,15 @@ describe('ParticlePro Attach, Burst, WebGL, Elements, SSR & TypeScript Consumer 
       assert.equal(typeof core.sampleText3DPoints, 'function');
       assert.equal(typeof core.sampleMorphTarget, 'function');
       assert.equal(typeof core.clearShapeSampleCache, 'function');
+      assert.equal(core.patterns.length, 55);
+      assert.equal(core.shapes.length, 17);
       assert.equal(core.builtinShapeTargets.length, 16);
       assert.deepEqual([...core.shapeModes], ['fill', 'outline']);
       assert.equal(core.sampleSvgPathPoints('M 0 0 L 10 0 L 5 10 Z', 12, 'outline', 42).length, 36);
       assert.equal(core.sampleShapeTargetPoints('torus-knot', 12, 'outline', 42).length, 36);
       assert.equal(core.sampleText3DPoints('PRO', 12, { seed: 42 }).length, 36);
       assert.equal(core.sampleMorphTarget('text:PRO', 12, { seed: 42 }).length, 36);
-      assert.equal(presets.allPresets.length, 288);
+      assert.equal(presets.allPresets.length, 304);
       assert.equal(webgl.isWebGL2Supported(), false);
       assert.equal(elements.defineParticleElement(), false);
       assert.deepEqual(elements.initDeclarativeParticles(), []);
@@ -768,12 +816,14 @@ describe('ParticlePro Attach, Burst, WebGL, Elements, SSR & TypeScript Consumer 
       const coreCjs = require('particlepro');
       const presetsCjs = require('particlepro/presets');
       assert.equal(typeof coreCjs.Particles, 'function');
+      assert.equal(coreCjs.patterns.length, 55);
+      assert.equal(coreCjs.shapes.length, 17);
       assert.equal(typeof coreCjs.sampleSvgPathPoints, 'function');
       assert.equal(typeof coreCjs.sampleShapeTargetPoints, 'function');
       assert.equal(typeof coreCjs.sampleText3DPoints, 'function');
       assert.equal(typeof coreCjs.sampleMorphTarget, 'function');
       assert.equal(coreCjs.builtinShapeTargets.length, 16);
-      assert.equal(presetsCjs.allPresets.length, 288);
+      assert.equal(presetsCjs.allPresets.length, 304);
       console.log('SSR_OK');
     `;
 
@@ -963,6 +1013,13 @@ const reactShapes3dCheck = (
     style={{ height: 360 }}
   />
 );
+const emojiOptionsCheck: ParticleOptions = normalizeOptions({
+  pattern: 'emoji-rain',
+  shape: 'emoji',
+  emojis: ['🚀', '✨'],
+  count: 40,
+});
+const reactEmojiCheck = <Particles shape="emoji" emojis={['🚀', '✨']} />;
 const reactTextBurstHookCheck = () => {
   const fire = useReactParticleTextBurst('SHIPPED!', textBurstOpts);
   return fire({ x: 120, y: 120 }, 'LAUNCHED!', { count: 90 });
@@ -991,6 +1048,8 @@ const _typeEvidence: unknown[] = [
   sampledMorphCloud,
   shape3dOptionsCheck,
   reactShapes3dCheck,
+  emojiOptionsCheck,
+  reactEmojiCheck,
   reactTextBurstHookCheck,
   vueTextBurstHookCheck,
   createWebGL2Renderer,

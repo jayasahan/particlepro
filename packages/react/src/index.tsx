@@ -176,6 +176,7 @@ export const Particles = forwardRef<ParticlesHandle, ParticlesProps>(
       tiltX,
       morphSequence,
       morphProgress,
+      emojis,
       autoStart,
     } = props;
 
@@ -248,6 +249,7 @@ export const Particles = forwardRef<ParticlesHandle, ParticlesProps>(
       if (tiltX !== undefined) overrides.tiltX = tiltX;
       if (morphSequence !== undefined) overrides.morphSequence = morphSequence;
       if (morphProgress !== undefined) overrides.morphProgress = morphProgress;
+      if (emojis !== undefined) overrides.emojis = emojis;
       if (autoStart !== undefined) overrides.autoStart = autoStart;
 
       return { ...base, ...overrides };
@@ -296,6 +298,7 @@ export const Particles = forwardRef<ParticlesHandle, ParticlesProps>(
       tiltX,
       morphSequence,
       morphProgress,
+      emojis,
       autoStart,
     ]);
 

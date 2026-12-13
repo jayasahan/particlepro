@@ -13,23 +13,23 @@ interface BundleMetricRow {
 const BUNDLE_ROWS: readonly BundleMetricRow[] = [
   {
     subpath: 'particlepro',
-    contents: 'Core engine, attach(), burst(), burstText(), 45 patterns (incl. 3D/SVG/Morph), 11 Design Languages, 16 shapes, Canvas 2D',
-    rawKb: '101.42',
-    gzKb: '31.92',
+    contents: 'Core engine, attach(), burst(), burstText(), 55 patterns (incl. 3D/SVG/Morph & Emoji), 11 Design Languages, 17 shapes, Canvas 2D',
+    rawKb: '108.39',
+    gzKb: '34.29',
     note: 'Core ESM · 0 deps',
   },
   {
     subpath: 'particlepro/webgl',
     contents: 'Zero-dependency WebGL2 instanced GPU renderer plugin',
-    rawKb: '9.76',
-    gzKb: '3.61',
+    rawKb: '9.77',
+    gzKb: '3.62',
     note: 'Opt-in GPU',
   },
   {
     subpath: 'particlepro/react',
     contents: 'React 18/19 SSR & StrictMode-safe <ParticlePro designStyle=...> + useParticleTextBurst hooks',
-    rawKb: '7.85',
-    gzKb: '2.72',
+    rawKb: '7.89',
+    gzKb: '2.73',
     note: 'React 18/19',
   },
   {
@@ -48,23 +48,23 @@ const BUNDLE_ROWS: readonly BundleMetricRow[] = [
   },
   {
     subpath: 'particlepro/elements',
-    contents: 'Native <particle-pro design-style=... shape-target=... morph-sequence=...> Web Component & data-particles-* auto-boot',
-    rawKb: '19.39',
-    gzKb: '4.79',
+    contents: 'Native <particle-pro design-style=... shape-target=... emojis=...> Web Component & data-particles-* auto-boot',
+    rawKb: '19.91',
+    gzKb: '4.83',
     note: 'Framework-free',
   },
   {
     subpath: 'particlepro/presets',
-    contents: 'All 288 curated presets (13 categories: 42 Design Language, 24 3D & Shapes, 24 Typography & Text, 18 Donghua, 12 Matrix), 58 palettes',
-    rawKb: '173.21',
-    gzKb: '36.72',
-    note: '288 presets',
+    contents: 'All 304 curated presets (13 categories: 42 Design Language, 24 3D & Shapes, 24 Typography & Text, 20 Donghua, 12 Matrix + 16 v1.4.1), 58 palettes',
+    rawKb: '183.45',
+    gzKb: '39.15',
+    note: '304 presets',
   },
   {
     subpath: 'particlepro/browser',
-    contents: 'All-in-one CDN browser.global.js (Core + 288 presets + 11 Design Languages + 3D/SVG/Morph + Typography + WebGL2 + WC)',
-    rawKb: '305.61',
-    gzKb: '77.18',
+    contents: 'All-in-one CDN browser.global.js (Core + 304 presets + 55 patterns + 17 shapes + 11 Design Languages + WebGL2 + WC)',
+    rawKb: '323.38',
+    gzKb: '81.73',
     note: 'Zero-build CDN',
   },
 ];
@@ -87,7 +87,7 @@ const INSTALL_CARDS: readonly {
     id: 'cdn',
     title: 'jsDelivr CDN (1-Line Zero Build)',
     tag: 'Plain HTML',
-    description: `Pin to @${PACKAGE_VERSION}. Auto-registers 288 presets, 11 Design Languages, 3D/SVG Shapes & Morphing, Particle Typography, WebGL2 & Web Components.`,
+    description: `Pin to @${PACKAGE_VERSION}. Auto-registers 304 presets, 55 patterns, 17 shapes (incl. custom emoji), 11 Design Languages, 3D/SVG Shapes & Morphing, Particle Typography, WebGL2 & Web Components.`,
     code: `<script src="https://cdn.jsdelivr.net/npm/particlepro@${PACKAGE_VERSION}/dist/browser.global.js" defer></script>\n\n<!-- Trigger a celebratory burst anywhere -->\n<button onclick="ParticlePro.Particles.burst(this, { preset: 'swiss-click-stamp' })">\n  Celebrate\n</button>`,
   },
   {
@@ -162,15 +162,27 @@ const ROADMAP_ITEMS: readonly {
     ],
   },
   {
+    version: 'v1.4.1',
+    status: 'SHIPPED',
+    title: '10 Signature Creative & Interactive Patterns + Custom Emoji Engine',
+    summary:
+      'Ten new creative, spatial 3D, organic, and interactive motion kernels alongside first-class customizable emoji & Unicode particle rendering across every adapter.',
+    highlights: [
+      '10 new motion kernels (55 patterns total): agent-swarm, jellyfish, window-rain, breathing-canvas, wave-3d, particle-field-3d, emoji-rain, snake-game, ink-brush, spray-paint',
+      '17th shape (shape: "emoji") with customizable emojis arrays, <particle-pro emojis="...">, and data-particles-emojis support',
+      '16 new curated presets folded seamlessly into existing categories — 304 curated presets total',
+    ],
+  },
+  {
     version: 'v1.5.0',
     status: 'NEXT',
-    title: 'Custom Emoji & Sticker Sprites',
+    title: 'Image/Logo Particle Clouds & Sprite Atlases',
     summary:
-      'First-class sprite & emoji particle rendering with automatic offscreen bitmap atlas caching for crisp 60fps celebratory reactions.',
+      'Sample any brand logo or raster image into color-accurate 2D/3D particle clouds and render custom SVG or image sticker atlases at 60fps.',
     highlights: [
-      'Pass emoji arrays (["🎉", "⚡", "✨"]) or custom inline SVG / image sprites per particle',
-      'Automatic DPR-aware offscreen sprite atlas caching for zero per-frame text rasterization cost',
-      'Native support across Particles.burst(), <particle-pro>, React, Vue, and Svelte adapters',
+      'Sample PNG/SVG brand logos & illustrations into interactive particle clouds with spring dispersion',
+      'Automatic DPR-aware offscreen sprite atlas caching for custom SVG & image stickers with zero per-frame rasterization cost',
+      'Native support across Particles.attach(), Particles.burst(), <particle-pro>, React, Vue, and Svelte adapters',
     ],
   },
 ];
@@ -233,7 +245,7 @@ const COMPARISON_ROWS: readonly {
   },
   {
     feature: 'Built-In 2D & 3D Presets',
-    particlepro: '45 patterns · 288 presets',
+    particlepro: '55 patterns · 304 presets',
     tsparticles: 'Separate npm presets',
     particlesjs: '1 network pattern',
     confetti: 'Confetti bursts only',
@@ -281,9 +293,9 @@ export const DocsView: React.FC<{ onOpenAgentHub: () => void }> = ({ onOpenAgent
         <h1>Drop into any web stack in 30 seconds.</h1>
         <p>
           Zero dependencies, strict TypeScript, <strong>11 Design Languages</strong>,{' '}
-          <strong>45 motion kernels</strong>, <strong>16 shapes</strong>,{' '}
-          <strong>288 curated presets</strong> across <strong>13 categories</strong>, SSR &amp;
-          React 19 StrictMode safe, and tree-shakeable down to <strong>31.92 KB gzip</strong>.
+          <strong>55 motion kernels</strong>, <strong>17 shapes</strong>,{' '}
+          <strong>304 curated presets</strong> across <strong>13 categories</strong>, SSR &amp;
+          React 19 StrictMode safe, and tree-shakeable down to <strong>34.29 KB gzip</strong>.
         </p>
       </header>
 
@@ -353,7 +365,7 @@ export const DocsView: React.FC<{ onOpenAgentHub: () => void }> = ({ onOpenAgent
             <tbody>
               {BUNDLE_ROWS.map((row) => {
                 const gz = parseFloat(row.gzKb);
-                const pct = Math.min(100, Math.round((gz / 78) * 100));
+                const pct = Math.min(100, Math.round((gz / 82) * 100));
                 return (
                   <tr key={row.subpath}>
                     <td className="mono accent-text">{row.subpath}</td>

@@ -57,9 +57,9 @@ const EXPECTED_CATEGORIES = [
 ];
 
 describe('ParticlePro Presets & JSON Schema', () => {
-  it('ships 288 presets across all 13 populated categories (42 design-languages, 24 shapes-3d, 24 typography-text, 18 donghua-xianxia, 12 matrix-code) with 100% unique kebab-case IDs and display names', () => {
-    assert.ok(allPresets.length >= 288, `expected >= 288 presets, got ${allPresets.length}`);
-    assert.equal(allPresets.length, 288, `expected exact preset count 288, got ${allPresets.length}`);
+  it('ships 304 presets across all 13 populated categories (42 design-languages, 24 shapes-3d, 24 typography-text, 20 donghua-xianxia, 12 matrix-code) with 100% unique kebab-case IDs and display names', () => {
+    assert.ok(allPresets.length >= 304, `expected >= 304 presets, got ${allPresets.length}`);
+    assert.equal(allPresets.length, 304, `expected exact preset count 304, got ${allPresets.length}`);
     assert.equal(presetCategories.length, 13, 'expected 13 preset categories');
 
     const categoryIds = presetCategories.map((c) => c.id);
@@ -81,8 +81,8 @@ describe('ParticlePro Presets & JSON Schema', () => {
     );
     assert.equal(
       getPresetsByCategory('donghua-xianxia').length,
-      18,
-      'expected exactly 18 presets in donghua-xianxia category'
+      20,
+      'expected exactly 20 presets in donghua-xianxia category'
     );
     assert.equal(
       getPresetsByCategory('matrix-code').length,
@@ -138,7 +138,7 @@ describe('ParticlePro Presets & JSON Schema', () => {
     assert.equal(Object.keys(presetOptionsMap).length, allPresets.length);
   });
 
-  it('registers all 288 presets and validates every preset via normalizeOptions() + finite pattern evaluation with zero throws', () => {
+  it('registers all 304 presets and validates every preset via normalizeOptions() + finite pattern evaluation with zero throws', () => {
     Particles.registerPresets(presetOptionsMap);
 
     const registeredIds = new Set(listRegisteredPresets());
@@ -174,7 +174,7 @@ describe('ParticlePro Presets & JSON Schema', () => {
     assert.equal(schema.$schema, 'https://json-schema.org/draft/2020-12/schema');
     assert.ok(schema.$defs, 'schema must define $defs');
 
-    assert.equal(schema.$defs.PatternName.enum.length, 45, 'schema PatternName must have 45 values');
+    assert.equal(schema.$defs.PatternName.enum.length, 55, 'schema PatternName must have 55 values');
     assert.deepEqual(
       schema.$defs.PatternName.enum,
       [...patterns],
@@ -186,7 +186,7 @@ describe('ParticlePro Presets & JSON Schema', () => {
       [...designStyles],
       'schema DesignStyle enum must match runtime designStyles 1:1'
     );
-    assert.equal(schema.$defs.ParticleShape.enum.length, 16, 'schema ParticleShape must have 16 values');
+    assert.equal(schema.$defs.ParticleShape.enum.length, 17, 'schema ParticleShape must have 17 values');
     assert.deepEqual(
       schema.$defs.ParticleShape.enum,
       [...shapes],
@@ -240,6 +240,21 @@ describe('ParticlePro Presets & JSON Schema', () => {
       schema.$defs.PresetCategory.enum,
       presetCategories.map((c) => c.id),
       'schema PresetCategory enum must match presetCategories 1:1'
+    );
+    assert.equal(
+      schema.$defs.ParticleOptions.properties.emojis.type,
+      'array',
+      'schema ParticleOptions.emojis must be an array'
+    );
+    assert.equal(
+      schema.$defs.ParticleOptions.properties.emojis.minItems,
+      1,
+      'schema ParticleOptions.emojis must require at least 1 item'
+    );
+    assert.equal(
+      schema.$defs.ParticleOptions.properties.emojis.items.type,
+      'string',
+      'schema ParticleOptions.emojis items must be strings'
     );
 
     // Every preset's recommendedLayer and recommendedTrigger must also be valid schema enum values
@@ -401,6 +416,44 @@ describe('ParticlePro Presets & JSON Schema', () => {
       'crown',
       'text:PRO',
     ]);
+
+    // v1.4.1 16 new Creative Patterns & Custom Emoji presets
+    const expectedV141Presets = [
+      { id: 'agent-swarm-network', category: 'geometric-cyber', pattern: 'agent-swarm', shape: 'arrow' },
+      { id: 'bioluminescent-jellyfish', category: 'organic-fluid', pattern: 'jellyfish', shape: 'glow' },
+      { id: 'window-raindrops-glass', category: 'weather', pattern: 'window-rain', shape: 'circle' },
+      { id: 'midnight-window-rain', category: 'weather', pattern: 'window-rain', shape: 'circle' },
+      { id: 'calm-breathing-canvas', category: 'ambient', pattern: 'breathing-canvas', shape: 'circle' },
+      { id: 'obsidian-breathing-aura', category: 'ambient', pattern: 'breathing-canvas', shape: 'glow' },
+      { id: 'ocean-wave-3d', category: 'cosmic-3d', pattern: 'wave-3d', shape: 'circle' },
+      { id: 'spatial-field-3d', category: 'cosmic-3d', pattern: 'particle-field-3d', shape: 'circle' },
+      { id: 'custom-emoji-party', category: 'festive', pattern: 'emoji-rain', shape: 'emoji', hasEmojis: true },
+      { id: 'emoji-love-float', category: 'festive', pattern: 'emoji-rain', shape: 'emoji', hasEmojis: true },
+      { id: 'emoji-reaction-burst', category: 'ui-bursts', pattern: 'burst', shape: 'emoji', hasEmojis: true },
+      { id: 'retro-snake-arena', category: 'geometric-cyber', pattern: 'snake-game', shape: 'square' },
+      { id: 'xieyi-ink-brush-scroll', category: 'donghua-xianxia', pattern: 'ink-brush', shape: 'circle' },
+      { id: 'midnight-gold-brush', category: 'donghua-xianxia', pattern: 'ink-brush', shape: 'glow' },
+      { id: 'interactive-spray-can', category: 'cursor-scroll', pattern: 'spray-paint', shape: 'circle' },
+      { id: 'aerosol-spray-canvas', category: 'organic-fluid', pattern: 'spray-paint', shape: 'circle' },
+    ];
+    assert.equal(expectedV141Presets.length, 16, 'must verify all 16 v1.4.1 presets');
+    Particles.registerPresets(presetOptionsMap);
+    for (const spec of expectedV141Presets) {
+      const p = getPreset(spec.id);
+      assert.ok(p, `expected getPreset("${spec.id}") to exist`);
+      assert.equal(p.category, spec.category, `${spec.id} category mismatch`);
+      assert.equal(p.options.pattern, spec.pattern, `${spec.id} pattern mismatch`);
+      assert.equal(p.options.shape, spec.shape, `${spec.id} shape mismatch`);
+      if (spec.hasEmojis) {
+        assert.ok(
+          Array.isArray(p.options.emojis) && p.options.emojis.length > 0,
+          `${spec.id} must define non-empty custom emojis`
+        );
+      }
+      const norm = normalizeOptions({ preset: spec.id });
+      assert.equal(norm.pattern, spec.pattern);
+      assert.equal(norm.shape, spec.shape);
+    }
 
     // composePresets merges cleanly without mutating inputs
     const base = allPresets[0];

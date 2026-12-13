@@ -1,31 +1,32 @@
 # ParticlePro
 
-> Universal, zero-dependency UI particle effects engine (`particlepro@1.4.0`) — attach particle effects to any DOM element on any stacking layer (`background`, `foreground`, `overlay`, `border`) across any web stack. Ships 45 motion kernels (including `fluid-ring`, `pastel-orbs`, `text-3d`, `svg-shape`, `shape-3d`, `shape-morph`, `text`, `text-fireworks`, `text-morph`, `text-wave`, `flying-swords`, `spirit-arrows`, `bagua-array`, `hanzi-stream`, and `matrix-rain`), 11 artistic Design Languages (`modern-fluid`, `editorial-pastel`, `swiss-brutalist`, `liquid-glass`, `plushy`, `pencil-sketch`, `ink-blueprint`, `duotone`, `halftone`, `ink-wash`, `default`), 16 particle shapes, 16 built-in 2D/3D shape targets, pure-math SVG `<path d="...">` sampling, 288 curated presets across 13 categories, Canvas 2D + opt-in WebGL2 GPU mode, `<particle-pro>` Web Component, declarative `data-particles` HTML, and first-party React, Vue, and Svelte adapters.
+> Universal, zero-dependency UI particle effects engine (`particlepro@1.4.1`) — attach particle effects to any DOM element on any stacking layer (`background`, `foreground`, `overlay`, `border`) across any web stack. Ships 55 motion kernels (including `agent-swarm`, `jellyfish`, `window-rain`, `breathing-canvas`, `wave-3d`, `particle-field-3d`, `emoji-rain`, `snake-game`, `ink-brush`, `spray-paint`, `fluid-ring`, `pastel-orbs`, `text-3d`, `svg-shape`, `shape-3d`, `shape-morph`, `text`, `text-fireworks`, `text-morph`, `text-wave`, `flying-swords`, `spirit-arrows`, `bagua-array`, `hanzi-stream`, and `matrix-rain`), 11 artistic Design Languages (`modern-fluid`, `editorial-pastel`, `swiss-brutalist`, `liquid-glass`, `plushy`, `pencil-sketch`, `ink-blueprint`, `duotone`, `halftone`, `ink-wash`, `default`), 17 particle shapes (including customizable `emoji`), 16 built-in 2D/3D shape targets, pure-math SVG `<path d="...">` sampling, 304 curated presets across 13 categories, Canvas 2D + opt-in WebGL2 GPU mode, `<particle-pro>` Web Component, declarative `data-particles` HTML, and first-party React, Vue, and Svelte adapters.
 
 ## Core Resources for AI Coding Agents
 
-- [Complete Documentation & Recipes](/llms-full.txt): Full API reference, all 11 Design Languages, all 13 preset categories (288 presets), 2D/3D Custom Shapes, SVG Paths, 3D Extruded Letters & Morphing, Particle Typography & Text Fireworks, framework & backend copy-paste recipes, accessibility and SSR guardrails.
+- [Complete Documentation & Recipes](/llms-full.txt): Full API reference, all 11 Design Languages, all 13 preset categories (304 presets), 55 patterns, 17 shapes (incl. custom `emoji`), 2D/3D Custom Shapes, SVG Paths, 3D Extruded Letters & Morphing, Particle Typography & Text Fireworks, framework & backend copy-paste recipes, accessibility and SSR guardrails.
 - [AI Coding Agent Skill (SKILL.md)](/SKILL.md): Concise, prescriptive playbook for Antigravity, Claude Code, Cursor, Codex, and GitHub Copilot.
 - [JSON Schema (Draft 2020-12)](/preset.schema.json): Strict validation schema for `ParticleOptions`, `DesignStyle`, `BuiltinShapeTarget`, `ShapeMode`, `AttachOptions`, and `PresetDefinition`.
-- [CDN Browser Global Script](/browser.global.js): All-in-one zero-build browser bundle (also on jsDelivr: `https://cdn.jsdelivr.net/npm/particlepro@1.4.0/dist/browser.global.js`).
+- [CDN Browser Global Script](/browser.global.js): All-in-one zero-build browser bundle (also on jsDelivr: `https://cdn.jsdelivr.net/npm/particlepro@1.4.1/dist/browser.global.js`).
 
-## Package Subpaths (`npm install particlepro@1.4.0`)
+## Package Subpaths (`npm install particlepro@1.4.1`)
 
-- `particlepro` — Core engine (`Particles`, `Particles.attach`, `Particles.burst`, `Particles.burstText`, `sampleTextPoints`, `sampleText3DPoints`, `parseSvgPathToPolylines`, `sampleSvgPathPoints`, `sampleShapeTargetPoints`, `sampleMorphTarget`, 45 patterns, 11 Design Languages, 16 shapes, Canvas 2D; 31.92 KB gzip)
-- `particlepro/presets` — 288 curated presets (13 categories, including 42 Design Language, 24 3D & Shapes, 24 Typography & Text, 18 Donghua Xianxia, and 12 Matrix Code presets), 58 palettes, `presetOptionsMap`, `searchPresets`, `getPreset`, `getPresetsByCategory` (36.72 KB gzip)
-- `particlepro/webgl` — Zero-dependency WebGL2 instanced GPU renderer plugin (`registerWebGLRenderer`; 3.61 KB gzip)
-- `particlepro/elements` — Native `<particle-pro design-style="..." shape-target="..." shape-path="..." morph-sequence="..." morph-progress="...">` Web Component & `data-particles-*` auto-initializer (4.79 KB gzip)
-- `particlepro/react` — React 18/19 SSR-safe `<ParticlePro designStyle="...">`, `useParticles`, `useParticleBurst`, `useParticleTextBurst` (2.72 KB gzip)
+- `particlepro` — Core engine (`Particles`, `Particles.attach`, `Particles.burst`, `Particles.burstText`, `sampleTextPoints`, `sampleText3DPoints`, `parseSvgPathToPolylines`, `sampleSvgPathPoints`, `sampleShapeTargetPoints`, `sampleMorphTarget`, 55 patterns, 11 Design Languages, 17 shapes incl. `emoji`, Canvas 2D; 34.29 KB gzip)
+- `particlepro/presets` — 304 curated presets (13 categories, including 42 Design Language, 24 3D & Shapes, 24 Typography & Text, 20 Donghua Xianxia, and 12 Matrix Code presets), 58 palettes, `presetOptionsMap`, `searchPresets`, `getPreset`, `getPresetsByCategory` (39.15 KB gzip)
+- `particlepro/webgl` — Zero-dependency WebGL2 instanced GPU renderer plugin (`registerWebGLRenderer`; 3.62 KB gzip)
+- `particlepro/elements` — Native `<particle-pro design-style="..." shape-target="..." shape-path="..." morph-sequence="..." morph-progress="..." emojis="🚀,✨,🔥">` Web Component & `data-particles-*` auto-initializer (4.83 KB gzip)
+- `particlepro/react` — React 18/19 SSR-safe `<ParticlePro designStyle="...">`, `useParticles`, `useParticleBurst`, `useParticleTextBurst` (2.73 KB gzip)
 - `particlepro/vue` — Vue 3 / Nuxt `<ParticlePro>` component + composables (1.50 KB gzip)
 - `particlepro/svelte` — Svelte 4/5 actions `use:particles` & `use:particleBurst` (0.69 KB gzip)
-- `particlepro/browser` — All-in-one CDN global bundle (`window.ParticlePro`; 77.18 KB gzip)
+- `particlepro/browser` — All-in-one CDN global bundle (`window.ParticlePro`; 81.73 KB gzip)
 - `particlepro/schema` — JSON Schema (`schema/preset.schema.json`)
 - `particlepro/skill` — Agent skill (`skills/particlepro/SKILL.md`)
 
 ## Mandatory Agent Guardrails
 
-- Always start from a curated preset (`preset: '<id>'`, e.g., `antigravity-fluid-ring`, `text3d-swiss-monolith`, `sculpture-torus-knot`, `svg-infinity-fluid`, `morph-brand-story`, `editorial-pastel-orbs`, `swiss-grid-mono`, `liquid-glass-bubbles`) and register presets once via `Particles.registerPresets(presetOptionsMap)`.
+- Always start from a curated preset (`preset: '<id>'`, e.g., `antigravity-fluid-ring`, `agent-swarm-network`, `bioluminescent-jellyfish`, `custom-emoji-party`, `text3d-swiss-monolith`, `sculpture-torus-knot`, `svg-infinity-fluid`, `morph-brand-story`, `editorial-pastel-orbs`, `swiss-grid-mono`, `liquid-glass-bubbles`) and register presets once via `Particles.registerPresets(presetOptionsMap)`.
 - Pass Design Language via `style` in JS/JSON/Vue/Svelte options, `designStyle` on React `<ParticlePro>`, `design-style` on `<particle-pro>`, and `data-particles-style` on declarative HTML elements.
+- Pass custom emoji arrays via `emojis: ['🚀', '✨', '🔥']` in JS/JSON/React/Vue/Svelte, `emojis="🚀,✨,🔥"` on `<particle-pro>`, and `data-particles-emojis="🚀,✨,🔥"` on declarative HTML elements.
 - Never instantiate `Particles` during SSR; use `'use client'` in Next.js App Router and always call `handle.destroy()` on unmount.
 - Keep `respectReducedMotion: true`, `autoPauseOffscreen: true`, and `adaptiveFps: true` enabled by default.
 - Set `background: 'transparent'` when attaching particles onto an element that already has a CSS background or gradient.

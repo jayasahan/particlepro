@@ -291,6 +291,33 @@ export function parseMorphProgress(value: string | null): number | null | undefi
   return Number.isFinite(parsed) ? parsed : undefined;
 }
 
+export function parseEmojis(value: string | null): string[] | undefined {
+  if (value === null) return undefined;
+  const trimmed = value.trim();
+  if (trimmed === '') return undefined;
+
+  if (trimmed.startsWith('[')) {
+    try {
+      const parsed: unknown = JSON.parse(trimmed);
+      if (Array.isArray(parsed)) {
+        const list = parsed
+          .filter((item): item is string => typeof item === 'string')
+          .map((item) => item.trim())
+          .filter((item) => item.length > 0);
+        return list.length > 0 ? list : undefined;
+      }
+    } catch {
+      // Fall through to delimiter parsing.
+    }
+  }
+
+  const parts = trimmed
+    .split(/[,|\s]+/)
+    .map((item) => item.trim())
+    .filter((item) => item.length > 0);
+  return parts.length > 0 ? parts : undefined;
+}
+
 export function parseElementAttributes(el: Element): ParticleOptions & {
   paused?: boolean;
   layer?: AttachLayer;
@@ -403,6 +430,9 @@ export function parseElementAttributes(el: Element): ParticleOptions & {
 
   const morphProgress = parseMorphProgress(el.getAttribute('morph-progress'));
   if (morphProgress !== undefined) opts.morphProgress = morphProgress;
+
+  const emojis = parseEmojis(el.getAttribute('emojis'));
+  if (emojis !== undefined) opts.emojis = emojis;
 
   const seed = parseSeed(el.getAttribute('seed'));
   if (seed !== undefined) opts.seed = seed;
@@ -555,6 +585,9 @@ export function parseDeclarativeAttributes(el: Element): AttachOptions {
 
   const morphProgress = parseMorphProgress(el.getAttribute('data-particles-morph-progress'));
   if (morphProgress !== undefined) opts.morphProgress = morphProgress;
+
+  const emojis = parseEmojis(el.getAttribute('data-particles-emojis'));
+  if (emojis !== undefined) opts.emojis = emojis;
 
   const seed = parseSeed(el.getAttribute('data-particles-seed'));
   if (seed !== undefined) opts.seed = seed;

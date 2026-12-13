@@ -237,6 +237,7 @@ export function searchPresets(
         preset.options.shapeTarget ?? '',
         preset.options.interactionMode ?? '',
         ...(preset.options.morphSequence ?? []),
+        ...(preset.options.emojis ?? []),
         ...preset.tags,
       ]
         .join(' ')

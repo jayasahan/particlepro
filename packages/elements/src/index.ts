@@ -74,6 +74,7 @@ export interface ParticleProJSXAttributes {
   'tilt-x'?: number | string;
   'morph-sequence'?: string;
   'morph-progress'?: number | string;
+  emojis?: string;
   seed?: number | string;
   paused?: boolean | string;
   'respect-reduced-motion'?: boolean | string;

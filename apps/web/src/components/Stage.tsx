@@ -9,9 +9,11 @@ import {
 } from 'particlepro';
 import {
   DESIGN_LANGUAGE_SHOWCASE,
+  EMOJI_PACKS,
   isLightBackgroundColor,
   isShape3DPattern,
   isTextPattern,
+  parseEmojiInput,
   toParticleOptions,
   type DesignLanguageItem,
   type StageContext,
@@ -102,6 +104,9 @@ export const Stage: React.FC<StageProps> = ({
   const canonicalMorph = config.morphSequence.join(' | ');
   const [morphDraft, setMorphDraft] = useState(canonicalMorph);
   const lastCommittedMorphRef = useRef(canonicalMorph);
+  const canonicalEmojis = config.emojis.join(' ');
+  const [emojiDraft, setEmojiDraft] = useState(canonicalEmojis);
+  const lastCommittedEmojiRef = useRef(canonicalEmojis);
   const [metrics, setMetrics] = useState<ParticleMetrics>({
     fps: 60,
     frameTimeMs: 0,
@@ -153,6 +158,14 @@ export const Stage: React.FC<StageProps> = ({
       setMorphDraft(canonicalMorph);
     }
   }, [canonicalMorph]);
+
+  // Keep live emoji input synchronized when preset or inspector updates config.emojis
+  useEffect(() => {
+    if (canonicalEmojis !== lastCommittedEmojiRef.current) {
+      lastCommittedEmojiRef.current = canonicalEmojis;
+      setEmojiDraft(canonicalEmojis);
+    }
+  }, [canonicalEmojis]);
 
   // Configure live instance smoothly on option changes
   useEffect(() => {
@@ -217,6 +230,7 @@ export const Stage: React.FC<StageProps> = ({
           pattern: 'sparkle-pop',
           style: config.style,
           shape: config.shape === 'streak' ? 'spark' : config.shape,
+          emojis: config.emojis,
           colors: config.colors,
           count: Math.min(72, Math.max(28, Math.round(config.count * 0.45))),
           speed: Math.max(1.2, config.speed),
@@ -264,6 +278,7 @@ export const Stage: React.FC<StageProps> = ({
     config.colors,
     config.style,
     config.shape,
+    config.emojis,
     config.count,
     config.speed,
     config.size,
@@ -314,6 +329,7 @@ export const Stage: React.FC<StageProps> = ({
         pattern: 'sparkle-pop',
         style: config.style,
         shape: config.shape === 'streak' ? 'star' : config.shape,
+        emojis: config.emojis,
         colors: config.colors,
         count: 48,
         size: Math.max(3, Math.min(7, config.size + 1)),
@@ -328,6 +344,7 @@ export const Stage: React.FC<StageProps> = ({
     config.colors,
     config.style,
     config.shape,
+    config.emojis,
     config.size,
     config.glow,
     config.blendMode,
@@ -365,6 +382,7 @@ export const Stage: React.FC<StageProps> = ({
           pattern: 'burst',
           style: config.style,
           shape: config.shape === 'streak' ? 'spark' : config.shape,
+          emojis: config.emojis,
           count: 44,
           size: Math.max(3, Math.min(6.5, config.size + 0.8)),
           speed: 1.7,
@@ -381,6 +399,7 @@ export const Stage: React.FC<StageProps> = ({
       config.colors,
       config.style,
       config.shape,
+      config.emojis,
       config.size,
       config.glow,
       config.blendMode,
@@ -414,6 +433,29 @@ export const Stage: React.FC<StageProps> = ({
         lastCommittedMorphRef.current = steps.join(' | ');
         onUpdateConfig({ morphSequence: steps });
       }
+    },
+    [onUpdateConfig]
+  );
+
+  const handleEmojiDraftChange = useCallback(
+    (raw: string) => {
+      setEmojiDraft(raw);
+      const parsed = parseEmojiInput(raw);
+      if (parsed.length > 0) {
+        lastCommittedEmojiRef.current = parsed.join(' ');
+        onUpdateConfig({ emojis: parsed });
+      }
+    },
+    [onUpdateConfig]
+  );
+
+  const handleSelectEmojiPack = useCallback(
+    (packEmojis: readonly string[]) => {
+      const next = [...packEmojis];
+      const joined = next.join(' ');
+      lastCommittedEmojiRef.current = joined;
+      setEmojiDraft(joined);
+      onUpdateConfig({ emojis: next });
     },
     [onUpdateConfig]
   );
@@ -461,7 +503,9 @@ export const Stage: React.FC<StageProps> = ({
   const canvasForeground = context === 'typography' && config.layer === 'foreground';
   const textPatternActive = isTextPattern(config.pattern);
   const shape3DPatternActive = isShape3DPattern(config.pattern);
-  const showLiveTextBar = !shape3DPatternActive && (textPatternActive || context === 'typography');
+  const emojiRainActive = config.pattern === 'emoji-rain';
+  const showLiveTextBar =
+    !shape3DPatternActive && !emojiRainActive && (textPatternActive || context === 'typography');
 
   return (
     <section className="studio-stage-wrap" aria-label="Interactive preview stage">
@@ -470,7 +514,7 @@ export const Stage: React.FC<StageProps> = ({
         <div className="design-lang-bar-head">
           <span className="design-lang-kicker mono">
             <span className="signal-dot" aria-hidden="true" />
-            v1.4 DESIGN LANGUAGES &amp; 3D
+            v1.4.1 DESIGN LANGUAGES &amp; 3D
           </span>
           <label
             className="style-lock-toggle mono"
@@ -624,18 +668,18 @@ export const Stage: React.FC<StageProps> = ({
           textPatternActive ? (
             <div className="stage-text-chip mono">
               <span className="signal-dot" aria-hidden="true" />
-              <span>v1.4.0 · PARTICLE TYPOGRAPHY · {config.pattern.toUpperCase()}</span>
+              <span>v1.4.1 · PARTICLE TYPOGRAPHY · {config.pattern.toUpperCase()}</span>
             </div>
           ) : shape3DPatternActive ? (
             <div className="stage-text-chip mono">
               <span className="signal-dot" aria-hidden="true" />
-              <span>v1.4.0 · 3D &amp; CUSTOM SHAPES · {config.pattern.toUpperCase()}</span>
+              <span>v1.4.1 · 3D &amp; CUSTOM SHAPES · {config.pattern.toUpperCase()}</span>
             </div>
           ) : (
             <div className="stage-overlay stage-overlay--hero">
               <div className="hero-pill mono">
                 <span className="signal-dot" aria-hidden="true" />
-                <span>v1.4.0 · 11 DESIGN LANGUAGES · 288 PRESETS</span>
+                <span>v1.4.1 · 11 DESIGN LANGUAGES · 304 PRESETS</span>
               </div>
               <h1 className="hero-title">
                 Universal UI particles.
@@ -750,13 +794,13 @@ export const Stage: React.FC<StageProps> = ({
                 <span className="card-tier-badge mono">
                   {cardTrigger === 'hover' ? 'HOVER CARD TO IGNITE' : 'ALWAYS-ON ATTACHED LAYER'}
                 </span>
-                <h3>ParticlePro v1.4 Engine</h3>
+                <h3>ParticlePro v1.4.1 Engine</h3>
                 <div className="card-price">
                   <span className="price-num mono">$0</span>
                   <span className="price-unit">MIT Open Source</span>
                 </div>
                 <ul className="card-features">
-                  <li>11 Design Languages &amp; 288 curated presets</li>
+                  <li>11 Design Languages &amp; 304 curated presets</li>
                   <li>Attach to any card, button, modal, or input</li>
                   <li>Automatic ResizeObserver, offscreen pause &amp; reduced-motion</li>
                 </ul>
@@ -1101,6 +1145,48 @@ export const Stage: React.FC<StageProps> = ({
                 ) : null}
               </>
             ) : null}
+          </div>
+        ) : null}
+
+        {/* Contextual Emoji Rain Frosted Control Bar (v1.4.1 emoji-rain pattern) */}
+        {emojiRainActive ? (
+          <div
+            className="stage-text-bar stage-shape-bar"
+            role="region"
+            aria-label="Live custom emoji controls"
+            onPointerDown={(e) => e.stopPropagation()}
+          >
+            <div className="stage-text-input-wrap">
+              <span className="stage-text-kicker mono" aria-hidden="true">
+                EMOJIS
+              </span>
+              <input
+                type="text"
+                className="stage-text-input stage-text-input--sm"
+                aria-label="Custom emojis for emoji rain"
+                value={emojiDraft}
+                onChange={(e) => handleEmojiDraftChange(e.target.value)}
+                placeholder="🚀 ✨ 🔥 🎉 💜"
+                spellCheck={false}
+              />
+            </div>
+
+            <div className="stage-bar-pills" role="group" aria-label="Quick emoji packs">
+              {EMOJI_PACKS.map((pack) => {
+                const active = pack.emojis.join(' ') === canonicalEmojis;
+                return (
+                  <button
+                    key={pack.id}
+                    type="button"
+                    aria-pressed={active}
+                    className={`stage-bar-pill${active ? ' is-active' : ''}`}
+                    onClick={() => handleSelectEmojiPack(pack.emojis)}
+                  >
+                    {pack.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
         ) : null}
       </div>

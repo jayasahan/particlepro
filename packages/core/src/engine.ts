@@ -848,6 +848,11 @@ export class Particles {
         Math.max(0.06, o.opacity * (0.12 + ringIntensity * 0.88))
       );
 
+      const emojiGlyph =
+        o.shape === 'emoji' && o.emojis.length > 0
+          ? o.emojis[i % o.emojis.length]
+          : undefined;
+
       let item = this.projectedPool[poolIdx];
       if (!item) {
         item = {
@@ -859,6 +864,7 @@ export class Particles {
           color,
           rotation,
           index: i,
+          glyph: emojiGlyph,
         };
         this.projectedPool[poolIdx] = item;
       } else {
@@ -870,7 +876,7 @@ export class Particles {
         item.color = color;
         item.rotation = rotation;
         item.index = i;
-        item.glyph = undefined;
+        item.glyph = emojiGlyph;
       }
       poolIdx++;
       projected.push(item);
@@ -915,6 +921,10 @@ export class Particles {
       rotation: number,
       index: number
     ): void => {
+      const emojiGlyph =
+        o.shape === 'emoji' && o.emojis.length > 0
+          ? o.emojis[index % o.emojis.length]
+          : undefined;
       let item = this.projectedPool[poolIdx];
       if (!item) {
         item = {
@@ -926,6 +936,7 @@ export class Particles {
           color,
           rotation,
           index,
+          glyph: emojiGlyph,
         };
         this.projectedPool[poolIdx] = item;
       } else {
@@ -937,7 +948,7 @@ export class Particles {
         item.color = color;
         item.rotation = rotation;
         item.index = index;
-        item.glyph = undefined;
+        item.glyph = emojiGlyph;
       }
       poolIdx++;
       projected.push(item);
@@ -1385,6 +1396,10 @@ export class Particles {
       rotation: number,
       index: number
     ): void => {
+      const emojiGlyph =
+        o.shape === 'emoji' && o.emojis.length > 0
+          ? o.emojis[index % o.emojis.length]
+          : undefined;
       let item = this.projectedPool[poolIdx];
       if (!item) {
         item = {
@@ -1396,6 +1411,7 @@ export class Particles {
           color,
           rotation,
           index,
+          glyph: emojiGlyph,
         };
         this.projectedPool[poolIdx] = item;
       } else {
@@ -1407,7 +1423,7 @@ export class Particles {
         item.color = color;
         item.rotation = rotation;
         item.index = index;
-        item.glyph = undefined;
+        item.glyph = emojiGlyph;
       }
       poolIdx++;
       projected.push(item);
@@ -1762,12 +1778,39 @@ export class Particles {
     const h = this.height;
     const scale = Math.min(w, h) * 0.4;
     const is3d = is3dPattern(o.pattern);
-    const angle = this.time * o.rotation;
-    const cosA = is3d ? Math.cos(angle) : 1;
-    const sinA = is3d ? Math.sin(angle) : 0;
+    const isDualTilt3d =
+      o.pattern === 'wave-3d' || o.pattern === 'particle-field-3d';
 
     const activePointer =
       this.pointer && !this.isReducedMotion() ? this.pointer : null;
+
+    let parallaxY = 0;
+    let parallaxX = 0;
+    if (
+      isDualTilt3d &&
+      activePointer !== null &&
+      o.interaction > 0 &&
+      o.interactionMode !== 'none'
+    ) {
+      const nx = Math.max(
+        -1,
+        Math.min(1, (activePointer[0] / Math.max(1, w) - 0.5) * 2)
+      );
+      const ny = Math.max(
+        -1,
+        Math.min(1, (activePointer[1] / Math.max(1, h) - 0.5) * 2)
+      );
+      parallaxY = nx * 0.32;
+      parallaxX = -ny * 0.26;
+    }
+
+    const angle = this.time * o.rotation + parallaxY;
+    const cosA = is3d ? Math.cos(angle) : 1;
+    const sinA = is3d ? Math.sin(angle) : 0;
+    const angleX = isDualTilt3d ? o.tiltX + parallaxX : 0;
+    const cosX = isDualTilt3d ? Math.cos(angleX) : 1;
+    const sinX = isDualTilt3d ? Math.sin(angleX) : 0;
+
     const drawCount = o.adaptiveFps
       ? Math.round(this.points.length * this.adaptiveScale)
       : this.points.length;
@@ -1849,11 +1892,23 @@ export class Particles {
 
     const colorLen = Math.max(1, colors.length);
     const isStreakMotion = o.shape === 'streak' || o.pattern === 'rain';
+    const isAgentSwarm = o.pattern === 'agent-swarm';
     const isVelocityAligned =
-      o.pattern === 'flying-swords' || o.pattern === 'spirit-arrows';
+      o.pattern === 'flying-swords' ||
+      o.pattern === 'spirit-arrows' ||
+      isAgentSwarm ||
+      o.pattern === 'ink-brush';
     const isBagua = o.pattern === 'bagua-array';
     const isMatrixRain = o.pattern === 'matrix-rain';
     const isHanziStream = o.pattern === 'hanzi-stream';
+    const isBreathingCanvas = o.pattern === 'breathing-canvas';
+    const isWindowRain = o.pattern === 'window-rain';
+    const isSnakeGame = o.pattern === 'snake-game';
+    const isSprayPaint = o.pattern === 'spray-paint';
+    const isEmojiRain = o.pattern === 'emoji-rain';
+    const breathPhase = isBreathingCanvas
+      ? 0.5 - 0.5 * Math.cos(this.time * (Math.PI / 4))
+      : 0;
     const baguaUnit = Math.min(w, h) * 0.44;
     const rainAngle = Math.atan2(0.6, 0.08);
 
@@ -1867,9 +1922,17 @@ export class Particles {
       let [x, y, z] = position(o.pattern, p, this.time, o.spread, o);
       if (is3d) {
         const rx = x * cosA - z * sinA;
-        const rz = x * sinA + z * cosA;
-        x = rx;
-        z = rz;
+        const rz1 = x * sinA + z * cosA;
+        if (isDualTilt3d) {
+          const ry = y * cosX - rz1 * sinX;
+          const rz = y * sinX + rz1 * cosX;
+          x = rx;
+          y = ry;
+          z = rz;
+        } else {
+          x = rx;
+          z = rz1;
+        }
       }
 
       const depth = o.perspective + z * scale;
@@ -1888,7 +1951,57 @@ export class Particles {
       let radius = Math.min(100, Math.max(0.1, o.size * sizeMult * persp));
       let interactForce = 0;
 
-      if (canInteract && activePointer) {
+      // Interactive aerosol nozzle cloud for spray-paint (~55% of mist tracks live cursor)
+      const isNozzleParticle = isSprayPaint && activePointer !== null && p.a < 0.55;
+      if (isNozzleParticle && activePointer) {
+        const [px, py] = activePointer;
+        const u1 = Math.max(0.002, Math.min(0.998, p.b));
+        const spreadPx = Math.max(18, o.interaction * 0.48) * o.spread;
+        const gaussR = Math.min(2.6, Math.sqrt(-2 * Math.log(u1))) * spreadPx;
+        const scatterAng = p.c * TAU + (p.phase ?? 0) * 0.25 + this.time * 0.35;
+        const isDrip = (p.d ?? 0) > 0.86;
+        const dripFrac = isDrip
+          ? (((p.a * 2 + this.time * 0.22) % 1) + 1) % 1
+          : 0;
+        sx = px + Math.cos(scatterAng) * gaussR * (isDrip ? 0.32 : 1);
+        sy =
+          py +
+          Math.sin(scatterAng) * gaussR * (isDrip ? 0.32 : 1) +
+          (isDrip ? dripFrac * spreadPx * 1.45 : 0);
+      }
+
+      // Swarm leader steering for agent-swarm under attract/orbit
+      if (
+        isAgentSwarm &&
+        activePointer &&
+        o.interaction > 0 &&
+        o.interactionStrength > 0 &&
+        (o.interactionMode === 'attract' || o.interactionMode === 'orbit')
+      ) {
+        const [px, py] = activePointer;
+        const ldx = px - sx;
+        const ldy = py - sy;
+        const ldist = Math.hypot(ldx, ldy);
+        const leaderRange = Math.max(180, o.interaction * 3);
+        const leaderPull = Math.min(
+          0.55,
+          (1 / (1 + ldist / leaderRange)) * 0.45 * o.interactionStrength
+        );
+        if (o.interactionMode === 'attract') {
+          sx += ldx * leaderPull;
+          sy += ldy * leaderPull;
+        } else {
+          const ringR = Math.max(36, o.interaction * 0.65);
+          const orbitAng =
+            Math.atan2(sy - py, sx - px) +
+            this.time * 0.8 * o.interactionStrength;
+          sx += (px + Math.cos(orbitAng) * ringR - sx) * leaderPull;
+          sy += (py + Math.sin(orbitAng) * ringR - sy) * leaderPull;
+        }
+        interactForce = leaderPull;
+      }
+
+      if (canInteract && activePointer && !isNozzleParticle) {
         const [px, py] = activePointer;
         const dx = sx - px;
         const dy = sy - py;
@@ -1896,7 +2009,9 @@ export class Particles {
 
         if (dist < o.interaction) {
           const force = (1 - dist / o.interaction) * o.interactionStrength;
-          interactForce = force;
+          if (force > interactForce) {
+            interactForce = force;
+          }
           const dir = dist > 0 ? Math.atan2(dy, dx) : i * GOLDEN_ANGLE;
           const ux = Math.cos(dir);
           const uy = Math.sin(dir);
@@ -1987,10 +2102,12 @@ export class Particles {
         } else {
           rotation = Math.atan2(y, x) + Math.PI / 2;
         }
-      } else if (isMatrixRain) {
+      } else if (isMatrixRain || isSnakeGame) {
         rotation = 0;
       } else if (isHanziStream) {
         rotation = Math.sin(this.time * 0.65 + (p.phase ?? 0)) * 0.06;
+      } else if (isEmojiRain) {
+        rotation = Math.sin(this.time * 1.4 + (p.phase ?? 0)) * 0.25;
       } else if (isStreakMotion) {
         rotation = rainAngle;
       } else {
@@ -2000,9 +2117,34 @@ export class Particles {
       let alpha = is3d
         ? Math.min(1, Math.max(0.15, o.opacity * Math.min(1.2, persp)))
         : o.opacity;
+
+      if (isBreathingCanvas) {
+        const breathMod = 0.72 + 0.38 * breathPhase;
+        radius = Math.min(100, Math.max(0.1, radius * breathMod));
+        alpha = Math.min(1, Math.max(0.08, alpha * breathMod));
+      } else if (isWindowRain) {
+        if (p.c >= 0.65) {
+          radius = Math.min(100, radius * 1.35);
+          alpha = Math.min(1, alpha * 1.05);
+        } else {
+          radius = Math.max(0.3, radius * 0.55);
+          alpha = Math.max(0.08, alpha * 0.72);
+        }
+      } else if (isSnakeGame) {
+        if (p.c >= 0.94) {
+          const foodPulse = 0.9 + 0.16 * Math.sin(this.time * 5 + (p.phase ?? 0));
+          radius = Math.min(100, radius * 1.25 * foodPulse);
+        } else if (p.b < 0.065) {
+          radius = Math.min(100, radius * 1.35);
+        }
+      }
+
       let glyph: string | undefined;
 
-      if (isMatrixRain) {
+      if (isEmojiRain || o.shape === 'emoji') {
+        glyph =
+          o.emojis.length > 0 ? o.emojis[i % o.emojis.length] : '✨';
+      } else if (isMatrixRain) {
         const isHead = p.b < 0.085;
         const headProx = 1 - p.b;
         const headFade = isHead ? 1 : 0.1 + Math.pow(headProx, 1.45) * 0.88;

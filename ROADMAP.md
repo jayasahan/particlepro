@@ -16,8 +16,9 @@ This roadmap outlines the shipped foundation and upcoming product vision for **P
 | **v1.1.0** | Shipped | Design Languages & Fluid Studio | 10 Design Language renderers, `fluid-ring` & `pastel-orbs` kernels, 210 total presets, Swiss Brutalist × iOS Fluid Light/Dark Studio |
 | **v1.2.0** | Shipped | Donghua Xianxia & Matrix Code | `flying-swords`, `spirit-arrows`, `bagua-array`, `hanzi-stream` & `matrix-rain` kernels (37 total), `ink-wash` (*Shuimo* 水墨画) design language (11 total), 16 shapes, 240 total presets across 11 categories, Studio polish |
 | **v1.3.0** | Shipped | Particle Typography & Text Fireworks | Zero-dep offscreen font sampler (SSR/Node bitmap fallback & `document.fonts.ready` refresh), 4 typography kernels (`text`, `text-fireworks`, `text-morph`, `text-wave` — 41 total), `Particles.burstText()`, `useParticleTextBurst`, 6 text options, 24 typography presets (264 total across 12 categories), Studio live text input bar |
-| **v1.4.0** | Current Release | 2D/3D Custom Shapes, SVG Paths & 3D Extruded Letters | Zero-DOM pure-math SVG `<path>` parser, 16 built-in 2D vector & 3D parametric targets, 4 new kernels (`text-3d`, `svg-shape`, `shape-3d`, `shape-morph` — 45 total), scroll-scrubbable `morphProgress`, 24 new presets (288 total across 13 categories), Studio 3D/SVG/Morph bar & Technical SEO/GEO upgrade |
-| **v1.5.0** | Next | Custom Emoji, Image/Logo Particles & Community Packs | Native emoji/Unicode glyph particles, color-sampled image/logo particle clouds, expanded community preset packs |
+| **v1.4.0** | Shipped | 2D/3D Custom Shapes, SVG Paths & 3D Extruded Letters | Zero-DOM pure-math SVG `<path>` parser, 16 built-in 2D vector & 3D parametric targets, 4 new kernels (`text-3d`, `svg-shape`, `shape-3d`, `shape-morph` — 45 total), scroll-scrubbable `morphProgress`, 24 new presets (288 total across 13 categories), Studio 3D/SVG/Morph bar & Technical SEO/GEO upgrade |
+| **v1.4.1** | Current Release (Final v1.4) | Signature Creative Patterns & Custom Emoji Particles | 10 new creative & interactive kernels (`agent-swarm`, `jellyfish`, `window-rain`, `breathing-canvas`, `wave-3d`, `particle-field-3d`, `emoji-rain`, `snake-game`, `ink-brush`, `spray-paint` — 55 total), native `emoji` shape + `emojis` option (17 shapes), `<particle-pro emojis="...">` / `data-particles-emojis`, 16 new presets across existing categories (304 total across 13 categories) |
+| **v1.5.0** | Next | Image/Logo Particle Clouds, Sprite Atlases & Community Packs | Color-sampled image & logo particle clouds, custom high-DPI sprite atlases, expanded community preset packs |
 
 ---
 
@@ -99,7 +100,9 @@ Brings headlines, brand wordmarks, interactive hero statements, and celebratory 
 
 ---
 
-### v1.4.0 — 2D/3D Custom Shapes, SVG Paths & 3D Extruded Letters *(Current Release)*
+### v1.4.x — 2D/3D Custom Shapes, Signature Creative Patterns & Custom Emoji Particles *(Shipped — Current Release: v1.4.1)*
+
+#### v1.4.0 — 2D/3D Custom Shapes, SVG Paths & 3D Extruded Letters *(Shipped)*
 
 Unlocks arbitrary SVG brand geometry, 3D parametric sculptures, depth-extruded rotating 3D particle typography, and scroll-scrubbable shape-to-word morphing — with zero runtime dependencies and zero Three.js overhead:
 
@@ -116,16 +119,24 @@ Unlocks arbitrary SVG brand geometry, 3D parametric sculptures, depth-extruded r
 - **24 New Curated 2D/3D Shape & Morph Presets (`shapes-3d` — 288 Total Across 13 Categories)**: Light- and dark-ready dimensional compositions spanning every Design Language — including `text3d-swiss-monolith`, `sculpture-torus-knot`, `svg-lotus-inkwash`, and `morph-brand-story`.
 - **ParticlePro Studio 3D/SVG/Morph Bar & Technical SEO/GEO Upgrade ([particlepro.vercel.app](https://particlepro.vercel.app))**: Interactive 3D/SVG/Morph studio bar (target switcher, custom SVG path editor, 3D extrusion/tilt & morph-progress scrub controls) paired with a full Technical SEO and Generative Engine Optimization (GEO) upgrade for instant search & AI-agent discoverability.
 
+#### v1.4.1 — Signature Creative Patterns & Custom Emoji Particles *(Shipped — Final v1.4 Milestone)*
+
+Completes the **v1.4** series by shipping custom emoji particles ahead of schedule alongside **10 signature creative & interactive motion kernels**:
+
+- **10 New Creative & Interactive Patterns (55 Built-In Patterns)**: `agent-swarm`, `jellyfish`, `window-rain`, `breathing-canvas`, `wave-3d`, `particle-field-3d`, `emoji-rain`, `snake-game`, `ink-brush`, and `spray-paint`.
+- **Custom Emoji Particles (`shape: 'emoji'` & `emojis` Option — 17 Built-In Shapes)**: Native emoji and Unicode glyph rendering across any pattern or burst (`emojis: ['🚀', '✨', '🔥']`), plus zero-JS `<particle-pro emojis="...">` and `data-particles-emojis` attributes.
+- **16 New Curated Presets Across Existing Categories (304 Total Across 13 Categories)**: Cleanly integrated into existing categories without category sprawl — including `agent-swarm-network`, `bioluminescent-jellyfish`, `window-raindrops-glass`, `calm-breathing-canvas`, `ocean-wave-3d`, `spatial-field-3d`, `custom-emoji-party`, `emoji-reaction-burst`, `retro-snake-arena`, `xieyi-ink-brush-scroll`, and `interactive-spray-can`.
+
 ---
 
 ## Upcoming Milestones
 
-### v1.5.0 — Custom Emoji, Image/Logo Particles & Community Packs *(Next)*
+### v1.5.0 — Image & Logo Color-Sampled Particle Clouds, Custom Sprite Atlases & Community Preset Packs *(Next)*
 
-Expand ParticlePro's expressive surface area and ecosystem:
+With native custom emoji particles already shipped early in **v1.4.1**, **v1.5.0** focuses on rich raster/vector sampling, custom sprite rendering, and community-driven preset ecosystems:
 
-- **Native Custom Emoji & Unicode Glyph Particles**: High-DPI cached glyph rendering so reactions, celebrations, seasonal confetti, and playful micro-interactions can use any emoji or Unicode symbol at 60 FPS.
 - **Image & Logo Color-Sampled Particle Clouds**: Supply a PNG, WebP, or SVG logo/illustration and sample its pixel colors and alpha silhouette into an interactive, responsive particle field.
+- **Custom Sprite Atlases**: High-DPI custom raster/vector sprite sheets and texture atlases for brand icons, illustrated confetti, and game-ready particle effects at 60 FPS.
 - **Community Preset Packs**: Curated, tree-shakeable preset collections contributed by designers and developers across industries (editorial, gaming, fintech, creative portfolios, seasonal themes).
 
 ---

@@ -503,8 +503,8 @@ describe('ParticlePro Core Engine', () => {
     p3.destroy();
   });
 
-  it('evaluates all 45 built-in patterns (including v1.2.0 Donghua/Matrix, v1.3.0 Typography, and v1.4.0 2D/3D Shapes, SVG & Morphing kernels) to strictly finite [x, y, z] across extreme times and boundary seeds', () => {
-    assert.equal(patterns.length, 45, 'expected exactly 45 built-in patterns');
+  it('evaluates all 55 built-in patterns (including v1.2.0 Donghua/Matrix, v1.3.0 Typography, v1.4.0 2D/3D Shapes/SVG/Morphing, and v1.4.1 10 Creative Patterns) to strictly finite [x, y, z] across extreme times and boundary seeds', () => {
+    assert.equal(patterns.length, 55, 'expected exactly 55 built-in patterns');
     assert.ok(patterns.includes('fluid-ring'), 'patterns must include fluid-ring');
     assert.ok(patterns.includes('pastel-orbs'), 'patterns must include pastel-orbs');
     for (const v12Pattern of [
@@ -522,10 +522,38 @@ describe('ParticlePro Core Engine', () => {
     for (const v14Pattern of ['text-3d', 'svg-shape', 'shape-3d', 'shape-morph']) {
       assert.ok(patterns.includes(v14Pattern), `patterns must include ${v14Pattern}`);
     }
+    for (const v141Pattern of [
+      'agent-swarm',
+      'jellyfish',
+      'window-rain',
+      'breathing-canvas',
+      'wave-3d',
+      'particle-field-3d',
+      'emoji-rain',
+      'snake-game',
+      'ink-brush',
+      'spray-paint',
+    ]) {
+      assert.ok(patterns.includes(v141Pattern), `patterns must include ${v141Pattern}`);
+    }
     assert.equal(is3dPattern('text-3d'), true, 'text-3d must be classified as 3D');
     assert.equal(is3dPattern('shape-3d'), true, 'shape-3d must be classified as 3D');
     assert.equal(is3dPattern('shape-morph'), true, 'shape-morph must be classified as 3D');
     assert.equal(is3dPattern('svg-shape'), false, 'svg-shape must be classified as 2D');
+    assert.equal(is3dPattern('wave-3d'), true, 'wave-3d must be classified as 3D');
+    assert.equal(is3dPattern('particle-field-3d'), true, 'particle-field-3d must be classified as 3D');
+    for (const v141Pattern2d of [
+      'agent-swarm',
+      'jellyfish',
+      'window-rain',
+      'breathing-canvas',
+      'emoji-rain',
+      'snake-game',
+      'ink-brush',
+      'spray-paint',
+    ]) {
+      assert.equal(is3dPattern(v141Pattern2d), false, `${v141Pattern2d} must be classified as 2D`);
+    }
 
     assert.equal(builtinShapeTargets.length, 16, 'expected exactly 16 built-in shape targets');
     assert.deepEqual([...shapeModes], ['fill', 'outline'], 'shapeModes must equal ["fill", "outline"]');
@@ -702,10 +730,21 @@ describe('ParticlePro Core Engine', () => {
     assert.throws(() => normalizeOptions({ colors: [123] }), TypeError);
     assert.throws(() => normalizeOptions({ colors: '#ffffff' }), TypeError);
 
-    // Color array, text array, morphSequence array & links isolation from external mutation
+    // Invalid v1.4.1 emojis option
+    assert.throws(() => normalizeOptions({ emojis: [] }), TypeError);
+    assert.throws(() => normalizeOptions({ emojis: [''] }), TypeError);
+    assert.throws(() => normalizeOptions({ emojis: ['   '] }), TypeError);
+    assert.throws(() => normalizeOptions({ emojis: ['🚀', ''] }), TypeError);
+    assert.throws(() => normalizeOptions({ emojis: [123] }), TypeError);
+    assert.throws(() => normalizeOptions({ emojis: [null] }), TypeError);
+    assert.throws(() => normalizeOptions({ emojis: '🚀' }), TypeError);
+    assert.throws(() => normalizeOptions({ emojis: null }), TypeError);
+
+    // Color array, text array, morphSequence array, emojis array & links isolation from external mutation
     const inputColors = ['#ff0000', '#00ff00'];
     const inputText = ['HELLO', 'WORLD'];
     const inputMorphSeq = ['  torus-knot ', 'icosahedron', ' text:PRO '];
+    const inputEmojis = ['  🤖 ', '⚡'];
     const inputLinks = { enabled: true, distance: 140 };
     const normalized = normalizeOptions({
       colors: inputColors,
@@ -722,6 +761,7 @@ describe('ParticlePro Core Engine', () => {
       tiltX: -0.4,
       morphSequence: inputMorphSeq,
       morphProgress: 0.5,
+      emojis: inputEmojis,
       links: inputLinks,
     });
 
@@ -731,6 +771,8 @@ describe('ParticlePro Core Engine', () => {
     inputText[0] = 'CHANGED';
     inputMorphSeq.push('MUTATED_TARGET');
     inputMorphSeq[0] = 'CHANGED_TARGET';
+    inputEmojis.push('🔥');
+    inputEmojis[0] = '💥';
     inputLinks.distance = 999;
 
     assert.deepEqual(normalized.colors, ['#ff0000', '#00ff00']);
@@ -747,6 +789,7 @@ describe('ParticlePro Core Engine', () => {
     assert.equal(normalized.tiltX, -0.4);
     assert.deepEqual(normalized.morphSequence, ['torus-knot', 'icosahedron', 'text:PRO']);
     assert.equal(normalized.morphProgress, 0.5);
+    assert.deepEqual(normalized.emojis, ['🤖', '⚡']);
     assert.equal(normalized.links.distance, 140);
 
     // morphProgress boundary values (null, 0, 1) and empty shapePath are valid
@@ -765,9 +808,11 @@ describe('ParticlePro Core Engine', () => {
     defaultNorm.colors.push('#deadbeef');
     defaultNorm.text.push('EXTRA');
     defaultNorm.morphSequence.push('EXTRA_SHAPE');
+    defaultNorm.emojis.push('🦄');
     assert.equal(defaults.colors.includes('#deadbeef'), false);
     assert.equal(defaults.text.includes('EXTRA'), false);
     assert.equal(defaults.morphSequence.includes('EXTRA_SHAPE'), false);
+    assert.equal(defaults.emojis.includes('🦄'), false);
   });
 
   it('survives 50 consecutive mount + configure + render + destroy cycles with zero listener, observer, or scheduler leaks and throws post-destroy', () => {
@@ -960,16 +1005,16 @@ describe('ParticlePro Core Engine', () => {
     pAllowed.destroy();
   });
 
-  it('draws all 16 shapes (including sword, arrow, hanzi, symbol with and without ctx.fillText), all 9 interaction modes, connect strokes, inter-particle links, and motion trails cleanly', () => {
-    assert.equal(shapes.length, 16, 'expected 16 built-in shapes');
-    for (const v12Shape of ['sword', 'arrow', 'hanzi', 'symbol']) {
-      assert.ok(shapes.includes(v12Shape), `shapes must include ${v12Shape}`);
+  it('draws all 17 shapes (including sword, arrow, hanzi, symbol, emoji with and without ctx.fillText), all 9 interaction modes, connect strokes, inter-particle links, and motion trails cleanly', () => {
+    assert.equal(shapes.length, 17, 'expected 17 built-in shapes');
+    for (const extraShape of ['sword', 'arrow', 'hanzi', 'symbol', 'emoji']) {
+      assert.ok(shapes.includes(extraShape), `shapes must include ${extraShape}`);
     }
     assert.equal(interactions.length, 9, 'expected 9 built-in interaction modes');
     assert.equal(blendModes.length, 4);
     assert.equal(renderers.length, 3);
 
-    // 1. All 16 shapes (with ctx.fillText available)
+    // 1. All 17 shapes (with ctx.fillText available)
     for (const shape of shapes) {
       const canvas = createCanvasMock(300, 200, { withFillText: true });
       const p = new Particles(canvas, {
@@ -988,7 +1033,7 @@ describe('ParticlePro Core Engine', () => {
           entry.op === 'fill' || entry.op === 'stroke' || entry.op === 'fillText'
       );
       assert.ok(drewPrimitive, `shape=${shape} must invoke fill, stroke, or fillText`);
-      if (shape === 'hanzi' || shape === 'symbol') {
+      if (shape === 'hanzi' || shape === 'symbol' || shape === 'emoji') {
         const textOps = canvas.drawLog.filter((entry) => entry.op === 'fillText');
         assert.ok(
           textOps.length > 0,
@@ -1002,8 +1047,8 @@ describe('ParticlePro Core Engine', () => {
       p.destroy();
     }
 
-    // 1b. v1.2.0 shapes ('sword', 'arrow', 'hanzi', 'symbol') without ctx.fillText
-    for (const shape of ['sword', 'arrow', 'hanzi', 'symbol']) {
+    // 1b. Glyph/custom shapes ('sword', 'arrow', 'hanzi', 'symbol', 'emoji') without ctx.fillText
+    for (const shape of ['sword', 'arrow', 'hanzi', 'symbol', 'emoji']) {
       const canvas = createCanvasMock(300, 200, { withFillText: false });
       const p = new Particles(canvas, {
         pattern: 'constellation',
@@ -2301,5 +2346,209 @@ describe('ParticlePro Core Engine', () => {
       pReduced.destroy();
     }
     env.motionMedia.matches = false;
+  });
+
+  it('v1.4.1 10 Creative Patterns & Custom Emoji: renders all 10 new patterns (including pointer active on spray-paint & agent-swarm and custom emojis on emoji-rain) with strictly finite coordinates and non-empty draw calls', () => {
+    const v141Specs = [
+      {
+        pattern: 'agent-swarm',
+        options: {
+          shape: 'arrow',
+          count: 48,
+          links: { enabled: true, distance: 120, opacity: 0.35, width: 1 },
+          interaction: 220,
+          interactionMode: 'attract',
+          interactionStrength: 1.5,
+        },
+        pointer: [200, 150],
+      },
+      {
+        pattern: 'jellyfish',
+        options: {
+          shape: 'glow',
+          count: 48,
+          glow: 6,
+        },
+      },
+      {
+        pattern: 'window-rain',
+        options: {
+          shape: 'circle',
+          count: 48,
+          trail: 0.35,
+        },
+      },
+      {
+        pattern: 'breathing-canvas',
+        options: {
+          shape: 'circle',
+          count: 48,
+        },
+      },
+      {
+        pattern: 'wave-3d',
+        options: {
+          shape: 'circle',
+          count: 64,
+          tiltX: 0.35,
+          rotation: 0.4,
+        },
+      },
+      {
+        pattern: 'particle-field-3d',
+        options: {
+          shape: 'circle',
+          count: 64,
+          tiltX: 0.25,
+          rotation: 0.35,
+        },
+      },
+      {
+        pattern: 'emoji-rain',
+        options: {
+          shape: 'emoji',
+          emojis: ['🤖', '⚡'],
+          count: 36,
+          size: 12,
+        },
+        expectCustomEmojis: ['🤖', '⚡'],
+      },
+      {
+        pattern: 'snake-game',
+        options: {
+          shape: 'square',
+          count: 48,
+        },
+      },
+      {
+        pattern: 'ink-brush',
+        options: {
+          shape: 'circle',
+          style: 'ink-wash',
+          count: 48,
+          trail: 0.4,
+        },
+      },
+      {
+        pattern: 'spray-paint',
+        options: {
+          shape: 'circle',
+          count: 60,
+          interaction: 240,
+          interactionMode: 'attract',
+          interactionStrength: 1.8,
+          trail: 0.6,
+        },
+        pointer: [180, 140],
+      },
+    ];
+
+    assert.equal(v141Specs.length, 10, 'must cover all 10 v1.4.1 patterns');
+
+    for (const spec of v141Specs) {
+      const canvas = createCanvasMock(400, 300, { withFillText: true });
+      const p = new Particles(canvas, {
+        pattern: spec.pattern,
+        seed: 42,
+        autoStart: false,
+        ...spec.options,
+      });
+
+      const snapshots = [];
+      for (const t of [0.25, 1.5, 3.25]) {
+        canvas.clearLog();
+        p.seek(t);
+        assertAllDrawArgsFinite(canvas.drawLog, `v1.4.1 ${spec.pattern} t=${t}`);
+        const drewPrimitive = canvas.drawLog.some(
+          (e) => e.op === 'fill' || e.op === 'stroke' || e.op === 'fillText'
+        );
+        assert.ok(
+          drewPrimitive,
+          `v1.4.1 ${spec.pattern} must emit non-empty draw calls at t=${t}`
+        );
+
+        if (spec.expectCustomEmojis) {
+          const textOps = canvas.drawLog.filter((e) => e.op === 'fillText');
+          assert.equal(
+            textOps.length,
+            spec.options.count,
+            `emoji-rain must emit fillText for all ${spec.options.count} particles at t=${t}`
+          );
+          const allowed = new Set(spec.expectCustomEmojis);
+          const seen = new Set();
+          for (const op of textOps) {
+            assert.ok(
+              allowed.has(op.args[0]),
+              `emoji-rain emitted unexpected glyph "${op.args[0]}", expected one of ${JSON.stringify(spec.expectCustomEmojis)}`
+            );
+            seen.add(op.args[0]);
+          }
+          assert.equal(
+            seen.size,
+            spec.expectCustomEmojis.length,
+            'emoji-rain must cycle through all provided custom emojis'
+          );
+        }
+
+        snapshots.push(JSON.stringify(canvas.drawLog));
+      }
+
+      assert.notEqual(
+        snapshots[0],
+        snapshots[1],
+        `v1.4.1 ${spec.pattern} must animate across time steps`
+      );
+
+      // Active pointer verification for interactive patterns (spray-paint & agent-swarm)
+      if (spec.pointer) {
+        p.setPointer(spec.pointer);
+        canvas.clearLog();
+        p.seek(2.1);
+        assertAllDrawArgsFinite(canvas.drawLog, `v1.4.1 ${spec.pattern} with active pointer`);
+        const drewWithPointer = canvas.drawLog.some(
+          (e) => e.op === 'fill' || e.op === 'stroke' || e.op === 'fillText'
+        );
+        assert.ok(
+          drewWithPointer,
+          `v1.4.1 ${spec.pattern} must emit non-empty draw calls with active pointer`
+        );
+
+        // Also advance live rAF ticks with pointer moving to verify stateful physics never yields NaN
+        p.start();
+        let ts = 100;
+        for (let step = 0; step < 4; step++) {
+          p.setPointer([spec.pointer[0] + step * 15, spec.pointer[1] - step * 8]);
+          canvas.clearLog();
+          env.flushRaf(ts);
+          assertAllDrawArgsFinite(
+            canvas.drawLog,
+            `v1.4.1 ${spec.pattern} live rAF pointer step=${step}`
+          );
+          ts += 20;
+        }
+        p.pause();
+      }
+
+      p.destroy();
+    }
+
+    // Verify emoji-rain gracefully falls back when ctx.fillText is absent
+    {
+      const fallbackCanvas = createCanvasMock(400, 300, { withFillText: false });
+      const pFallback = new Particles(fallbackCanvas, {
+        pattern: 'emoji-rain',
+        shape: 'emoji',
+        emojis: ['🤖', '⚡'],
+        count: 24,
+        seed: 42,
+        autoStart: false,
+      });
+      fallbackCanvas.clearLog();
+      pFallback.seek(1.0);
+      assertAllDrawArgsFinite(fallbackCanvas.drawLog, 'emoji-rain fallback (no fillText)');
+      assert.ok(fallbackCanvas.drawLog.some((e) => e.op === 'fill' || e.op === 'stroke'));
+      assert.equal(fallbackCanvas.drawLog.some((e) => e.op === 'fillText'), false);
+      pFallback.destroy();
+    }
   });
 });

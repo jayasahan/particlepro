@@ -69,6 +69,17 @@ export const patterns = Object.freeze([
   'svg-shape',
   'shape-3d',
   'shape-morph',
+  // Signature Creative & Interactive Patterns (v1.4.1)
+  'agent-swarm',
+  'jellyfish',
+  'window-rain',
+  'breathing-canvas',
+  'wave-3d',
+  'particle-field-3d',
+  'emoji-rain',
+  'snake-game',
+  'ink-brush',
+  'spray-paint',
 ] as const);
 
 export const designStyles = Object.freeze([
@@ -102,6 +113,7 @@ export const shapes = Object.freeze([
   'arrow',
   'hanzi',
   'symbol',
+  'emoji',
 ] as const satisfies readonly ParticleShape[]);
 
 export const interactions = Object.freeze([
@@ -156,6 +168,8 @@ const PATTERNS_3D = new Set<string>([
   'text-3d',
   'shape-3d',
   'shape-morph',
+  'wave-3d',
+  'particle-field-3d',
 ]);
 
 const DEFAULT_LINKS: Readonly<LinksOptions> = Object.freeze({
@@ -212,6 +226,7 @@ export const defaults: Readonly<NormalizedParticleOptions> = Object.freeze({
     'text:PRO',
   ]) as unknown as string[],
   morphProgress: null,
+  emojis: Object.freeze(['✨', '🚀', '🔥', '💫', '🎉', '💜']) as unknown as string[],
   autoStart: true,
 });
 
@@ -576,6 +591,24 @@ export function normalizeOptions(
       throw new RangeError('morphProgress must be null or between 0 and 1');
     }
   }
+
+  const rawEmojis = raw.emojis as unknown;
+  if (!Array.isArray(rawEmojis) || rawEmojis.length === 0) {
+    throw new TypeError(
+      'emojis must be a non-empty array of non-empty strings'
+    );
+  }
+  const normalizedEmojis: string[] = [];
+  for (let i = 0; i < rawEmojis.length; i++) {
+    const entry = rawEmojis[i];
+    if (typeof entry !== 'string' || !entry.trim()) {
+      throw new TypeError(
+        'emojis must be a non-empty array of non-empty strings'
+      );
+    }
+    normalizedEmojis.push(entry.trim());
+  }
+  raw.emojis = normalizedEmojis;
 
   for (let i = 0; i < NUMERIC_RANGES.length; i++) {
     const [key, min, max] = NUMERIC_RANGES[i]!;

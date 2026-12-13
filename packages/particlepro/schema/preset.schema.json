@@ -14,7 +14,7 @@
   "$defs": {
     "PatternName": {
       "type": "string",
-      "description": "Built-in motion kernel name (45 kernels across 2D ambient, dynamic/geometric, Chinese Donghua & Xianxia, 3D perspective, event bursts, particle typography/text fireworks, and 2D/3D custom shapes, SVG paths & extruded 3D letters).",
+      "description": "Built-in motion kernel name (55 kernels across 2D ambient, dynamic/geometric, Chinese Donghua & Xianxia, 3D perspective, event bursts, particle typography/text fireworks, 2D/3D custom shapes/SVG/extruded letters, and signature creative & interactive patterns).",
       "enum": [
         "snow",
         "rain",
@@ -60,7 +60,17 @@
         "text-3d",
         "svg-shape",
         "shape-3d",
-        "shape-morph"
+        "shape-morph",
+        "agent-swarm",
+        "jellyfish",
+        "window-rain",
+        "breathing-canvas",
+        "wave-3d",
+        "particle-field-3d",
+        "emoji-rain",
+        "snake-game",
+        "ink-brush",
+        "spray-paint"
       ]
     },
     "DesignStyle": {
@@ -82,7 +92,7 @@
     },
     "ParticleShape": {
       "type": "string",
-      "description": "Visual particle geometry drawn by Canvas 2D or WebGL2 renderers (16 shapes).",
+      "description": "Visual particle geometry drawn by Canvas 2D or WebGL2 renderers (17 shapes).",
       "enum": [
         "circle",
         "glow",
@@ -99,7 +109,8 @@
         "sword",
         "arrow",
         "hanzi",
-        "symbol"
+        "symbol",
+        "emoji"
       ]
     },
     "InteractionMode": {
@@ -511,6 +522,15 @@
               "type": "null"
             }
           ]
+        },
+        "emojis": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Custom emoji or Unicode glyph array used when shape is 'emoji' or pattern is 'emoji-rain'."
         },
         "autoStart": {
           "type": "boolean",

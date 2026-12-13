@@ -51,6 +51,17 @@ export type PatternName =
   | 'svg-shape'
   | 'shape-3d'
   | 'shape-morph'
+  // Signature Creative & Interactive Patterns (v1.4.1)
+  | 'agent-swarm'
+  | 'jellyfish'
+  | 'window-rain'
+  | 'breathing-canvas'
+  | 'wave-3d'
+  | 'particle-field-3d'
+  | 'emoji-rain'
+  | 'snake-game'
+  | 'ink-brush'
+  | 'spray-paint'
   | (string & {});
 
 export type ParticleShape =
@@ -69,7 +80,8 @@ export type ParticleShape =
   | 'sword'
   | 'arrow'
   | 'hanzi'
-  | 'symbol';
+  | 'symbol'
+  | 'emoji';
 
 export type InteractionMode =
   | 'none'
@@ -236,6 +248,8 @@ export interface ParticleOptions {
   morphSequence?: readonly string[];
   /** Optional manual/scroll-driven morph scrub in [0, 1] (null = automatic timer cycle). */
   morphProgress?: number | null;
+  /** Custom emoji or Unicode glyph array used when shape is 'emoji' or pattern is 'emoji-rain'. */
+  emojis?: readonly string[];
   /** Start animating immediately on construction. */
   autoStart?: boolean;
 }
@@ -284,6 +298,7 @@ export interface NormalizedParticleOptions {
   tiltX: number;
   morphSequence: string[];
   morphProgress: number | null;
+  emojis: string[];
   autoStart: boolean;
 }
 

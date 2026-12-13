@@ -15,6 +15,95 @@ import {
 const TAU = Math.PI * 2;
 const wrap = (n: number): number => ((n % 1) + 1) % 1;
 
+const SNAKE_GRID_COLS = 24;
+const SNAKE_GRID_ROWS = 16;
+
+interface SnakePath {
+  readonly pts: ReadonlyArray<readonly [number, number]>;
+  readonly cumLen: ReadonlyArray<number>;
+  readonly totalLen: number;
+}
+
+function buildSnakePath(
+  pts: ReadonlyArray<readonly [number, number]>
+): SnakePath {
+  const cumLen: number[] = [0];
+  let total = 0;
+  for (let i = 0; i < pts.length; i++) {
+    const [x0, y0] = pts[i]!;
+    const [x1, y1] = pts[(i + 1) % pts.length]!;
+    total += Math.abs(x1 - x0) + Math.abs(y1 - y0);
+    cumLen.push(total);
+  }
+  return { pts, cumLen, totalLen: total };
+}
+
+const SNAKE_PATHS: readonly SnakePath[] = [
+  buildSnakePath([
+    [2, 2],
+    [11, 2],
+    [11, 6],
+    [6, 6],
+    [6, 10],
+    [13, 10],
+    [13, 13],
+    [2, 13],
+  ]),
+  buildSnakePath([
+    [21, 2],
+    [13, 2],
+    [13, 7],
+    [18, 7],
+    [18, 11],
+    [11, 11],
+    [11, 14],
+    [21, 14],
+  ]),
+  buildSnakePath([
+    [4, 4],
+    [19, 4],
+    [19, 9],
+    [14, 9],
+    [14, 12],
+    [8, 12],
+    [8, 8],
+    [4, 8],
+  ]),
+  buildSnakePath([
+    [1, 1],
+    [22, 1],
+    [22, 6],
+    [17, 6],
+    [17, 13],
+    [22, 13],
+    [22, 14],
+    [1, 14],
+    [1, 9],
+    [5, 9],
+    [5, 5],
+    [1, 5],
+  ]),
+];
+
+function sampleSnakePath(path: SnakePath, dist: number): [number, number] {
+  const total = path.totalLen;
+  const s = ((dist % total) + total) % total;
+  const pts = path.pts;
+  const cum = path.cumLen;
+  for (let i = 0; i < pts.length; i++) {
+    const start = cum[i]!;
+    const end = cum[i + 1]!;
+    if (s <= end || i === pts.length - 1) {
+      const segLen = Math.max(1e-6, end - start);
+      const frac = Math.max(0, Math.min(1, (s - start) / segLen));
+      const [x0, y0] = pts[i]!;
+      const [x1, y1] = pts[(i + 1) % pts.length]!;
+      return [x0 + (x1 - x0) * frac, y0 + (y1 - y0) * frac];
+    }
+  }
+  return [pts[0]![0], pts[0]![1]];
+}
+
 interface RegisteredPattern {
   kernel: PatternKernel;
   is3d: boolean;
@@ -691,6 +780,205 @@ function builtinPosition(
         y = (ay + (by - ay) * ease) * spread;
         z = (az + (bz - az) * ease) * spread;
       }
+      break;
+    }
+
+    // ── Signature Creative & Interactive Patterns (v1.4.1) ────────
+    case 'agent-swarm': {
+      const squad = Math.min(3, Math.floor(Math.max(0, p.c) * 4));
+      const squadPhase = squad * 1.5707963;
+      const freqX = 0.42 + squad * 0.07;
+      const freqY = 0.64 + ((squad + 1) % 3) * 0.11;
+      const trailDelay = (p.a - 0.5) * 0.85;
+      const st = t - trailDelay;
+      const leadX =
+        (Math.sin(st * freqX + squadPhase) * 0.62 +
+          Math.cos(st * (freqX * 0.5) - squadPhase * 0.7) * 0.18) *
+        spread;
+      const leadY =
+        (Math.sin(st * freqY + squadPhase * 1.3) * 0.52 +
+          Math.sin(st * (freqY * 0.5) + squad * 2.1) * 0.16) *
+        spread;
+      const bankAng = a + t * (1.1 + d * 0.45) + squad;
+      const flockR = (0.045 + Math.sqrt(Math.max(0, p.b)) * 0.13) * spread;
+      const bankWave = Math.sin(t * 1.6 + phase + squad) * 0.035 * spread;
+      x = leadX + Math.cos(bankAng) * flockR + bankWave;
+      y =
+        leadY +
+        Math.sin(bankAng) * flockR * 0.78 +
+        Math.cos(t * 1.3 + a) * 0.025 * spread +
+        g * 0.06;
+      break;
+    }
+    case 'jellyfish': {
+      const pulse = 0.5 + 0.5 * Math.sin(t * 1.9 + d * 0.15);
+      const swimBob = Math.sin(t * 1.9 - 0.65) * 0.065 * spread;
+      const driftX = Math.sin(t * 0.45) * 0.09 * spread;
+      if (p.c < 0.48) {
+        const layerR = 0.25 + 0.75 * Math.sqrt(Math.max(0, p.b));
+        const rBell = (0.36 + pulse * 0.11) * layerR * spread;
+        const domeH = (1.12 - pulse * 0.24) * layerR * spread;
+        const phi = p.a * Math.PI;
+        x = driftX + Math.cos(phi) * rBell;
+        y = -0.35 - Math.sin(phi) * 0.32 * domeH + swimBob + g * 0.05;
+      } else {
+        const tentFrac = (p.c - 0.48) / 0.52;
+        const tentIdx = Math.min(6, Math.floor(Math.max(0, tentFrac) * 7));
+        const baseSpread = (tentIdx / 6 - 0.5) * 2;
+        const baseX = driftX + baseSpread * (0.28 + pulse * 0.08) * spread;
+        const tentacleT = Math.max(0, Math.min(1, p.b));
+        const rimY = -0.35 + swimBob + Math.abs(baseSpread) * 0.03 * spread;
+        const waveAmp = (0.04 + tentacleT * 0.12) * spread;
+        x =
+          baseX +
+          Math.sin(tentacleT * 5 - t * 2.8 + tentIdx) * waveAmp +
+          (p.a - 0.5) * 0.018 * spread;
+        y = rimY + tentacleT * 0.95 * spread + g * 0.06 * tentacleT;
+      }
+      break;
+    }
+    case 'window-rain': {
+      if (p.c < 0.65) {
+        const creep = t * (0.002 + d * 0.003);
+        x = (p.a * 1.92 - 0.96 + Math.sin(t * 0.18 + phase) * 0.004) * spread;
+        y = (wrap(p.b + creep) * 1.92 - 0.96) * spread;
+      } else {
+        const dropSpeed = 0.09 + d * 0.13 + Math.max(0, g) * 0.06;
+        const surge = t * dropSpeed + Math.sin(t * 2.4 + p.c * 14) * 0.08;
+        const yNorm = wrap(p.b + surge);
+        const zigZag =
+          Math.sin(yNorm * 18 + p.c * 23) * 0.016 +
+          Math.cos(yNorm * 31 + phase) * 0.008;
+        x = (p.a * 1.92 - 0.96 + zigZag) * spread;
+        y = (yNorm * 2 - 1) * spread;
+      }
+      break;
+    }
+    case 'breathing-canvas': {
+      const breath = 0.5 - 0.5 * Math.cos(t * (Math.PI / 4));
+      const expand = 0.58 + breath * 0.44;
+      const ringIdx = Math.min(6, Math.floor(Math.max(0, p.b) * 7));
+      const ringBase = (ringIdx + 0.6 + (p.c - 0.5) * 0.35) / 7.5;
+      const theta =
+        a + ringIdx * 2.39996323 + t * 0.045 * (ringIdx % 2 === 0 ? 1 : -1);
+      const rad = ringBase * expand * spread;
+      const gentleRipple =
+        Math.sin(ringBase * 6 - t * (Math.PI / 4)) * 0.018 * spread;
+      x = Math.cos(theta) * (rad + gentleRipple);
+      y = Math.sin(theta) * (rad + gentleRipple) + g * 0.04;
+      break;
+    }
+    case 'wave-3d': {
+      const u = p.a * 2 - 1;
+      const rows = 18;
+      const row = Math.min(rows - 1, Math.floor(Math.max(0, p.b) * rows));
+      const v = (row / (rows - 1)) * 2 - 1;
+      x = u * spread;
+      z = v * spread;
+      y =
+        (0.24 *
+          Math.sin(u * 4.2 + t * 1.35) *
+          Math.cos(v * 3.1 - t * 0.85) +
+          0.12 * Math.sin((u + v) * 5.0 - t * 1.8)) *
+          spread +
+        g * 0.1;
+      break;
+    }
+    case 'particle-field-3d': {
+      const bx = p.a * 2 - 1;
+      const by = p.b * 2 - 1;
+      const bz = p.c * 2 - 1;
+      const dx =
+        Math.sin(t * (0.24 + d * 0.12) + by * 2.1 + phase) * 0.14 +
+        Math.cos(t * 0.16 + bz * 1.8) * 0.06;
+      const dy =
+        Math.cos(t * (0.21 + p.a * 0.11) + bz * 2.0 + p.c * TAU) * 0.14 +
+        Math.sin(t * 0.14 + bx * 1.7) * 0.06 +
+        g * 0.08;
+      const dz =
+        Math.sin(t * (0.19 + p.b * 0.12) + bx * 2.2 + d * TAU) * 0.16;
+      x = (bx * 0.92 + dx) * spread;
+      y = (by * 0.92 + dy) * spread;
+      z = (bz * 0.92 + dz) * spread;
+      break;
+    }
+    case 'emoji-rain': {
+      x = (wrap(p.a + Math.sin(t * 0.9 + p.c * 8) * 0.05) * 2 - 1) * spread;
+      y = (wrap(p.b + t * (0.14 + d * 0.16 + g * 0.05)) * 2 - 1) * spread;
+      break;
+    }
+    case 'snake-game': {
+      if (p.c >= 0.94) {
+        const epoch = Math.floor(t * 0.35 + d * 7);
+        const fx = ((((Math.floor(p.a * 22) + epoch * 7) % 22) + 22) % 22) + 1;
+        const fy = ((((Math.floor(p.b * 14) + epoch * 5) % 14) + 14) % 14) + 1;
+        x = (((fx + 0.5) / SNAKE_GRID_COLS) * 2 - 1) * spread;
+        y = (((fy + 0.5) / SNAKE_GRID_ROWS) * 2 - 1) * spread;
+      } else {
+        const snakeId = Math.min(3, Math.floor(Math.max(0, p.a) * 4));
+        const path = SNAKE_PATHS[snakeId]!;
+        const speedCells = 4.2 + snakeId * 0.55;
+        const segOffset = p.b < 0.065 ? 0 : Math.floor(p.b * 16) * 0.85;
+        const dist = t * speedCells + snakeId * 13 - segOffset;
+        const [gx, gy] = sampleSnakePath(path, dist);
+        x = (((gx + 0.5) / SNAKE_GRID_COLS) * 2 - 1) * spread;
+        y = (((gy + 0.5) / SNAKE_GRID_ROWS) * 2 - 1) * spread;
+      }
+      break;
+    }
+    case 'ink-brush': {
+      const strokeId = Math.min(4, Math.floor(Math.max(0, p.c) * 5));
+      const u = wrap(p.a + t * (0.13 + strokeId * 0.02));
+      const s = u * 2 - 1;
+      const baseAngle =
+        -0.32 + strokeId * 0.24 + Math.sin(t * 0.18 + strokeId * 1.4) * 0.12;
+      const curveAmp = 0.22 + (strokeId % 3) * 0.09;
+      const localX = s * 0.88;
+      const localY =
+        (strokeId - 2) * 0.24 +
+        Math.sin(s * Math.PI * 1.15 + strokeId * 1.2 + t * 0.35) * curveAmp +
+        Math.cos(s * Math.PI * 2.1 - strokeId) * 0.06;
+      const cosB = Math.cos(baseAngle);
+      const sinB = Math.sin(baseAngle);
+      const cx = localX * cosB - localY * sinB;
+      const cy = localX * sinB + localY * cosB;
+      const taper = Math.sin(u * Math.PI);
+      const isSplatter = d > 0.88;
+      const bristleOffset = isSplatter
+        ? (p.b - 0.5) * 0.28 * (0.4 + taper)
+        : (p.b - 0.5) * 2 * taper * 0.075;
+      const nx = -sinB;
+      const ny = cosB;
+      x =
+        (cx + nx * bristleOffset + (isSplatter ? Math.cos(phase) * 0.04 : 0)) *
+        spread;
+      y =
+        (cy + ny * bristleOffset + (isSplatter ? Math.sin(phase) * 0.04 : 0)) *
+          spread +
+        g * 0.05;
+      break;
+    }
+    case 'spray-paint': {
+      const nozzlePhase = t * 0.65 - p.a * 1.8;
+      const nozzleX =
+        (Math.sin(nozzlePhase) * 0.62 + Math.cos(nozzlePhase * 0.5) * 0.16) *
+        spread;
+      const nozzleY =
+        (Math.sin(nozzlePhase * 1.5 + 0.6) * 0.42 +
+          Math.cos(nozzlePhase * 0.75) * 0.12) *
+        spread;
+      const u1 = Math.max(0.002, Math.min(0.998, p.b));
+      const gaussR = Math.min(2.8, Math.sqrt(-2 * Math.log(u1))) * 0.085 * spread;
+      const scatterAng = p.c * TAU + phase * 0.25;
+      const isDrip = d > 0.86;
+      const dripAge = isDrip ? wrap(p.a + t * (0.06 + (d - 0.86) * 0.4)) : 0;
+      const dripY = isDrip ? dripAge * 0.42 * spread : 0;
+      x = nozzleX + Math.cos(scatterAng) * gaussR * (isDrip ? 0.35 : 1);
+      y =
+        nozzleY +
+        Math.sin(scatterAng) * gaussR * (isDrip ? 0.35 : 1) +
+        dripY +
+        g * 0.08;
       break;
     }
 

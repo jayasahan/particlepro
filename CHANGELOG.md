@@ -4,6 +4,34 @@ All notable changes to **ParticlePro** (`particlepro`) are documented in this fi
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.1] - 2026-12-14
+
+Final polished **v1.4** release — introducing **10 signature creative & interactive patterns** (`agent-swarm`, `jellyfish`, `window-rain`, `breathing-canvas`, `wave-3d`, `particle-field-3d`, `emoji-rain`, `snake-game`, `ink-brush`, `spray-paint` for **55 built-in patterns**), native **custom `emoji` particles** (`shape: 'emoji'` for **17 built-in shapes** + `emojis` option and `<particle-pro emojis="...">` / `data-particles-emojis`), and **16 new curated presets** folded cleanly into existing categories (**304 total presets across 13 categories**).
+
+### Added
+
+- **10 New Signature Creative & Interactive Motion Kernels (55 built-in patterns)**:
+  - `agent-swarm`: Autonomous multi-agent swarm nodes with coordinated boids-style flocking, orbital steering, and constellation links (`agent-swarm-network`).
+  - `jellyfish`: Pulsing bioluminescent jellyfish bells with trailing undulating tentacles drifting through deep-water currents (`bioluminescent-jellyfish`).
+  - `window-rain`: Atmospheric raindrops beading, condensing, and sliding down glass panes (`window-raindrops-glass`).
+  - `breathing-canvas`: Meditative rhythmic inhale/exhale radial pulse field crafted for wellness, focus, and calm ambient interfaces (`calm-breathing-canvas`).
+  - `wave-3d`: True perspective-projected rolling 3D ocean and terrain particle wave mesh (`ocean-wave-3d`).
+  - `particle-field-3d`: Immersive spatial 3D volumetric depth-layered particle field (`spatial-field-3d`).
+  - `emoji-rain`: Cascading customizable emoji and Unicode glyph rain powered by the `emojis` option (`custom-emoji-party`).
+  - `snake-game`: Autonomous retro arcade snake gliding, turning, and pursuing targets across a luminous dot grid (`retro-snake-arena`).
+  - `ink-brush`: Expressive *Xieyi* painterly ink-brush ribbon strokes with calligraphic momentum and organic flow (`xieyi-ink-brush-scroll`).
+  - `spray-paint`: Interactive aerosol spray-can mist and splatter clouds that react dynamically to pointer motion (`interactive-spray-can`).
+- **Custom Emoji Particles (`shape: 'emoji'` & `emojis` Option — 17 Built-In Shapes)**:
+  - Added `'emoji'` to `ParticleShape` (bringing total shapes from 16 to **17**) and `emojis?: readonly string[]` to `ParticleOptions` so any pattern or one-shot burst (e.g., `emoji-rain`, `confetti`, `Particles.burst(...)`) can render custom emoji or Unicode glyph palettes such as `emojis: ['🚀', '✨', '🔥']`.
+- **Declarative HTML & Web Component Emoji Attributes**:
+  - Added `emojis="..."` on `<particle-pro>` and `data-particles-emojis="..."` for zero-JS HTML integration.
+- **16 New Curated Presets Across Existing Categories (304 total across 13 categories)**:
+  - Added 16 new light- and dark-ready presets seamlessly into existing categories (no category bloat), including `agent-swarm-network`, `bioluminescent-jellyfish`, `window-raindrops-glass`, `calm-breathing-canvas`, `ocean-wave-3d`, `spatial-field-3d`, `custom-emoji-party`, `emoji-reaction-burst`, `retro-snake-arena`, `xieyi-ink-brush-scroll`, and `interactive-spray-can`.
+
+### Changed
+
+- **Updated Documentation, Roadmap & AI Agent Skill (`SKILL.md`)**: Documented all 55 patterns, 17 shapes (including `emoji`), the `emojis` option and declarative HTML attributes, 304 curated presets across 13 categories, and refined the `v1.5.0` roadmap focus to **Image & Logo Color-Sampled Particle Clouds, Custom Sprite Atlases & Community Preset Packs**.
+
 ## [1.4.0] - 2026-12-14
 
 Introduces **2D/3D Custom Shapes, SVG Paths & 3D Extruded Letters** — adding a **zero-DOM pure-math SVG `<path>` parser**, **16 built-in 2D vector & 3D parametric targets** (`BuiltinShapeTarget`), **4 new dimensional shape & morphing kernels** (`text-3d`, `svg-shape`, `shape-3d`, `shape-morph` for **45 built-in patterns**), **7 new options** including scroll-scrubbable `morphProgress`, **24 new curated presets** in the `shapes-3d` category (**288 total across 13 categories**), a Studio 3D/SVG/Morph bar, and a Technical SEO/GEO upgrade.
@@ -125,6 +153,7 @@ Initial prototype released as Ukussa Particles:
 - Live `configure()`, automatic `ResizeObserver` sizing, `prefers-reduced-motion` support, and deterministic `destroy()` cleanup.
 - Interactive demo playground, Node tests, and initial publishing guide.
 
+[1.4.1]: https://github.com/jayasahan/particlepro/releases/tag/v1.4.1
 [1.4.0]: https://github.com/jayasahan/particlepro/releases/tag/v1.4.0
 [1.3.0]: https://github.com/jayasahan/particlepro/releases/tag/v1.3.0
 [1.2.0]: https://github.com/jayasahan/particlepro/releases/tag/v1.2.0

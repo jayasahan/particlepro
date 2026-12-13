@@ -1,0 +1,10 @@
+export { createRng } from './prng';
+export { resolveColor, resolvePalette } from './colors';
+export { Scheduler, scheduler } from './scheduler';
+export { registerPattern, getPattern, hasCustomPattern, isCustom3dPattern, position, } from './patterns';
+export { patterns, designStyles, shapes, interactions, blendModes, renderers, textModes, defaults, is3dPattern, registerPreset, registerPresets, getPreset, listRegisteredPresets, normalizeOptions, } from './options';
+export { Canvas2DRenderer, drawParticleShape } from './canvas2d';
+export { Particles, attachParticles, registerRenderer, getRendererFactory, } from './engine';
+export { sampleTextPoints, clearTextSampleCache, } from './text-sampler';
+export { builtinShapeTargets, shapeModes, parseSvgPathToPolylines, sampleSvgPathPoints, sampleShapeTargetPoints, sampleText3DPoints, sampleMorphTarget, clearShapeSampleCache, } from './shape-sampler';
+export { triggerBurst, triggerTextBurst, } from './attach';

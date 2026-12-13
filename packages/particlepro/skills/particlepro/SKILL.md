@@ -1,11 +1,11 @@
 ---
 name: particlepro
-description: Add, customize, or audit UI particle effects on any web element, layer, or stack using ParticlePro (`particlepro`). Activate when the user asks for hero backgrounds (light or dark), 2D/3D Custom Shapes, SVG Paths, 3D Extruded Letters & scroll-scrubbable shape morphing (`text-3d`, `svg-shape`, `shape-3d`, `shape-morph`, `shapePath`, `shapeTarget`, `morphSequence`, `morphProgress`), Particle Typography & Text Fireworks (`text`, `text-fireworks`, `text-morph`, `text-wave`, `Particles.burstText()`, `useParticleTextBurst()`), Design Language particle aesthetics (Swiss Brutalist, Liquid Glass, Plushy 3D, Pencil Sketch, Ink Blueprint, Halftone, Editorial Pastel, Modern Fluid, Duotone, Ink Wash / Shuimo), Chinese Donghua Xianxia effects (flying swords / Wan Jian Gui Zong, spirit arrows, Bagua sword array, Hanzi talisman calligraphy), Matrix binary & cyber code rain, fluid rings, hover/click sparkles, confetti bursts, 3D starfields/galaxies, weather overlays, card border glows, WebGL2 particle scenes, or pastes a ParticlePro Studio "Copy for AI Agent" JSON payload into React, Next.js, Vue, Nuxt, Svelte, SvelteKit, Astro, plain HTML, Django, Laravel, Rails, or WordPress.
+description: Add, customize, or audit UI particle effects on any web element, layer, or stack using ParticlePro (`particlepro`). Activate when the user asks for hero backgrounds (light or dark), Signature Creative & Interactive Patterns (`agent-swarm`, `jellyfish`, `window-rain`, `breathing-canvas`, `wave-3d`, `particle-field-3d`, `emoji-rain`, `snake-game`, `ink-brush`, `spray-paint`), custom `emoji` particles (`shape: 'emoji'`, `emojis`), 2D/3D Custom Shapes, SVG Paths, 3D Extruded Letters & scroll-scrubbable shape morphing (`text-3d`, `svg-shape`, `shape-3d`, `shape-morph`, `shapePath`, `shapeTarget`, `morphSequence`, `morphProgress`), Particle Typography & Text Fireworks (`text`, `text-fireworks`, `text-morph`, `text-wave`, `Particles.burstText()`, `useParticleTextBurst()`), Design Language particle aesthetics (Swiss Brutalist, Liquid Glass, Plushy 3D, Pencil Sketch, Ink Blueprint, Halftone, Editorial Pastel, Modern Fluid, Duotone, Ink Wash / Shuimo), Chinese Donghua Xianxia effects (flying swords / Wan Jian Gui Zong, spirit arrows, Bagua sword array, Hanzi talisman calligraphy), Matrix binary & cyber code rain, fluid rings, hover/click sparkles, confetti bursts, 3D starfields/galaxies, weather overlays, card border glows, WebGL2 particle scenes, or pastes a ParticlePro Studio "Copy for AI Agent" JSON payload into React, Next.js, Vue, Nuxt, Svelte, SvelteKit, Astro, plain HTML, Django, Laravel, Rails, or WordPress.
 ---
 
 # ParticlePro (`particlepro`) — AI Coding Agent Skill
 
-ParticlePro is a zero-dependency, SSR-safe UI particle effects engine that attaches to **any DOM element** on **any stacking layer** across **any web stack** (Canvas 2D + opt-in WebGL2, **45 motion kernels**, **11 Design Languages**, **16 shapes**, **288 presets across 13 categories**).
+ParticlePro is a zero-dependency, SSR-safe UI particle effects engine that attaches to **any DOM element** on **any stacking layer** across **any web stack** (Canvas 2D + opt-in WebGL2, **55 motion kernels**, **11 Design Languages**, **17 shapes** including custom `emoji`, **304 presets across 13 categories**).
 
 For full copy-paste recipes (Next.js App Router, React, Vue 3, Svelte 4/5, Astro, Plain HTML, Django, Laravel, Rails, WordPress, WebGL2), read [references/integration-recipes.md](references/integration-recipes.md).
 
@@ -20,7 +20,7 @@ Match the host project's stack — do not introduce a bundler into a plain HTML 
 | JS/TS bundler (Vite, Next, Nuxt, SvelteKit, Astro) | `npm install particlepro` | `particlepro`, `particlepro/presets`, `particlepro/react`, `particlepro/vue`, `particlepro/svelte`, `particlepro/webgl`, `particlepro/elements` |
 | Plain HTML / Django / Laravel / Rails / WordPress | 1-line CDN `<script>` (pin major/exact version) | `https://cdn.jsdelivr.net/npm/particlepro@1/dist/browser.global.js` (or `https://unpkg.com/particlepro@1/dist/browser.global.js`) |
 
-The browser bundle (`particlepro/browser` / `browser.global.js`) auto-registers all 288 presets, WebGL2 support, `<particle-pro>`, and `data-particles` on `DOMContentLoaded`.
+The browser bundle (`particlepro/browser` / `browser.global.js`) auto-registers all 304 presets, WebGL2 support, `<particle-pro>`, and `data-particles` on `DOMContentLoaded`.
 
 ---
 
@@ -44,7 +44,17 @@ ParticlePro's `style` option (`DesignStyle`) switches the particle renderer betw
 | `'halftone'` | Vintage print Ben-Day dot screen shading | Creative agencies, posters & zine layouts |
 | `'ink-wash'` | Traditional *Shuimo* (水墨画) sumi-ink wash & calligraphic diffusion | Light rice-paper art sites, Donghua/Xianxia & poetic editorial themes |
 
-### Motion Kernels for Modern UI, 2D/3D Custom Shapes, Particle Typography, Donghua Xianxia & Matrix Code
+### Motion Kernels for Creative/Interactive UI, 2D/3D Custom Shapes, Particle Typography, Donghua Xianxia & Matrix Code
+- **`pattern: 'agent-swarm'`**: Autonomous multi-agent swarm nodes with coordinated steering and constellation mesh links (`agent-swarm-network`).
+- **`pattern: 'jellyfish'`**: Pulsing bioluminescent jellyfish bells with trailing undulating tentacles (`bioluminescent-jellyfish`).
+- **`pattern: 'window-rain'`**: Realistic condensation and sliding raindrop beads streaking down glass panes (`window-raindrops-glass`).
+- **`pattern: 'breathing-canvas'`**: Meditative rhythmic inhale/exhale radial pulse field tuned for calm, wellness, and focus UIs (`calm-breathing-canvas`).
+- **`pattern: 'wave-3d'`**: Perspective-projected rolling 3D ocean/terrain particle mesh wave (`ocean-wave-3d`).
+- **`pattern: 'particle-field-3d'`**: Immersive spatial 3D volumetric depth-layered particle field (`spatial-field-3d`).
+- **`pattern: 'emoji-rain'`**: Cascading customizable emoji & Unicode glyph stream powered by `shape: 'emoji'` and `emojis` (`custom-emoji-party`).
+- **`pattern: 'snake-game'`**: Autonomous retro arcade snake gliding, turning, and chasing targets across a dot grid (`retro-snake-arena`).
+- **`pattern: 'ink-brush'`**: Expressive *Xieyi* painterly calligraphic ink-brush ribbon strokes (`xieyi-ink-brush-scroll`).
+- **`pattern: 'spray-paint'`**: Interactive aerosol spray-can mist and splatter clouds reacting to pointer motion (`interactive-spray-can`).
 - **`pattern: 'text-3d'`**: Depth-extruded rotating 3D particle letters (`textDepth`, `tiltX`, `rotation`) with perspective camera projection across all 11 Design Languages.
 - **`pattern: 'svg-shape'`**: Zero-DOM pure-math SVG `<path d="...">` and 2D silhouette sampler (SSR/Node-safe). Renders any of the 8 built-in 2D vector targets (`shapeTarget`) or an arbitrary inline SVG path (`shapePath`) in `'outline'` or `'fill'` mode (`shapeMode`).
 - **`pattern: 'shape-3d'`**: Rotating 3D parametric geometric sculptures (`torus-knot`, `mobius`, `icosahedron`, `octahedron`, `pyramid`, `astrolabe`, `hyperboloid`, `fibonacci-shell`) with configurable spin (`rotation`) and X-axis pitch tilt (`tiltX`).
@@ -82,6 +92,14 @@ ParticlePro's `style` option (`DesignStyle`) switches the particle renderer betw
   ```
 - Discover presets programmatically with `searchPresets(query)`, `getPresetsByCategory(category)`, or `getPreset(id)` from `particlepro/presets`.
 - Preset categories (`PresetCategory`, 13 total): `design-languages`, `shapes-3d`, `typography-text`, `donghua-xianxia`, `matrix-code`, `ambient`, `cosmic-3d`, `weather`, `ui-bursts`, `geometric-cyber`, `organic-fluid`, `festive`, `cursor-scroll`.
+- **High-signal Signature Creative, Interactive & Emoji starter presets** (v1.4.1 — 16 new presets folded cleanly across existing categories):
+  - AI & Multi-Agent Network: `agent-swarm-network` (`agent-swarm`)
+  - Bioluminescent Organic Fluid: `bioluminescent-jellyfish` (`jellyfish`)
+  - Atmospheric Glass Weather: `window-raindrops-glass` (`window-rain`)
+  - Meditative / Wellness Ambient: `calm-breathing-canvas` (`breathing-canvas`)
+  - Perspective 3D Spatial Fields & Waves: `ocean-wave-3d` (`wave-3d`), `spatial-field-3d` (`particle-field-3d`)
+  - Custom Emoji Streams & Reaction Bursts: `custom-emoji-party` (`emoji-rain` + `shape: 'emoji'`), `emoji-reaction-burst` (`shape: 'emoji'` burst)
+  - Retro Arcade & Interactive Art: `retro-snake-arena` (`snake-game`), `xieyi-ink-brush-scroll` (`ink-brush` + `ink-wash`), `interactive-spray-can` (`spray-paint`)
 - **High-signal 2D/3D Custom Shapes, SVG Paths & Morphing starter presets** (`shapes-3d` — 24 presets):
   - 3D Extruded Typography: `text3d-swiss-monolith` (`text-3d` + `swiss-brutalist`)
   - 3D Parametric Sculpture: `sculpture-torus-knot` (`shape-3d` + `torus-knot`)
@@ -175,7 +193,7 @@ Particles.attach(ctaButton, {
 
 ---
 
-## 5. One-Shot Bursts, Particle Typography & 2D/3D Custom Shapes (`Particles.burst`, `Particles.burstText`, SVG/3D/Morph)
+## 5. One-Shot Bursts, Custom Emoji Particles, Particle Typography & 2D/3D Custom Shapes (`Particles.burst`, `emojis`, `Particles.burstText`, SVG/3D/Morph)
 
 ### One-Shot Click & Celebration Bursts (`Particles.burst`)
 
@@ -201,6 +219,51 @@ Particles.burst({ x: 420, y: 260 }, {
   count: 28,
   duration: 850,
 });
+```
+
+### Custom Emoji Particles (`shape: 'emoji'` & `emojis` Option)
+
+Use `shape: 'emoji'` (17th built-in `ParticleShape`) together with `emojis: readonly string[]` on **any** pattern (`emoji-rain`, `confetti`, `fountain`, `bubbles`, `burst`, etc.) or one-shot `Particles.burst()` reaction:
+
+```ts
+// Continuous custom emoji rain
+Particles.attach('#party-banner', {
+  pattern: 'emoji-rain',
+  shape: 'emoji',
+  emojis: ['🚀', '✨', '🔥'],
+  count: 42,
+  layer: 'foreground',
+  trigger: 'visible',
+  background: 'transparent',
+});
+
+// One-shot custom emoji reaction burst from a button
+Particles.burst('#react-btn', {
+  preset: 'emoji-reaction-burst',
+  shape: 'emoji',
+  emojis: ['🚀', '✨', '🔥'],
+  count: 28,
+  duration: 1200,
+});
+```
+
+In **Zero-JS HTML / Web Components** (`emojis` on `<particle-pro>` and `data-particles-emojis` on any element):
+
+```html
+<particle-pro
+  pattern="emoji-rain"
+  shape="emoji"
+  emojis="🚀, ✨, 🔥"
+  count="40"
+  layer="background"
+></particle-pro>
+
+<section
+  data-particles="custom-emoji-party"
+  data-particles-shape="emoji"
+  data-particles-emojis="🚀, ✨, 🔥"
+  data-particles-layer="background"
+></section>
 ```
 
 ### Particle Typography & One-Shot Text Fireworks (`Particles.burstText` & `useParticleTextBurst`)
@@ -463,7 +526,7 @@ Follow this exact workflow when you receive a Studio JSON payload:
 
 ## 10. Complete Options Quick Reference (`ParticleOptions`)
 
-- **45 Patterns**:
+- **55 Patterns**:
   - 2D Ambient/Weather (11): `snow`, `rain`, `fireflies`, `confetti`, `dust`, `bubbles`, `petals`, `embers`, `aurora`, `fog`, `pastel-orbs`
   - 2D Dynamic/Geometric (10): `wave`, `vortex`, `fountain`, `constellation`, `flowfield`, `matrix`, `matrix-rain`, `ripples`, `border-orbit`, `fluid-ring`
   - Chinese Donghua & Xianxia (4): `flying-swords`, `spirit-arrows`, `bagua-array`, `hanzi-stream`
@@ -471,9 +534,10 @@ Follow this exact workflow when you receive a Studio JSON payload:
   - Event/Burst (4): `burst`, `fireworks`, `sparkle-pop`, `shockwave`
   - Particle Typography & Text Fireworks (4): `text`, `text-fireworks`, `text-morph`, `text-wave`
   - 2D/3D Custom Shapes, SVG Paths & 3D Extruded Letters (4): `text-3d`, `svg-shape`, `shape-3d`, `shape-morph`
+  - Signature Creative & Interactive Patterns (10): `agent-swarm`, `jellyfish`, `window-rain`, `breathing-canvas`, `wave-3d`, `particle-field-3d`, `emoji-rain`, `snake-game`, `ink-brush`, `spray-paint`
 - **16 Built-In Shape Targets (`BuiltinShapeTarget`)**: `infinity`, `lotus`, `lightning`, `crown`, `shield`, `rocket`, `heart-vector`, `star-burst` (2D vectors); `torus-knot`, `mobius`, `icosahedron`, `octahedron`, `pyramid`, `astrolabe`, `hyperboloid`, `fibonacci-shell` (3D parametric sculptures)
 - **11 Design Languages (`style`)**: `default`, `modern-fluid`, `swiss-brutalist`, `editorial-pastel`, `duotone`, `liquid-glass`, `plushy`, `pencil-sketch`, `ink-blueprint`, `halftone`, `ink-wash`
-- **16 Shapes**: `circle`, `glow`, `ring`, `star`, `diamond`, `square`, `triangle`, `hex`, `streak`, `confetti`, `spark`, `heart`, `sword`, `arrow`, `hanzi`, `symbol`
+- **17 Shapes**: `circle`, `glow`, `ring`, `star`, `diamond`, `square`, `triangle`, `hex`, `streak`, `confetti`, `spark`, `heart`, `sword`, `arrow`, `hanzi`, `symbol`, `emoji`
 - **9 Interaction Modes**: `none`, `repel`, `attract`, `connect`, `vortex`, `orbit`, `bubble`, `pulse`, `scatter`
 - **4 Blend Modes**: `source-over`, `lighter`, `screen`, `multiply`
-- **Key Controls**: `preset`, `pattern`, `style`, `shape`, `count` (`0..50000`), `speed` (`0..20`), `size` (`0.1..100`), `sizeVariation` (`0..1`), `opacity` (`0..1`), `colors`, `background`, `glow` (`0..30`), `trail` (`0..0.95`), `links` (`boolean | { enabled, distance, opacity, width }`), `gravity` (`-2..2`), `turbulence` (`0..3`), `spread` (`0.1..5`), `rotation` (`-10..10`), `perspective` (`100..5000`), `interaction` (`0..500`), `interactionStrength` (`0..5`), `pixelRatio` (`0.5..4`), `seed` (`number | null`), `respectReducedMotion`, `autoPauseOffscreen`, `adaptiveFps`, `maxFps` (`15..240`), `renderer` (`'canvas2d' | 'webgl' | 'auto'`), `text` (`string | string[]`), `textFont`, `textWeight`, `textMode` (`'fill' | 'outline'`), `textSpring` (`0.02..0.5`), `textInterval` (`1..20`), `shapeTarget` (`BuiltinShapeTarget`), `shapePath` (`string`), `shapeMode` (`'fill' | 'outline'`), `textDepth` (`0.05..1.5`), `tiltX` (`-1.5..1.5`), `morphSequence` (`readonly string[]`), `morphProgress` (`number | null` in `0..1`), `autoStart`.
+- **Key Controls**: `preset`, `pattern`, `style`, `shape`, `emojis` (`readonly string[]`), `count` (`0..50000`), `speed` (`0..20`), `size` (`0.1..100`), `sizeVariation` (`0..1`), `opacity` (`0..1`), `colors`, `background`, `glow` (`0..30`), `trail` (`0..0.95`), `links` (`boolean | { enabled, distance, opacity, width }`), `gravity` (`-2..2`), `turbulence` (`0..3`), `spread` (`0.1..5`), `rotation` (`-10..10`), `perspective` (`100..5000`), `interaction` (`0..500`), `interactionStrength` (`0..5`), `pixelRatio` (`0.5..4`), `seed` (`number | null`), `respectReducedMotion`, `autoPauseOffscreen`, `adaptiveFps`, `maxFps` (`15..240`), `renderer` (`'canvas2d' | 'webgl' | 'auto'`), `text` (`string | string[]`), `textFont`, `textWeight`, `textMode` (`'fill' | 'outline'`), `textSpring` (`0.02..0.5`), `textInterval` (`1..20`), `shapeTarget` (`BuiltinShapeTarget`), `shapePath` (`string`), `shapeMode` (`'fill' | 'outline'`), `textDepth` (`0.05..1.5`), `tiltX` (`-1.5..1.5`), `morphSequence` (`readonly string[]`), `morphProgress` (`number | null` in `0..1`), `autoStart`.

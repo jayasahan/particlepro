@@ -212,11 +212,16 @@ function traceShapePath(
     case 'symbol':
       traceRotatedQuad(ctx, x, y, r * 0.95, r * 0.95, rot);
       return;
+
+    case 'emoji':
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, TAU);
+      return;
   }
 }
 
 /**
- * Draws any of the 16 built-in particle shapes without expensive save/restore calls
+ * Draws any of the 17 built-in particle shapes without expensive save/restore calls
  * on simple primitives.
  */
 export function drawParticleShape(
@@ -515,6 +520,38 @@ export function drawParticleShape(
           ctx.save();
           ctx.translate(x, y);
           ctx.rotate(rot);
+          ctx.fillText(ch, 0, 0);
+          ctx.restore();
+        } else {
+          ctx.fillText(ch, x, y);
+        }
+      } else {
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, TAU);
+        ctx.fill();
+      }
+      return;
+    }
+
+    case 'emoji': {
+      const ch = glyph ?? '✨';
+      if (typeof ctx.fillText === 'function') {
+        const fontSize = Math.max(10, Math.round(r * 2.8));
+        ctx.font =
+          fontSize +
+          'px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        if (
+          typeof ctx.save === 'function' &&
+          typeof ctx.translate === 'function' &&
+          typeof ctx.rotate === 'function'
+        ) {
+          ctx.save();
+          ctx.translate(x, y);
+          if (Math.abs(rot) > 0.005) {
+            ctx.rotate(rot);
+          }
           ctx.fillText(ch, 0, 0);
           ctx.restore();
         } else {
@@ -946,7 +983,7 @@ function drawStyledParticle(
       }
 
       // 2. Subtle calligraphic brush-flick taper stroke
-      if (r >= 1.5 && shape !== 'hanzi' && shape !== 'symbol') {
+      if (r >= 1.5 && shape !== 'hanzi' && shape !== 'symbol' && shape !== 'emoji') {
         const c = Math.cos(rot);
         const s = Math.sin(rot);
         ctx.globalAlpha = alpha * 0.34;

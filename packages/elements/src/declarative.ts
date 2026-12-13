@@ -206,6 +206,7 @@ export function observeDeclarativeParticles(root?: Node): () => void {
       'data-particles-tilt-x',
       'data-particles-morph-sequence',
       'data-particles-morph-progress',
+      'data-particles-emojis',
     ],
   });
 

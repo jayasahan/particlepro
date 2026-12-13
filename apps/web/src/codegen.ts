@@ -1,6 +1,7 @@
 import { is3dPattern, type ParticleOptions } from 'particlepro';
 import {
   getPresetOverrides,
+  isEmojiActive,
   isShape3DPattern,
   isTextPattern,
   toParticleOptions,
@@ -24,7 +25,7 @@ export interface ExportTabMeta {
   language: string;
 }
 
-export const PACKAGE_VERSION = '1.4.0';
+export const PACKAGE_VERSION = '1.4.1';
 
 export const EXPORT_TABS: readonly ExportTabMeta[] = [
   { id: 'ai-agent', label: 'Copy for AI Agent', featured: true, language: 'markdown' },
@@ -70,6 +71,10 @@ function hasShape3DOverride(overrides: Partial<ParticleOptions>): boolean {
     overrides.morphSequence !== undefined ||
     overrides.morphProgress !== undefined
   );
+}
+
+function shouldEmitEmojis(config: StudioConfig, overrides: Partial<ParticleOptions>): boolean {
+  return isEmojiActive(config) || overrides.emojis !== undefined;
 }
 
 function formatTextValue(text: readonly string[]): string | string[] {
@@ -143,6 +148,9 @@ function buildCompactAttachOptions(config: StudioConfig): Record<string, unknown
   if (isShape3DPattern(config.pattern)) {
     Object.assign(out, buildShape3DOptions(config));
   }
+  if (shouldEmitEmojis(config, overrides)) {
+    out.emojis = [...config.emojis];
+  }
   if (!('background' in out)) {
     out.background = config.background;
   }
@@ -170,6 +178,7 @@ export function generateExportCode(target: ExportTarget, config: StudioConfig): 
       const overrides = getPresetOverrides(config);
       const includeText = isText || hasTextOverride(overrides);
       const includeShape3D = isShape3D || hasShape3DOverride(overrides);
+      const includeEmojis = shouldEmitEmojis(config, overrides);
 
       const payload = {
         library: `particlepro@${PACKAGE_VERSION}`,
@@ -183,6 +192,7 @@ export function generateExportCode(target: ExportTarget, config: StudioConfig): 
           pattern: config.pattern,
           style: config.style,
           shape: config.shape,
+          ...(includeEmojis ? { emojis: [...config.emojis] } : {}),
           count: Math.round(config.count),
           colors: config.colors,
           background: config.background,
@@ -276,12 +286,21 @@ export function generateExportCode(target: ExportTarget, config: StudioConfig): 
         attrs.push(`  data-particles-bleed-padding="44"`);
       }
       attrs.push(`  data-particles-background="${config.background}"`);
+      if (overrides.pattern !== undefined && config.presetId) {
+        attrs.push(`  data-particles-pattern="${overrides.pattern}"`);
+      }
+      if (overrides.shape !== undefined && config.presetId) {
+        attrs.push(`  data-particles-shape="${overrides.shape}"`);
+      }
       if (overrides.count !== undefined) attrs.push(`  data-particles-count="${overrides.count}"`);
       if (overrides.speed !== undefined) attrs.push(`  data-particles-speed="${overrides.speed}"`);
       if (overrides.colors) attrs.push(`  data-particles-colors="${overrides.colors.join(',')}"`);
       if (overrides.renderer) attrs.push(`  data-particles-renderer="${overrides.renderer}"`);
       if (overrides.interactionMode) {
         attrs.push(`  data-particles-interaction-mode="${overrides.interactionMode}"`);
+      }
+      if (shouldEmitEmojis(config, overrides)) {
+        attrs.push(`  data-particles-emojis="${formatAttrValue(config.emojis.join(','))}"`);
       }
       if (isText || config.pattern === 'text-3d' || hasTextOverride(overrides)) {
         attrs.push(`  data-particles-text="${formatAttrValue(config.text.join(' | '))}"`);
@@ -343,7 +362,7 @@ export function generateExportCode(target: ExportTarget, config: StudioConfig): 
         `  </div>`,
         `</section>`,
         ``,
-        `<!-- Load once before </body> (auto-registers 288 presets, 11 Design Languages, 3D Shapes & Typography & WebGL2) -->`,
+        `<!-- Load once before </body> (auto-registers 304 presets, 55 patterns, 17 shapes, 11 Design Languages & WebGL2) -->`,
         `<script src="https://cdn.jsdelivr.net/npm/particlepro@${PACKAGE_VERSION}/dist/browser.global.js" defer></script>`,
       ].join('\n');
     }
@@ -353,6 +372,8 @@ export function generateExportCode(target: ExportTarget, config: StudioConfig): 
       const attrs: string[] = [];
       if (config.presetId) {
         attrs.push(`  preset="${config.presetId}"`);
+        if (overrides.pattern !== undefined) attrs.push(`  pattern="${overrides.pattern}"`);
+        if (overrides.shape !== undefined) attrs.push(`  shape="${overrides.shape}"`);
       } else {
         attrs.push(`  pattern="${config.pattern}"`, `  shape="${config.shape}"`);
       }
@@ -369,6 +390,9 @@ export function generateExportCode(target: ExportTarget, config: StudioConfig): 
       if (overrides.colors) attrs.push(`  colors="${overrides.colors.join(',')}"`);
       if (config.renderer !== 'auto') attrs.push(`  renderer="${config.renderer}"`);
       if (config.linksEnabled) attrs.push(`  links="true"`);
+      if (shouldEmitEmojis(config, overrides)) {
+        attrs.push(`  emojis="${formatAttrValue(config.emojis.join(','))}"`);
+      }
       if (isText || config.pattern === 'text-3d' || hasTextOverride(overrides)) {
         attrs.push(`  text="${formatAttrValue(config.text.join(' | '))}"`);
         attrs.push(`  text-mode="${config.textMode}"`);
@@ -435,7 +459,8 @@ export function generateExportCode(target: ExportTarget, config: StudioConfig): 
     }
 
     case 'react': {
-      const overrides: Record<string, unknown> = { ...getPresetOverrides(config) };
+      const presetOverrides = getPresetOverrides(config);
+      const overrides: Record<string, unknown> = { ...presetOverrides };
       const emitDesignStyle = config.style !== 'default' || overrides.style !== undefined;
       delete overrides.style;
       if (isText) {
@@ -443,6 +468,9 @@ export function generateExportCode(target: ExportTarget, config: StudioConfig): 
       }
       if (isShape3D) {
         Object.assign(overrides, buildShape3DOptions(config));
+      }
+      if (shouldEmitEmojis(config, presetOverrides)) {
+        overrides.emojis = [...config.emojis];
       }
 
       const webglLine = useWebGL
@@ -483,7 +511,8 @@ export function generateExportCode(target: ExportTarget, config: StudioConfig): 
     }
 
     case 'vue': {
-      const overrides: Record<string, unknown> = { ...getPresetOverrides(config) };
+      const presetOverrides = getPresetOverrides(config);
+      const overrides: Record<string, unknown> = { ...presetOverrides };
       if (config.style !== 'default' || overrides.style !== undefined) {
         overrides.style = config.style;
       }
@@ -492,6 +521,9 @@ export function generateExportCode(target: ExportTarget, config: StudioConfig): 
       }
       if (isShape3D) {
         Object.assign(overrides, buildShape3DOptions(config));
+      }
+      if (shouldEmitEmojis(config, presetOverrides)) {
+        overrides.emojis = [...config.emojis];
       }
       if (!('background' in overrides)) {
         overrides.background = config.background;
@@ -554,11 +586,13 @@ export function generateExportCode(target: ExportTarget, config: StudioConfig): 
       const overrides = getPresetOverrides(config);
       const includeText = isText || hasTextOverride(overrides);
       const includeShape3D = isShape3D || hasShape3DOverride(overrides);
+      const includeEmojis = shouldEmitEmojis(config, overrides);
       const schemaValid: Record<string, unknown> = {
         ...(config.presetId ? { preset: config.presetId } : {}),
         pattern: fullOptions.pattern,
         style: fullOptions.style,
         shape: fullOptions.shape,
+        ...(includeEmojis ? { emojis: [...config.emojis] } : {}),
         count: fullOptions.count,
         speed: fullOptions.speed,
         size: fullOptions.size,

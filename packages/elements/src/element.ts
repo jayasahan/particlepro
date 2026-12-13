@@ -57,6 +57,7 @@ export const PARTICLE_PRO_ATTRIBUTES = [
   'tilt-x',
   'morph-sequence',
   'morph-progress',
+  'emojis',
   'seed',
   'paused',
   'respect-reduced-motion',

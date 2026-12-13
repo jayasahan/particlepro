@@ -74,6 +74,68 @@ export interface StudioConfig {
   tiltX: number;
   morphSequence: string[];
   morphProgress: number | null;
+  emojis: string[];
+}
+
+export const DEFAULT_EMOJIS: readonly string[] = ['✨', '🚀', '🔥', '💫', '🎉', '💜'];
+
+export interface EmojiPack {
+  id: string;
+  label: string;
+  emojis: readonly string[];
+}
+
+export const EMOJI_PACKS: readonly EmojiPack[] = [
+  { id: 'party', label: 'Party 🎉🚀🔥', emojis: ['🎉', '🚀', '🔥', '✨', '💫', '💜'] },
+  { id: 'love', label: 'Love ❤️🌸✨', emojis: ['❤️', '🌸', '✨', '💖', '🦋', '🌷'] },
+  { id: 'tech', label: 'Tech 🤖⚡💻', emojis: ['🤖', '⚡', '💻', '🧠', '🛸', '⚙️'] },
+  { id: 'nature', label: 'Nature 🌊🪼🍃', emojis: ['🌊', '🪼', '🍃', '🌿', '🫧', '🌸'] },
+];
+
+export function isEmojiActive(config: Pick<StudioConfig, 'shape' | 'pattern'>): boolean {
+  return config.shape === 'emoji' || config.pattern === 'emoji-rain';
+}
+
+export function parseEmojiInput(raw: string): string[] {
+  const trimmed = raw.trim();
+  if (!trimmed) return [];
+
+  const segmenter =
+    typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function'
+      ? new Intl.Segmenter(undefined, { granularity: 'grapheme' })
+      : null;
+
+  const splitGraphemes = (str: string): string[] => {
+    if (segmenter) {
+      return Array.from(segmenter.segment(str), (s) => s.segment).filter(
+        (g) => g.trim().length > 0
+      );
+    }
+    return Array.from(str).filter((g) => g.trim().length > 0);
+  };
+
+  if (/[\s,|]/.test(trimmed)) {
+    const tokens = trimmed
+      .split(/[\s,|]+/)
+      .map((t) => t.trim())
+      .filter((t) => t.length > 0);
+    const out: string[] = [];
+    for (const tok of tokens) {
+      const graphemes = splitGraphemes(tok);
+      if (graphemes.length > 1 && /[^\x20-\x7E]/.test(tok)) {
+        out.push(...graphemes);
+      } else {
+        out.push(tok);
+      }
+    }
+    return out;
+  }
+
+  const graphemes = splitGraphemes(trimmed);
+  if (graphemes.length > 1 && /[^\x20-\x7E]/.test(trimmed)) {
+    return graphemes;
+  }
+  return [trimmed];
 }
 
 export function isTextPattern(pattern: PatternName): boolean {
@@ -395,6 +457,7 @@ export function studioConfigFromPreset(preset: PresetDefinition): StudioConfig {
     tiltX: norm.tiltX,
     morphSequence: [...norm.morphSequence],
     morphProgress: norm.morphProgress,
+    emojis: norm.emojis.length > 0 ? [...norm.emojis] : [...DEFAULT_EMOJIS],
   };
 }
 
@@ -457,6 +520,7 @@ export function createDefaultConfig(initialTheme: ThemeMode = 'light'): StudioCo
     tiltX: base?.tiltX ?? defaults.tiltX,
     morphSequence: [...(base?.morphSequence ?? defaults.morphSequence)],
     morphProgress: base?.morphProgress ?? defaults.morphProgress,
+    emojis: [...(base?.emojis ?? DEFAULT_EMOJIS)],
   };
 }
 
@@ -509,6 +573,7 @@ export function toParticleOptions(config: StudioConfig): ParticleOptions {
     morphSequence: [...config.morphSequence],
     morphProgress:
       config.morphProgress === null ? null : Number(config.morphProgress.toFixed(3)),
+    emojis: config.emojis.length > 0 ? [...config.emojis] : [...DEFAULT_EMOJIS],
     autoPauseOffscreen: true,
     adaptiveFps: true,
   };
@@ -585,6 +650,9 @@ export function getPresetOverrides(config: StudioConfig): Partial<ParticleOption
   }
   if (full.morphProgress !== base.morphProgress) {
     diff.morphProgress = full.morphProgress;
+  }
+  if (JSON.stringify(config.emojis) !== JSON.stringify(base.emojis)) {
+    diff.emojis = [...config.emojis];
   }
 
   return diff;
@@ -674,6 +742,7 @@ export function decodeConfigFromHash(hash: string): StudioConfig | null {
       tiltX: norm.tiltX,
       morphSequence: [...norm.morphSequence],
       morphProgress: norm.morphProgress,
+      emojis: norm.emojis.length > 0 ? [...norm.emojis] : [...DEFAULT_EMOJIS],
     };
   } catch {
     return null;

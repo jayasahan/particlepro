@@ -126,6 +126,7 @@ const SHAPE_IDS: Record<ParticleShape, number> = {
   arrow: 8,
   hanzi: 5,
   symbol: 5,
+  emoji: 0,
 };
 
 // 9 floats per instance: x, y, radius, rotation, r, g, b, a, shapeId

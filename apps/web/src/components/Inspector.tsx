@@ -23,9 +23,12 @@ import {
 } from 'particlepro';
 import {
   DESIGN_STYLE_LABELS,
+  EMOJI_PACKS,
   QUICK_PALETTES,
+  isEmojiActive,
   isShape3DPattern,
   isTextPattern,
+  parseEmojiInput,
   type StudioConfig,
 } from '../state';
 
@@ -111,6 +114,7 @@ export const Inspector: React.FC<InspectorProps> = ({ config, onChange, onReset 
   const active3d = is3dPattern(config.pattern);
   const activeText = isTextPattern(config.pattern);
   const activeShape3D = isShape3DPattern(config.pattern);
+  const activeEmoji = isEmojiActive(config);
   const isTransparent = config.background === 'transparent';
 
   const canonicalText = config.text.join(' | ');
@@ -120,6 +124,10 @@ export const Inspector: React.FC<InspectorProps> = ({ config, onChange, onReset 
   const canonicalMorph = config.morphSequence.join(' | ');
   const [morphDraft, setMorphDraft] = useState(canonicalMorph);
   const lastCommittedMorphRef = useRef(canonicalMorph);
+
+  const canonicalEmojis = config.emojis.join(' ');
+  const [emojiDraft, setEmojiDraft] = useState(canonicalEmojis);
+  const lastCommittedEmojiRef = useRef(canonicalEmojis);
 
   useEffect(() => {
     if (canonicalText !== lastCommittedTextRef.current) {
@@ -134,6 +142,13 @@ export const Inspector: React.FC<InspectorProps> = ({ config, onChange, onReset 
       setMorphDraft(canonicalMorph);
     }
   }, [canonicalMorph]);
+
+  useEffect(() => {
+    if (canonicalEmojis !== lastCommittedEmojiRef.current) {
+      lastCommittedEmojiRef.current = canonicalEmojis;
+      setEmojiDraft(canonicalEmojis);
+    }
+  }, [canonicalEmojis]);
 
   const handleTextChange = (raw: string) => {
     setTextDraft(raw);
@@ -157,6 +172,23 @@ export const Inspector: React.FC<InspectorProps> = ({ config, onChange, onReset 
       lastCommittedMorphRef.current = steps.join(' | ');
       onChange({ morphSequence: steps });
     }
+  };
+
+  const handleEmojiChange = (raw: string) => {
+    setEmojiDraft(raw);
+    const parsed = parseEmojiInput(raw);
+    if (parsed.length > 0) {
+      lastCommittedEmojiRef.current = parsed.join(' ');
+      onChange({ emojis: parsed });
+    }
+  };
+
+  const handleSelectEmojiPack = (packEmojis: readonly string[]) => {
+    const next = [...packEmojis];
+    const joined = next.join(' ');
+    lastCommittedEmojiRef.current = joined;
+    setEmojiDraft(joined);
+    onChange({ emojis: next });
   };
 
   const hasPresetFontOption = TEXT_FONTS.some((f) => f.value === config.textFont);
@@ -237,7 +269,7 @@ export const Inspector: React.FC<InspectorProps> = ({ config, onChange, onReset 
                           ? ' (3D Shape)'
                           : p === 'shape-morph'
                             ? ' (Morph)'
-                            : is3dPattern(p)
+                            : p === 'wave-3d' || p === 'particle-field-3d' || is3dPattern(p)
                               ? ' (3D)'
                               : isTextPattern(p)
                                 ? ' (Text)'
@@ -309,6 +341,51 @@ export const Inspector: React.FC<InspectorProps> = ({ config, onChange, onReset 
             </div>
           </div>
         </section>
+
+        {/* Custom Emoji (visible when shape is 'emoji' or pattern is 'emoji-rain') */}
+        {activeEmoji ? (
+          <section className="ctrl-section is-highlighted" aria-label="Custom emoji settings">
+            <div className="ctrl-heading-row">
+              <h3 className="ctrl-heading">Custom Emoji</h3>
+              <span className="pill-text mono">EMOJI ACTIVE</span>
+            </div>
+
+            <div className="field">
+              <label htmlFor="ctrl-emojis" className="ctrl-label">
+                Emojis (spaces, commas, or paste directly)
+              </label>
+              <input
+                id="ctrl-emojis"
+                type="text"
+                value={emojiDraft}
+                onChange={(e) => handleEmojiChange(e.target.value)}
+                placeholder="🚀 ✨ 🔥 🎉 💜"
+                className="ctrl-input"
+                spellCheck={false}
+              />
+            </div>
+
+            <div className="field">
+              <span className="ctrl-label">Quick Emoji Packs</span>
+              <div className="emoji-pack-grid" role="group" aria-label="Quick emoji packs">
+                {EMOJI_PACKS.map((pack) => {
+                  const isActive = pack.emojis.join(' ') === canonicalEmojis;
+                  return (
+                    <button
+                      key={pack.id}
+                      type="button"
+                      aria-pressed={isActive}
+                      className={`emoji-pack-btn${isActive ? ' is-active' : ''}`}
+                      onClick={() => handleSelectEmojiPack(pack.emojis)}
+                    >
+                      {pack.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </section>
+        ) : null}
 
         {/* 3D & Custom Shapes (visible when text-3d, svg-shape, shape-3d, or shape-morph is active) */}
         {activeShape3D ? (
