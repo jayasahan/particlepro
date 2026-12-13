@@ -1,5 +1,6 @@
 import type {
   BlendMode,
+  DesignStyle,
   InteractionMode,
   LinksOptions,
   NormalizedParticleOptions,
@@ -23,6 +24,7 @@ export const patterns = Object.freeze([
   'embers',
   'aurora',
   'fog',
+  'pastel-orbs',
   // 2D Dynamic & Geometric
   'wave',
   'vortex',
@@ -32,6 +34,7 @@ export const patterns = Object.freeze([
   'matrix',
   'ripples',
   'border-orbit',
+  'fluid-ring',
   // Perspective 3D
   'stars',
   'galaxy',
@@ -47,6 +50,19 @@ export const patterns = Object.freeze([
   'sparkle-pop',
   'shockwave',
 ] as const);
+
+export const designStyles = Object.freeze([
+  'default',
+  'modern-fluid',
+  'swiss-brutalist',
+  'editorial-pastel',
+  'duotone',
+  'liquid-glass',
+  'plushy',
+  'pencil-sketch',
+  'ink-blueprint',
+  'halftone',
+] as const satisfies readonly DesignStyle[]);
 
 export const shapes = Object.freeze([
   'circle',
@@ -89,6 +105,7 @@ export const renderers = Object.freeze([
 ] as const satisfies readonly RendererKind[]);
 
 const BUILTIN_PATTERN_SET = new Set<string>(patterns);
+const DESIGN_STYLE_SET = new Set<string>(designStyles);
 const SHAPE_SET = new Set<string>(shapes);
 const INTERACTION_SET = new Set<string>(interactions);
 const BLEND_MODE_SET = new Set<string>(blendModes);
@@ -114,6 +131,7 @@ const DEFAULT_LINKS: Readonly<LinksOptions> = Object.freeze({
 
 export const defaults: Readonly<NormalizedParticleOptions> = Object.freeze({
   pattern: 'stars' as PatternName,
+  style: 'default' as DesignStyle,
   shape: 'circle' as ParticleShape,
   count: 180,
   speed: 1,
@@ -393,6 +411,10 @@ export function normalizeOptions(
     (!BUILTIN_PATTERN_SET.has(raw.pattern) && !hasCustomPattern(raw.pattern))
   ) {
     throw new TypeError(`Unknown pattern: ${String(raw.pattern)}`);
+  }
+
+  if (typeof raw.style !== 'string' || !DESIGN_STYLE_SET.has(raw.style)) {
+    throw new TypeError(`Unknown style: ${String(raw.style)}`);
   }
 
   if (typeof raw.shape !== 'string' || !SHAPE_SET.has(raw.shape)) {

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   Particles,
   patterns,
+  designStyles,
   shapes,
   interactions,
   blendModes,
@@ -29,6 +30,7 @@ function createCanvasMock(width = 400, height = 300) {
     fillStyle: '#000',
     strokeStyle: '#000',
     lineWidth: 1,
+    lineCap: 'butt',
     globalAlpha: 1,
     globalCompositeOperation: 'source-over',
     shadowBlur: 0,
@@ -44,6 +46,7 @@ function createCanvasMock(width = 400, height = 300) {
       fillStyle: typeof state.fillStyle === 'string' ? state.fillStyle : '[gradient]',
       strokeStyle: state.strokeStyle,
       lineWidth: state.lineWidth,
+      lineCap: state.lineCap,
       shadowBlur: state.shadowBlur,
     });
   }
@@ -66,6 +69,12 @@ function createCanvasMock(width = 400, height = 300) {
     },
     set lineWidth(v) {
       state.lineWidth = v;
+    },
+    get lineCap() {
+      return state.lineCap;
+    },
+    set lineCap(v) {
+      state.lineCap = v;
     },
     get globalAlpha() {
       return state.globalAlpha;
@@ -455,8 +464,10 @@ describe('ParticlePro Core Engine', () => {
     p3.destroy();
   });
 
-  it('evaluates all 30 built-in patterns to strictly finite [x, y, z] across extreme times and boundary seeds', () => {
-    assert.equal(patterns.length, 30, 'expected exactly 30 built-in patterns');
+  it('evaluates all 32 built-in patterns (including fluid-ring and pastel-orbs) to strictly finite [x, y, z] across extreme times and boundary seeds', () => {
+    assert.equal(patterns.length, 32, 'expected exactly 32 built-in patterns');
+    assert.ok(patterns.includes('fluid-ring'), 'patterns must include fluid-ring');
+    assert.ok(patterns.includes('pastel-orbs'), 'patterns must include pastel-orbs');
 
     const times = [0, 0.5, 1, 100, 10000];
     const boundaryVals = [0, 0.5, 1];
@@ -512,6 +523,7 @@ describe('ParticlePro Core Engine', () => {
 
     // Invalid enums
     assert.throws(() => normalizeOptions({ pattern: 'not-a-pattern' }), TypeError);
+    assert.throws(() => normalizeOptions({ style: 'invalid-style' }), TypeError);
     assert.throws(() => normalizeOptions({ shape: 'octagon' }), TypeError);
     assert.throws(() => normalizeOptions({ interactionMode: 'explode' }), TypeError);
     assert.throws(() => normalizeOptions({ blendMode: 'overlay' }), TypeError);
@@ -985,5 +997,179 @@ describe('ParticlePro Core Engine', () => {
     p.seek(1.0);
     assertAllDrawArgsFinite(canvas.drawLog, 'pattern=my-custom');
     p.destroy();
+  });
+
+  it('exposes all 10 designStyles and renders each on both light (#f5f5f2) and dark (#0e1116) backgrounds with strictly finite coordinates', () => {
+    const expectedStyles = [
+      'default',
+      'modern-fluid',
+      'swiss-brutalist',
+      'editorial-pastel',
+      'duotone',
+      'liquid-glass',
+      'plushy',
+      'pencil-sketch',
+      'ink-blueprint',
+      'halftone',
+    ];
+    assert.equal(designStyles.length, 10, 'expected exactly 10 built-in design styles');
+    assert.deepEqual([...designStyles], expectedStyles);
+
+    const backgrounds = ['#f5f5f2', '#0e1116'];
+    for (const style of designStyles) {
+      for (const background of backgrounds) {
+        const canvas = createCanvasMock(320, 240);
+        const p = new Particles(canvas, {
+          pattern: 'constellation',
+          style,
+          shape: 'circle',
+          background,
+          colors: ['#2563eb', '#ec4899', '#f59e0b'],
+          count: 24,
+          size: 6,
+          sizeVariation: 0.65,
+          glow: 4,
+          seed: 42,
+          autoStart: false,
+        });
+        assert.equal(p.options.style, style);
+
+        canvas.clearLog();
+        p.seek(1.25);
+        assertAllDrawArgsFinite(canvas.drawLog, `style=${style} bg=${background}`);
+
+        const drewPrimitive = canvas.drawLog.some(
+          (entry) => entry.op === 'fill' || entry.op === 'stroke'
+        );
+        assert.ok(
+          drewPrimitive,
+          `style=${style} on ${background} must invoke fill or stroke`
+        );
+        p.destroy();
+      }
+    }
+  });
+
+  it('renders fluid-ring deterministically for seed: 42, responds cleanly to pointerdown pulse ripples, and freezes under prefers-reduced-motion: reduce', () => {
+    // 1. Deterministic seeding (seed: 42 byte-identical; seed: 99 differs)
+    const c1 = createCanvasMock(400, 300);
+    const c2 = createCanvasMock(400, 300);
+    const c3 = createCanvasMock(400, 300);
+
+    const fluidOpts = {
+      pattern: 'fluid-ring',
+      style: 'modern-fluid',
+      shape: 'circle',
+      background: '#f5f5f2',
+      colors: ['#2563eb', '#7c3aed', '#ec4899', '#f97316'],
+      count: 64,
+      size: 2.5,
+      seed: 42,
+      autoStart: false,
+    };
+
+    const p1 = new Particles(c1, fluidOpts);
+    const p2 = new Particles(c2, fluidOpts);
+    const p3 = new Particles(c3, { ...fluidOpts, seed: 99 });
+
+    assert.deepEqual(p1.points, p2.points, 'fluid-ring seed 42 points must be identical');
+    assert.notDeepEqual(p1.points, p3.points, 'fluid-ring seed 99 points must differ');
+
+    c1.clearLog();
+    c2.clearLog();
+    c3.clearLog();
+    p1.seek(1.2);
+    p2.seek(1.2);
+    p3.seek(1.2);
+
+    assertAllDrawArgsFinite(c1.drawLog, 'fluid-ring seed=42');
+    assert.equal(
+      JSON.stringify(c1.drawLog),
+      JSON.stringify(c2.drawLog),
+      'fluid-ring seed 42 draw calls must be byte-identical'
+    );
+    assert.notEqual(
+      JSON.stringify(c1.drawLog),
+      JSON.stringify(c3.drawLog),
+      'fluid-ring seed 99 draw calls must differ'
+    );
+
+    p1.destroy();
+    p2.destroy();
+    p3.destroy();
+
+    // 2. pointerdown pulse ripple perturbs fluid-ring cleanly with finite draw args
+    const cBase = createCanvasMock(400, 300);
+    const cPulse = createCanvasMock(400, 300);
+    const liveOpts = {
+      ...fluidOpts,
+      autoStart: true,
+      adaptiveFps: false,
+      interactionStrength: 2,
+    };
+
+    const pBase = new Particles(cBase, liveOpts);
+    const pPulse = new Particles(cPulse, liveOpts);
+
+    // Sync focal point on both canvases; only cPulse receives pointerdown to trigger a pulse ripple
+    cBase.dispatchEvent('pointermove', { clientX: 200, clientY: 150, pointerType: 'mouse' });
+    cPulse.dispatchEvent('pointerdown', { clientX: 200, clientY: 150, pointerType: 'mouse' });
+
+    env.flushRaf(100);
+    env.flushRaf(140);
+    cBase.clearLog();
+    cPulse.clearLog();
+    env.flushRaf(180);
+
+    assertAllDrawArgsFinite(cBase.drawLog, 'fluid-ring base frame');
+    assertAllDrawArgsFinite(cPulse.drawLog, 'fluid-ring pointerdown pulse frame');
+    assert.notEqual(
+      JSON.stringify(cPulse.drawLog),
+      JSON.stringify(cBase.drawLog),
+      'pointerdown pulse ripple must perturb fluid-ring output relative to hover-only baseline'
+    );
+
+    pBase.destroy();
+    pPulse.destroy();
+
+    // 3. prefers-reduced-motion: reduce freezes fluid-ring cleanly
+    env.motionMedia.matches = true;
+    const cReduced = createCanvasMock(400, 300);
+    const pReduced = new Particles(cReduced, {
+      ...fluidOpts,
+      respectReducedMotion: true,
+      autoStart: true,
+    });
+
+    assert.equal(pReduced.getMetrics().reducedMotion, true);
+
+    cReduced.clearLog();
+    env.flushRaf(220);
+    env.flushRaf(260);
+    assert.equal(pReduced.time, 0, 'fluid-ring time must remain frozen under reduced motion');
+    assert.equal(
+      cReduced.drawLog.length,
+      0,
+      'fluid-ring tick must skip redrawing under reduced motion'
+    );
+
+    // Pointer move & click pulse must not shift or ripple fluid-ring under reduced motion
+    cReduced.clearLog();
+    pReduced.render();
+    assertAllDrawArgsFinite(cReduced.drawLog, 'fluid-ring reduced-motion baseline');
+    const staticSnapshot = JSON.stringify(cReduced.drawLog);
+
+    cReduced.clearLog();
+    cReduced.dispatchEvent('pointermove', { clientX: 80, clientY: 60, pointerType: 'mouse' });
+    cReduced.dispatchEvent('pointerdown', { clientX: 80, clientY: 60, pointerType: 'mouse' });
+    pReduced.render();
+    assertAllDrawArgsFinite(cReduced.drawLog, 'fluid-ring reduced-motion post-pointerdown');
+    assert.equal(
+      JSON.stringify(cReduced.drawLog),
+      staticSnapshot,
+      'fluid-ring must stay statically centered with zero pulse perturbation under reduced motion'
+    );
+
+    pReduced.destroy();
   });
 });

@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { generateExportCode } from '../codegen';
+import { generateExportCode, PACKAGE_VERSION } from '../codegen';
 import type { StudioConfig } from '../state';
 import { copyToClipboard } from './ExportDrawer';
 
@@ -14,28 +14,28 @@ const ENDPOINTS = [
     title: 'AI Coding Agent Skill',
     badge: 'Agent Playbook',
     description:
-      'Prescriptive integration skill for Antigravity, Claude Code, Cursor, Codex & Copilot covering element attachment, SSR/StrictMode safety, WebGL2 thresholds, and a11y guardrails.',
+      'Prescriptive integration skill for Antigravity, Claude Code, Cursor, Codex & Copilot covering all 10 Design Languages, element attachment, SSR/StrictMode safety, WebGL2 thresholds, and a11y guardrails.',
   },
   {
     path: '/llms.txt',
     title: 'llms.txt Concise Index',
     badge: 'llmstxt.org',
     description:
-      'Compact machine-readable discovery file with package subpaths, bundle sizes, CDN URLs, and mandatory agent guardrails.',
+      'Compact machine-readable discovery file with v1.1.0 package subpaths, measured bundle sizes, Design Languages, CDN URLs, and mandatory agent guardrails.',
   },
   {
     path: '/llms-full.txt',
     title: 'llms-full.txt Complete Docs',
     badge: 'Full Reference',
     description:
-      'Single-fetch complete API reference, all 8 preset categories with curated starter IDs, and copy-paste recipes for React, Vue, Svelte, HTML, Django, Laravel, Rails, and WordPress.',
+      'Single-fetch complete API reference, all 9 preset categories (210 presets), 32 patterns, 10 Design Languages, and copy-paste recipes for React, Vue, Svelte, HTML, Django, Laravel, Rails, and WordPress.',
   },
   {
     path: '/preset.schema.json',
     title: 'JSON Schema (Draft 2020-12)',
     badge: 'Strict Validation',
     description:
-      'Strict JSON Schema validating every ParticleOptions, AttachOptions, and PresetDefinition property so agents never hallucinate invalid options.',
+      'Strict JSON Schema validating every ParticleOptions, DesignStyle, AttachOptions, and PresetDefinition property so agents never hallucinate invalid options.',
   },
 ] as const;
 
@@ -62,19 +62,22 @@ export const AgentReadyView: React.FC<AgentReadyViewProps> = ({ config, onBackTo
   return (
     <div className="content-page">
       <header className="page-hero">
-        <span className="kicker mono">AI-AGENT NATIVE ECOSYSTEM</span>
+        <span className="kicker mono">04 / AI-AGENT NATIVE ECOSYSTEM · v{PACKAGE_VERSION}</span>
         <h1>Design visually. Paste straight into your coding agent.</h1>
         <p>
           Every static agent endpoint is served with open CORS headers from this deployment, and the
-          live Studio payload below stays synchronized with your current canvas configuration.
+          live Studio payload below stays synchronized with your current canvas, Design Language, and
+          attachment configuration.
         </p>
       </header>
 
       <section className="docs-section">
-        <h2 className="section-title">Hosted Machine-Readable Endpoints</h2>
+        <h2 className="section-title">
+          <span className="section-index mono">4.1</span> Hosted Machine-Readable Endpoints
+        </h2>
         <div className="agent-grid">
           {ENDPOINTS.map((ep) => (
-            <article key={ep.path} className="glass-card agent-endpoint-card">
+            <article key={ep.path} className="swiss-card agent-endpoint-card">
               <div className="install-card-head">
                 <h3 className="mono accent-text">{ep.path}</h3>
                 <span className="tag-chip mono">{ep.badge}</span>
@@ -85,7 +88,7 @@ export const AgentReadyView: React.FC<AgentReadyViewProps> = ({ config, onBackTo
                 href={ep.path}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-glass"
+                className="btn-fluid-glass"
               >
                 Open {ep.path} ↗
               </a>
@@ -95,12 +98,12 @@ export const AgentReadyView: React.FC<AgentReadyViewProps> = ({ config, onBackTo
       </section>
 
       <section className="docs-section">
-        <div className="glass-card skill-install-bar">
+        <div className="swiss-card skill-install-bar">
           <div>
             <h3>Install the ParticlePro Skill in Your Agent Workspace</h3>
             <p>
               Or reference <code>node_modules/particlepro/skills/particlepro/SKILL.md</code>{' '}
-              directly after <code>npm install particlepro</code>.
+              directly after <code>npm install particlepro@{PACKAGE_VERSION}</code>.
             </p>
           </div>
           <div className="cmd-copy-box">
@@ -115,21 +118,24 @@ export const AgentReadyView: React.FC<AgentReadyViewProps> = ({ config, onBackTo
       <section className="docs-section">
         <div className="section-head-row">
           <div>
-            <h2 className="section-title">Live Studio &ldquo;Copy for AI Agent&rdquo; Prompt</h2>
+            <h2 className="section-title">
+              <span className="section-index mono">4.2</span> Live Studio &ldquo;Copy for AI Agent&rdquo; Prompt
+            </h2>
             <p className="section-subtitle">
               Synced with your current Studio configuration (
               <span className="mono">{config.presetId ?? config.pattern}</span> ·{' '}
+              <span className="mono">style: {config.style}</span> ·{' '}
               <span className="mono">{config.layer}</span> ·{' '}
               <span className="mono">{config.trigger}</span>).
             </p>
           </div>
           <div className="row-actions">
-            <button type="button" className="btn-glass" onClick={onBackToStudio}>
+            <button type="button" className="btn-fluid-glass" onClick={onBackToStudio}>
               ← Tweak in Studio
             </button>
             <button
               type="button"
-              className={`btn-primary-glow${copiedPrompt ? ' is-copied' : ''}`}
+              className={`btn-brutal-primary${copiedPrompt ? ' is-copied' : ''}`}
               onClick={handleCopyPrompt}
             >
               {copiedPrompt ? 'Copied to Clipboard!' : 'Copy AI Agent Prompt'}
@@ -137,7 +143,7 @@ export const AgentReadyView: React.FC<AgentReadyViewProps> = ({ config, onBackTo
           </div>
         </div>
 
-        <div className="glass-card">
+        <div className="swiss-card">
           <pre className="export-code export-code--tall mono" tabIndex={0}>
             <code>{prompt}</code>
           </pre>

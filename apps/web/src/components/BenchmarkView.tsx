@@ -56,7 +56,7 @@ export const BenchmarkView: React.FC = () => {
 
         setActiveRun({ count, renderer });
         setStatusText(
-          `Running ${renderer === 'webgl' ? 'WebGL2 GPU' : 'Canvas 2D'} with ${count.toLocaleString()} particles (warming up + measuring 1.6s)...`
+          `Running ${renderer === 'webgl' ? 'WebGL2 GPU' : 'Canvas 2D'} with ${count.toLocaleString()} particles (warming up + measuring 1.5s)...`
         );
 
         const inst = new Particles(freshCanvas, {
@@ -68,8 +68,8 @@ export const BenchmarkView: React.FC = () => {
           opacity: 0.85,
           glow: renderer === 'canvas2d' && count > 1000 ? 0 : 6,
           blendMode: 'lighter',
-          colors: ['#5ef2d6', '#7c8cff', '#38bdf8', '#c084fc'],
-          background: '#060913',
+          colors: ['#1a73e8', '#4285f4', '#9333ea', '#ea4335', '#fbbc04'],
+          background: '#0e1116',
           renderer: renderer as RendererKind,
           adaptiveFps: false,
           autoPauseOffscreen: false,
@@ -194,7 +194,7 @@ export const BenchmarkView: React.FC = () => {
   return (
     <div className="content-page">
       <header className="page-hero">
-        <span className="kicker mono">LIVE IN-BROWSER HARDWARE BENCHMARK</span>
+        <span className="kicker mono">03 / LIVE IN-BROWSER HARDWARE BENCHMARK</span>
         <h1>Canvas 2D vs WebGL2 — measured live on your device.</h1>
         <p>
           Zero synthetic or fabricated charts. Every number below is sampled directly from your
@@ -202,14 +202,14 @@ export const BenchmarkView: React.FC = () => {
         </p>
       </header>
 
-      <div className="bench-controls glass-card">
+      <div className="bench-controls swiss-card">
         <div className="bench-btn-group" role="group" aria-label="Benchmark particle counts">
           {COUNTS.map((count) => (
             <button
               key={count}
               type="button"
               disabled={running}
-              className="btn-glass mono"
+              className="btn-fluid-glass mono"
               onClick={() => runPairForCount(count)}
             >
               Test {count.toLocaleString()}
@@ -218,29 +218,29 @@ export const BenchmarkView: React.FC = () => {
           <button
             type="button"
             disabled={running}
-            className="btn-primary-glow"
+            className="btn-brutal-primary"
             onClick={runFullMatrix}
           >
             Run Full Matrix (200 → 5,000)
           </button>
-          {running && (
+          {running ? (
             <button type="button" className="btn-danger" onClick={stopBenchmark}>
               Stop
             </button>
-          )}
+          ) : null}
         </div>
 
         <div className="bench-status-row">
           <span className={`status-dot${running ? ' is-running' : ''}`} aria-hidden="true" />
           <span>{statusText}</span>
-          <span className={`renderer-badge${webglAvailable ? ' is-webgl' : ''}`}>
+          <span className={`renderer-badge mono${webglAvailable ? ' is-webgl' : ''}`}>
             {webglAvailable ? 'WebGL2 Supported' : 'WebGL2 Unavailable (Canvas 2D only)'}
           </span>
         </div>
       </div>
 
       {/* Live Benchmark Viewport */}
-      <div className="bench-stage glass-card">
+      <div className="bench-stage swiss-card">
         <canvas ref={canvasRef} className="bench-canvas" aria-hidden="true" />
         <div className="bench-stage-label mono">
           {activeRun
@@ -250,7 +250,7 @@ export const BenchmarkView: React.FC = () => {
       </div>
 
       {/* Results Table */}
-      <div className="table-wrap glass-card">
+      <div className="table-wrap swiss-card">
         <table className="data-table">
           <thead>
             <tr>

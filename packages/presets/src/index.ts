@@ -1,5 +1,6 @@
 import type {
   AttachLayer,
+  DesignStyle,
   ParticleOptions,
   PresetCategory,
   PresetDefinition,
@@ -14,6 +15,7 @@ export {
   type PresetCategoryMeta,
 } from './genome.js';
 
+import { designLanguagesPresets } from './categories/design-languages.js';
 import { ambientPresets } from './categories/ambient.js';
 import { cosmic3dPresets } from './categories/cosmic-3d.js';
 import { weatherPresets } from './categories/weather.js';
@@ -25,6 +27,7 @@ import { cursorScrollPresets } from './categories/cursor-scroll.js';
 import type { PresetCategoryMeta } from './genome.js';
 
 export {
+  designLanguagesPresets,
   ambientPresets,
   cosmic3dPresets,
   weatherPresets,
@@ -36,6 +39,7 @@ export {
 };
 
 export const allPresets: readonly PresetDefinition[] = [
+  ...designLanguagesPresets,
   ...ambientPresets,
   ...cosmic3dPresets,
   ...weatherPresets,
@@ -47,6 +51,12 @@ export const allPresets: readonly PresetDefinition[] = [
 ];
 
 export const presetCategories: readonly PresetCategoryMeta[] = [
+  {
+    id: 'design-languages',
+    label: 'Design Languages',
+    description: 'Curated Modern Fluid, Editorial Pastel, Swiss Brutalist, Liquid Glass, Plushy 3D, Pencil Sketch, Ink Blueprint, Duotone, and Halftone systems.',
+    count: designLanguagesPresets.length,
+  },
   {
     id: 'ambient',
     label: 'Ambient Backgrounds',
@@ -114,6 +124,7 @@ export const presetOptionsMap: Record<string, ParticleOptions> = /*#__PURE__*/ (
 })();
 
 const presetsByCategoryMap: Record<PresetCategory, readonly PresetDefinition[]> = {
+  'design-languages': designLanguagesPresets,
   ambient: ambientPresets,
   'cosmic-3d': cosmic3dPresets,
   weather: weatherPresets,
@@ -140,13 +151,14 @@ export function getPresetsByCategory(category: PresetCategory): PresetDefinition
 
 export interface PresetSearchFilters {
   category?: PresetCategory;
+  style?: DesignStyle;
   mobileSafe?: boolean;
   layer?: AttachLayer;
 }
 
 /**
- * Search presets by keyword across id, name, description, tags, pattern, and shape,
- * with optional category, mobileSafe, and recommendedLayer filters.
+ * Search presets by keyword across id, name, description, tags, pattern, style, and shape,
+ * with optional category, style, mobileSafe, and recommendedLayer filters.
  */
 export function searchPresets(
   query: string,
@@ -162,6 +174,9 @@ export function searchPresets(
   const results: PresetDefinition[] = [];
 
   for (const preset of source) {
+    if (filters?.style !== undefined && (preset.options.style ?? 'default') !== filters.style) {
+      continue;
+    }
     if (filters?.mobileSafe !== undefined && preset.mobileSafe !== filters.mobileSafe) {
       continue;
     }
@@ -177,6 +192,7 @@ export function searchPresets(
         preset.recommendedLayer,
         preset.recommendedTrigger,
         preset.options.pattern ?? '',
+        preset.options.style ?? '',
         preset.options.shape ?? '',
         preset.options.interactionMode ?? '',
         ...preset.tags,

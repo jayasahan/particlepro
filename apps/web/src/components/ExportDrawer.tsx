@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { EXPORT_TABS, generateExportCode, type ExportTarget } from '../codegen';
+import { EXPORT_TABS, generateExportCode, PACKAGE_VERSION, type ExportTarget } from '../codegen';
 import type { StudioConfig } from '../state';
 
 interface ExportDrawerProps {
@@ -75,7 +75,7 @@ export const ExportDrawer: React.FC<ExportDrawerProps> = ({
                   if (!expanded) setExpanded(true);
                 }}
               >
-                {tab.featured && <span className="spark-dot" aria-hidden="true" />}
+                {tab.featured ? <span className="signal-dot" aria-hidden="true" /> : null}
                 <span>{tab.label}</span>
               </button>
             );
@@ -105,21 +105,22 @@ export const ExportDrawer: React.FC<ExportDrawerProps> = ({
         </div>
       </div>
 
-      {expanded && (
+      {expanded ? (
         <div className="export-body">
-          {activeTarget === 'ai-agent' && (
+          {activeTarget === 'ai-agent' ? (
             <div className="agent-banner">
-              <strong>Signature AI Agent Handoff:</strong> Paste directly into{' '}
-              <span>Cursor</span>, <span>Antigravity</span>, <span>Claude Code</span>, or{' '}
-              <span>Codex</span> — includes version-pinned <code>particlepro@1.0.0</code>, exact
-              preset &amp; overrides, SSR/a11y rules, and <code>/SKILL.md</code>.
+              <strong>AI Agent Handoff:</strong> Paste directly into{' '}
+              <span>Antigravity</span>, <span>Cursor</span>, <span>Claude Code</span>, or{' '}
+              <span>Codex</span> — pinned to <code>particlepro@{PACKAGE_VERSION}</code> with exact{' '}
+              <code>style: &quot;{config.style}&quot;</code>, preset overrides, SSR/a11y rules, and{' '}
+              <code>/SKILL.md</code>.
             </div>
-          )}
+          ) : null}
           <pre ref={preRef} className="export-code mono" tabIndex={0}>
             <code>{snippet}</code>
           </pre>
         </div>
-      )}
+      ) : null}
     </section>
   );
 };

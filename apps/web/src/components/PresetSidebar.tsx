@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import type { PresetCategory, PresetDefinition } from 'particlepro';
-import { allPresets, searchPresets } from 'particlepro/presets';
+import { allPresets, designLanguagesPresets, searchPresets } from 'particlepro/presets';
 
 interface PresetSidebarProps {
   activePresetId: string | null;
@@ -9,6 +9,7 @@ interface PresetSidebarProps {
 
 const CATEGORY_FILTERS: readonly { id: 'all' | PresetCategory; label: string }[] = [
   { id: 'all', label: `All (${allPresets.length})` },
+  { id: 'design-languages', label: `Design Languages (${designLanguagesPresets.length})` },
   { id: 'ambient', label: 'Ambient' },
   { id: 'cosmic-3d', label: 'Cosmic 3D' },
   { id: 'weather', label: 'Weather' },
@@ -36,11 +37,12 @@ export const PresetSidebar: React.FC<PresetSidebarProps> = ({
 
   return (
     <aside className="studio-sidebar" aria-label="Preset gallery">
-      <div className="panel-header">
-        <div>
+      <div className="panel-header panel-header--gallery">
+        <div className="panel-header-copy">
+          <span className="panel-kicker mono">01 / ARCHIVE</span>
           <h2 className="panel-title">Preset Gallery</h2>
           <p className="panel-subtitle">
-            Showing <span className="mono">{filtered.length}</span> of{' '}
+            <span className="mono">{filtered.length}</span> /{' '}
             <span className="mono">{allPresets.length}</span> curated presets
           </p>
         </div>
@@ -55,24 +57,24 @@ export const PresetSidebar: React.FC<PresetSidebarProps> = ({
       </div>
 
       <div className="search-box">
-        <svg
-          className="search-icon"
-          viewBox="0 0 20 20"
-          fill="none"
-          aria-hidden="true"
-        >
+        <svg className="search-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
           <circle cx="9" cy="9" r="6" stroke="currentColor" strokeWidth="1.7" />
-          <path d="M13.5 13.5L17.5 17.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+          <path
+            d="M13.5 13.5L17.5 17.5"
+            stroke="currentColor"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+          />
         </svg>
         <input
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search 168 presets, tags, patterns..."
-          aria-label="Search presets by name, ID, description, or tag"
+          placeholder={`Search ${allPresets.length} presets, styles, patterns...`}
+          aria-label="Search presets by name, ID, design language, description, or tag"
           className="search-input"
         />
-        {query && (
+        {query ? (
           <button
             type="button"
             className="search-clear"
@@ -81,7 +83,7 @@ export const PresetSidebar: React.FC<PresetSidebarProps> = ({
           >
             ×
           </button>
-        )}
+        ) : null}
       </div>
 
       <div className="category-pills" role="group" aria-label="Filter presets by category">
@@ -92,7 +94,9 @@ export const PresetSidebar: React.FC<PresetSidebarProps> = ({
               key={cat.id}
               type="button"
               aria-pressed={active}
-              className={`cat-pill${active ? ' is-active' : ''}`}
+              className={`cat-pill${active ? ' is-active' : ''}${
+                cat.id === 'design-languages' ? ' cat-pill--featured' : ''
+              }`}
               onClick={() => setCategory(cat.id)}
             >
               {cat.label}
@@ -120,7 +124,9 @@ export const PresetSidebar: React.FC<PresetSidebarProps> = ({
         ) : (
           filtered.map((preset) => {
             const isSelected = preset.id === activePresetId;
-            const swatches = (preset.options.colors ?? ['#5ef2d6', '#7c8cff']).slice(0, 4);
+            const swatches = (preset.options.colors ?? ['#1a73e8', '#ff3b30']).slice(0, 4);
+            const presetStyle = preset.options.style;
+            const hasDesignStyle = Boolean(presetStyle && presetStyle !== 'default');
             return (
               <button
                 key={preset.id}
@@ -144,13 +150,16 @@ export const PresetSidebar: React.FC<PresetSidebarProps> = ({
                 </div>
                 <p className="preset-desc">{preset.description}</p>
                 <div className="preset-meta">
+                  {hasDesignStyle ? (
+                    <span className="meta-chip meta-chip--style">{presetStyle}</span>
+                  ) : null}
                   <span className="meta-chip">{preset.options.pattern ?? 'stars'}</span>
                   <span className="meta-chip meta-chip--layer">{preset.recommendedLayer}</span>
-                  {preset.mobileSafe && (
+                  {preset.mobileSafe ? (
                     <span className="meta-chip meta-chip--mobile" title="Mobile-safe 60fps">
                       60fps
                     </span>
-                  )}
+                  ) : null}
                 </div>
               </button>
             );

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { PACKAGE_VERSION } from '../codegen';
 import { copyToClipboard } from './ExportDrawer';
 
 interface BundleMetricRow {
@@ -6,65 +7,65 @@ interface BundleMetricRow {
   contents: string;
   rawKb: string;
   gzKb: string;
-  budgetKb: number;
+  note: string;
 }
 
 const BUNDLE_ROWS: readonly BundleMetricRow[] = [
   {
     subpath: 'particlepro',
-    contents: 'Core engine, attach(), burst(), 30 patterns, 12 shapes, Canvas 2D',
-    rawKb: '36.05',
-    gzKb: '11.39',
-    budgetKb: 12,
+    contents: 'Core engine, attach(), burst(), 32 patterns, 10 Design Languages, 12 shapes, Canvas 2D',
+    rawKb: '47.29',
+    gzKb: '14.76',
+    note: 'Core ESM · 0 deps',
   },
   {
     subpath: 'particlepro/webgl',
     contents: 'Zero-dependency WebGL2 instanced GPU renderer plugin',
     rawKb: '9.73',
     gzKb: '3.59',
-    budgetKb: 6,
+    note: 'Opt-in GPU',
   },
   {
     subpath: 'particlepro/react',
-    contents: 'React 18/19 SSR & StrictMode-safe <ParticlePro> + hooks',
-    rawKb: '6.89',
-    gzKb: '2.40',
-    budgetKb: 4,
+    contents: 'React 18/19 SSR & StrictMode-safe <ParticlePro designStyle=...> + hooks',
+    rawKb: '6.94',
+    gzKb: '2.42',
+    note: 'React 18/19',
   },
   {
     subpath: 'particlepro/vue',
     contents: 'Vue 3 / Nuxt <ParticlePro> component + composables',
     rawKb: '3.87',
     gzKb: '1.41',
-    budgetKb: 3,
+    note: 'Vue 3 / Nuxt',
   },
   {
     subpath: 'particlepro/svelte',
     contents: 'Svelte 4/5 use:particles & use:particleBurst actions',
     rawKb: '1.39',
     gzKb: '0.69',
-    budgetKb: 2,
+    note: 'Svelte 4/5',
   },
   {
     subpath: 'particlepro/elements',
-    contents: 'Native <particle-pro> Web Component & data-particles auto-boot',
-    rawKb: '15.52',
-    gzKb: '4.16',
-    budgetKb: 6,
+    contents: 'Native <particle-pro design-style=...> Web Component & data-particles-* auto-boot',
+    rawKb: '16.13',
+    gzKb: '4.31',
+    note: 'Framework-free',
   },
   {
     subpath: 'particlepro/presets',
-    contents: 'All 168 curated presets, 36 palettes, search & compose utilities',
-    rawKb: '91.26',
-    gzKb: '20.72',
-    budgetKb: 25,
+    contents: 'All 210 curated presets (9 categories, 42 Design Language presets), 48 palettes',
+    rawKb: '117.84',
+    gzKb: '25.84',
+    note: '210 presets',
   },
   {
     subpath: 'particlepro/browser',
-    contents: 'All-in-one CDN browser.global.js (Core + 168 presets + WebGL2 + WC)',
-    rawKb: '153.95',
-    gzKb: '39.84',
-    budgetKb: 45,
+    contents: 'All-in-one CDN browser.global.js (Core + 210 presets + 10 Design Languages + WebGL2 + WC)',
+    rawKb: '192.50',
+    gzKb: '48.46',
+    note: 'Zero-build CDN',
   },
 ];
 
@@ -79,29 +80,86 @@ const INSTALL_CARDS: readonly {
     id: 'npm',
     title: 'npm / Bundlers (Vite, Next, Nuxt, Astro)',
     tag: 'ESM + CJS + TS',
-    description: 'Zero runtime dependencies. Tree-shakeable subpath exports.',
-    code: `npm install particlepro\n\n// In your client entry:\nimport { Particles } from 'particlepro';\nimport { presetOptionsMap } from 'particlepro/presets';\nParticles.registerPresets(presetOptionsMap);\n\nconst handle = Particles.attach('#hero', {\n  preset: 'saas-aurora-drift',\n  layer: 'background',\n  trigger: 'visible',\n  background: 'transparent',\n});`,
+    description: 'Zero runtime dependencies. Tree-shakeable subpath exports with full Design Languages.',
+    code: `npm install particlepro@${PACKAGE_VERSION}\n\nimport { Particles } from 'particlepro';\nimport { presetOptionsMap } from 'particlepro/presets';\nParticles.registerPresets(presetOptionsMap);\n\nconst handle = Particles.attach('#hero', {\n  preset: 'antigravity-fluid-ring',\n  style: 'modern-fluid',\n  layer: 'background',\n  trigger: 'always',\n  background: '#ffffff',\n});`,
   },
   {
     id: 'cdn',
     title: 'jsDelivr CDN (1-Line Zero Build)',
     tag: 'Plain HTML',
-    description: 'Pin to @1 or @1.0.0. Auto-registers 168 presets, WebGL2 & Web Components.',
-    code: `<script src="https://cdn.jsdelivr.net/npm/particlepro@1.0.0/dist/browser.global.js" defer></script>\n\n<!-- Trigger a celebratory burst anywhere -->\n<button onclick="ParticlePro.Particles.burst(this, { preset: 'cta-click-confetti' })">\n  Celebrate\n</button>`,
+    description: `Pin to @${PACKAGE_VERSION}. Auto-registers 210 presets, 10 Design Languages, WebGL2 & Web Components.`,
+    code: `<script src="https://cdn.jsdelivr.net/npm/particlepro@${PACKAGE_VERSION}/dist/browser.global.js" defer></script>\n\n<!-- Trigger a celebratory burst anywhere -->\n<button onclick="ParticlePro.Particles.burst(this, { preset: 'swiss-click-stamp' })">\n  Celebrate\n</button>`,
   },
   {
     id: 'wc',
     title: 'Native <particle-pro> Web Component',
     tag: 'Framework-Free',
-    description: 'Shadow DOM isolated custom element — works in any HTML template or CMS.',
-    code: `<particle-pro\n  preset="crystal-fibonacci-sphere"\n  layer="background"\n  trigger="visible"\n  background="transparent"\n  style="display:block;min-height:320px"\n>\n  <div style="position:relative;z-index:1;padding:2rem">\n    <h2>Interactive 3D Card</h2>\n  </div>\n</particle-pro>`,
+    description: 'Shadow DOM isolated custom element with native design-style attribute support.',
+    code: `<particle-pro\n  preset="editorial-pastel-orbs"\n  design-style="editorial-pastel"\n  layer="background"\n  trigger="visible"\n  background="#f3f3f3"\n  style="display:block;min-height:320px"\n>\n  <div style="position:relative;z-index:1;padding:2rem">\n    <h2>Editorial Surface</h2>\n  </div>\n</particle-pro>`,
   },
   {
     id: 'backend',
     title: 'Django / Laravel / Rails / Go / WordPress',
     tag: 'data-particles',
-    description: 'Zero JavaScript required in templates — MutationObserver handles HTMX & Turbo.',
-    code: `<section\n  class="hero"\n  data-particles="neon-cyber-rain"\n  data-particles-layer="background"\n  data-particles-trigger="visible"\n  data-particles-background="transparent"\n>\n  <h1>{{ page_title }}</h1>\n</section>`,
+    description: 'Zero JavaScript in templates — MutationObserver handles HTMX, Turbo & LiveView swaps.',
+    code: `<section\n  class="hero"\n  data-particles="swiss-grid-mono"\n  data-particles-style="swiss-brutalist"\n  data-particles-layer="background"\n  data-particles-trigger="visible"\n  data-particles-background="#f5f5f2"\n>\n  <h1>{{ page_title }}</h1>\n</section>`,
+  },
+];
+
+const ROADMAP_ITEMS: readonly {
+  version: string;
+  status: 'SHIPPED' | 'NEXT' | 'PLANNED';
+  title: string;
+  summary: string;
+  highlights: readonly string[];
+}[] = [
+  {
+    version: 'v1.1.0',
+    status: 'SHIPPED',
+    title: '10 Design Languages & Light-Surface Engine',
+    summary:
+      'Architectural visual rendering methods built directly into Canvas 2D — moving far beyond generic dark neon dots.',
+    highlights: [
+      '10 artistic styles: modern-fluid, editorial-pastel, swiss-brutalist, liquid-glass, plushy, pencil-sketch, ink-blueprint, duotone, halftone, default',
+      'Flagship fluid-ring interactive spectrum ring (with click radial pulse waves) & matte pastel-orbs motion kernels',
+      '210 curated presets across 9 categories + Swiss Brutalist × iOS Fluid light-first Studio',
+    ],
+  },
+  {
+    version: 'v1.3.0',
+    status: 'NEXT',
+    title: 'Text Fireworks & Morphing Typography',
+    summary:
+      'Sample any headline, countdown number, or SVG logo path into kinetic particle lettering that assembles, reacts to the pointer, and explodes on cue.',
+    highlights: [
+      'Deterministic offscreen glyph & SVG path sampler with kerning and responsive scaling',
+      'New text-fireworks & morph-type kernels with smooth spring targets between strings',
+      'Zero external font parsers — works natively with loaded web fonts & CSS font families',
+    ],
+  },
+  {
+    version: 'v1.4.0',
+    status: 'PLANNED',
+    title: '3D Shapes & Volumetric Letters',
+    summary:
+      'Perspective-projected 3D polyhedra, extruded geometric primitives, and volumetric 3D particle letters accelerated in both WebGL2 and Canvas 2D.',
+    highlights: [
+      'Parametric 3D icosahedron, mobius strip, extruded ribbons, and depth-shaded 3D glyph clouds',
+      'Optional quaternion camera orbit & pointer-driven parallax tilt',
+      'Instanced WebGL2 depth sorting for crisp 25,000+ particle 3D sculptures',
+    ],
+  },
+  {
+    version: 'v1.5.0',
+    status: 'PLANNED',
+    title: 'Custom Emoji & Sticker Sprites',
+    summary:
+      'First-class sprite & emoji particle rendering with automatic offscreen bitmap atlas caching for crisp 60fps celebratory reactions.',
+    highlights: [
+      'Pass emoji arrays (["🎉", "⚡", "✨"]) or custom inline SVG / image sprites per particle',
+      'Automatic DPR-aware offscreen sprite atlas caching for zero per-frame text rasterization cost',
+      'Native support across Particles.burst(), <particle-pro>, React, Vue, and Svelte adapters',
+    ],
   },
 ];
 
@@ -120,6 +178,14 @@ const COMPARISON_ROWS: readonly {
     particlesjs: '0 (unmaintained)',
     confetti: '0',
     vanta: 'Three.js / p5.js',
+  },
+  {
+    feature: 'Built-In Design Languages (Light & Dark)',
+    particlepro: '10 artistic styles',
+    tsparticles: 'Manual styling',
+    particlesjs: 'No',
+    confetti: 'No',
+    vanta: 'Fixed shaders',
   },
   {
     feature: 'Attach to Any Element + Layer',
@@ -155,7 +221,7 @@ const COMPARISON_ROWS: readonly {
   },
   {
     feature: 'Built-In 2D & 3D Presets',
-    particlepro: '30 patterns · 168 presets',
+    particlepro: '32 patterns · 210 presets',
     tsparticles: 'Separate npm presets',
     particlesjs: '1 network pattern',
     confetti: 'Confetti bursts only',
@@ -175,14 +241,6 @@ const COMPARISON_ROWS: readonly {
     tsparticles: 'Separate npm packages',
     particlesjs: 'Community wrappers',
     confetti: 'Manual',
-    vanta: 'Manual',
-  },
-  {
-    feature: 'Accessibility (Reduced Motion + Offscreen Pause)',
-    particlepro: 'On by default',
-    tsparticles: 'Configurable',
-    particlesjs: 'No',
-    confetti: 'Opt-in flag',
     vanta: 'Manual',
   },
   {
@@ -207,22 +265,23 @@ export const DocsView: React.FC<{ onOpenAgentHub: () => void }> = ({ onOpenAgent
   return (
     <div className="content-page">
       <header className="page-hero">
-        <span className="kicker mono">QUICKSTART &amp; ARCHITECTURE</span>
+        <span className="kicker mono">02 / DOCUMENTATION &amp; ARCHITECTURE · v{PACKAGE_VERSION}</span>
         <h1>Drop into any web stack in 30 seconds.</h1>
         <p>
-          Zero dependencies, strict TypeScript, SSR &amp; React 19 StrictMode safe, and tree-shakeable
-          down to <strong>11.39 KB gzip</strong>.
+          Zero dependencies, strict TypeScript, <strong>10 Design Languages</strong>,{' '}
+          <strong>32 motion kernels</strong>, <strong>210 curated presets</strong>, SSR &amp; React
+          19 StrictMode safe, and tree-shakeable down to <strong>14.76 KB gzip</strong>.
         </p>
       </header>
 
       {/* Install Cards */}
       <section className="docs-section" aria-labelledby="install-heading">
         <h2 id="install-heading" className="section-title">
-          Installation &amp; Universal Integration
+          <span className="section-index mono">2.1</span> Installation &amp; Universal Integration
         </h2>
         <div className="install-grid">
           {INSTALL_CARDS.map((card) => (
-            <article key={card.id} className="glass-card install-card">
+            <article key={card.id} className="swiss-card install-card">
               <div className="install-card-head">
                 <div>
                   <h3>{card.title}</h3>
@@ -250,7 +309,7 @@ export const DocsView: React.FC<{ onOpenAgentHub: () => void }> = ({ onOpenAgent
         <div className="section-head-row">
           <div>
             <h2 id="bundle-heading" className="section-title">
-              Measured Subpath Bundle Sizes
+              <span className="section-index mono">2.2</span> Measured Subpath Bundle Sizes (v{PACKAGE_VERSION})
             </h2>
             <p className="section-subtitle">
               Real minified + gzipped output verified by <code>npm run build</code> and{' '}
@@ -263,11 +322,11 @@ export const DocsView: React.FC<{ onOpenAgentHub: () => void }> = ({ onOpenAgent
             rel="noopener noreferrer"
             className="btn-subtle mono"
           >
-            View bundle-metrics.json
+            View bundle-metrics.json ↗
           </a>
         </div>
 
-        <div className="table-wrap glass-card">
+        <div className="table-wrap swiss-card">
           <table className="data-table">
             <thead>
               <tr>
@@ -275,12 +334,13 @@ export const DocsView: React.FC<{ onOpenAgentHub: () => void }> = ({ onOpenAgent
                 <th>Contents</th>
                 <th className="num">Minified</th>
                 <th className="num">Gzip</th>
-                <th>Budget Utilization</th>
+                <th>Profile</th>
               </tr>
             </thead>
             <tbody>
               {BUNDLE_ROWS.map((row) => {
-                const pct = Math.min(100, Math.round((parseFloat(row.gzKb) / row.budgetKb) * 100));
+                const gz = parseFloat(row.gzKb);
+                const pct = Math.min(100, Math.round((gz / 50) * 100));
                 return (
                   <tr key={row.subpath}>
                     <td className="mono accent-text">{row.subpath}</td>
@@ -290,9 +350,9 @@ export const DocsView: React.FC<{ onOpenAgentHub: () => void }> = ({ onOpenAgent
                     <td>
                       <div className="budget-cell">
                         <div className="budget-track" aria-hidden="true">
-                          <div className="budget-fill" style={{ width: `${pct}%` }} />
+                          <div className="budget-fill" style={{ width: `${Math.max(8, pct)}%` }} />
                         </div>
-                        <span className="mono muted">{pct}% of {row.budgetKb} KB</span>
+                        <span className="mono muted">{row.note}</span>
                       </div>
                     </td>
                   </tr>
@@ -303,17 +363,59 @@ export const DocsView: React.FC<{ onOpenAgentHub: () => void }> = ({ onOpenAgent
         </div>
       </section>
 
+      {/* Product Roadmap (v1.1.0 -> v1.5.0) */}
+      <section className="docs-section" aria-labelledby="roadmap-heading">
+        <div className="section-head-row">
+          <div>
+            <h2 id="roadmap-heading" className="section-title">
+              <span className="section-index mono">2.3</span> Product Roadmap
+            </h2>
+            <p className="section-subtitle">
+              Public engineering milestones from <code>v1.1.0</code> through{' '}
+              <code>v1.5.0</code> — zero breaking API changes across the 1.x line.
+            </p>
+          </div>
+        </div>
+
+        <div className="roadmap-grid">
+          {ROADMAP_ITEMS.map((item) => (
+            <article
+              key={item.version}
+              className={`swiss-card roadmap-card${
+                item.status === 'SHIPPED' ? ' is-shipped' : ''
+              }`}
+            >
+              <div className="roadmap-head">
+                <span className="roadmap-ver mono">{item.version}</span>
+                <span
+                  className={`roadmap-status mono roadmap-status--${item.status.toLowerCase()}`}
+                >
+                  {item.status}
+                </span>
+              </div>
+              <h3>{item.title}</h3>
+              <p>{item.summary}</p>
+              <ul className="roadmap-list">
+                {item.highlights.map((hl, i) => (
+                  <li key={i}>{hl}</li>
+                ))}
+              </ul>
+            </article>
+          ))}
+        </div>
+      </section>
+
       {/* Competitor Comparison Matrix */}
       <section className="docs-section" aria-labelledby="compare-heading">
         <h2 id="compare-heading" className="section-title">
-          How ParticlePro Compares
+          <span className="section-index mono">2.4</span> How ParticlePro Compares
         </h2>
-        <div className="table-wrap glass-card">
+        <div className="table-wrap swiss-card">
           <table className="data-table compare-table">
             <thead>
               <tr>
                 <th>Capability</th>
-                <th className="col-highlight">ParticlePro</th>
+                <th className="col-highlight">ParticlePro v{PACKAGE_VERSION}</th>
                 <th>tsParticles</th>
                 <th>particles.js</th>
                 <th>canvas-confetti</th>
@@ -338,7 +440,7 @@ export const DocsView: React.FC<{ onOpenAgentHub: () => void }> = ({ onOpenAgent
 
       {/* AI Agent Integration Guide */}
       <section className="docs-section" aria-labelledby="ai-guide-heading">
-        <div className="glass-card ai-callout">
+        <div className="swiss-card ai-callout">
           <div>
             <span className="kicker mono">FIRST-CLASS AI CODING AGENT SUPPORT</span>
             <h2 id="ai-guide-heading">Built for Antigravity, Claude Code, Cursor &amp; Codex</h2>
@@ -347,19 +449,19 @@ export const DocsView: React.FC<{ onOpenAgentHub: () => void }> = ({ onOpenAgent
               accessible particle integrations on the very first pass.
             </p>
             <div className="ai-links-row">
-              <a href="/llms.txt" target="_blank" rel="noopener noreferrer" className="btn-glass mono">
+              <a href="/llms.txt" target="_blank" rel="noopener noreferrer" className="btn-fluid-glass mono">
                 /llms.txt
               </a>
-              <a href="/llms-full.txt" target="_blank" rel="noopener noreferrer" className="btn-glass mono">
+              <a href="/llms-full.txt" target="_blank" rel="noopener noreferrer" className="btn-fluid-glass mono">
                 /llms-full.txt
               </a>
-              <a href="/SKILL.md" target="_blank" rel="noopener noreferrer" className="btn-glass mono">
+              <a href="/SKILL.md" target="_blank" rel="noopener noreferrer" className="btn-fluid-glass mono">
                 /SKILL.md
               </a>
-              <a href="/preset.schema.json" target="_blank" rel="noopener noreferrer" className="btn-glass mono">
+              <a href="/preset.schema.json" target="_blank" rel="noopener noreferrer" className="btn-fluid-glass mono">
                 /preset.schema.json
               </a>
-              <button type="button" className="btn-primary-glow" onClick={onOpenAgentHub}>
+              <button type="button" className="btn-brutal-primary" onClick={onOpenAgentHub}>
                 Open AI Agent Hub →
               </button>
             </div>

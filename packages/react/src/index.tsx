@@ -24,6 +24,7 @@ import {
   type AttachedParticles,
   type BurstHandle,
   type BurstOptions,
+  type DesignStyle,
   type ParticleMetrics,
   type ParticleOptions,
 } from '@particlepro/core';
@@ -53,9 +54,11 @@ export interface ParticlesHandle {
 
 export type ParticlesElementTag = keyof ReactJSX.IntrinsicElements;
 
-export interface ParticlesProps extends AttachOptions {
+export interface ParticlesProps extends Omit<AttachOptions, 'style'> {
   /** Optional options object; direct props override fields inside `options`. */
   options?: AttachOptions;
+  /** Visual design language / artistic rendering method (maps to `options.style`). */
+  designStyle?: DesignStyle;
   /** Wrapper HTML element tag (defaults to `'div'`). */
   as?: ParticlesElementTag;
   /** Additional CSS class name for the wrapper element. */
@@ -130,6 +133,7 @@ export const Particles = forwardRef<ParticlesHandle, ParticlesProps>(
       burstDuration,
       preset,
       pattern,
+      designStyle,
       shape,
       count,
       speed,
@@ -184,6 +188,7 @@ export const Particles = forwardRef<ParticlesHandle, ParticlesProps>(
 
       if (preset !== undefined) overrides.preset = preset;
       if (pattern !== undefined) overrides.pattern = pattern;
+      if (designStyle !== undefined) overrides.style = designStyle;
       if (shape !== undefined) overrides.shape = shape;
       if (count !== undefined) overrides.count = count;
       if (speed !== undefined) overrides.speed = speed;
@@ -222,6 +227,7 @@ export const Particles = forwardRef<ParticlesHandle, ParticlesProps>(
       optionsProp,
       preset,
       pattern,
+      designStyle,
       shape,
       count,
       speed,

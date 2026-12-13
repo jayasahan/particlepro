@@ -40,6 +40,19 @@ export const palettes = {
   cobaltFrost: ['#2563eb', '#38bdf8', '#60a5fa', '#bae6fd', '#e0f2fe'],
   terracotta: ['#c2410c', '#ea580c', '#fb923c', '#f59e0b', '#fed7aa'],
   starlight: ['#ffffff', '#e0f2fe', '#fef9c3', '#c7d2fe', '#f1f5f9'],
+  // Designer light-mode & design-language palettes
+  antigravitySpectrum: ['#1a73e8', '#4285f4', '#6366f1', '#9333ea', '#e11d48', '#ea4335', '#f97316', '#fbbc04'],
+  editorialPastel: ['#c8bedb', '#dfbfd0', '#f4d1c2', '#e9c4cc', '#d4d8ec'],
+  swissRed: ['#111111', '#ff3b30', '#1a1a1a', '#d92d20'],
+  swissCobalt: ['#111111', '#1a73e8', '#222222', '#0047ff'],
+  bauhausPrint: ['#111111', '#e63946', '#1d3557', '#f4a261'],
+  liquidFrost: ['#60a5fa', '#a78bfa', '#38bdf8', '#c4b5fd', '#ffffff'],
+  plushyClay: ['#ff8fa3', '#ffd166', '#72efdd', '#9d8df1', '#ff9f68'],
+  graphitePaper: ['#2c2c2c', '#4a4a4a', '#1f1f1f', '#6b6b6b'],
+  blueprintInk: ['#1d4ed8', '#2563eb', '#0284c7', '#1e40af'],
+  risographDuo: ['#ff3366', '#14213d'],
+  vermilionDuo: ['#ea580c', '#18181b'],
+  halftoneNews: ['#18181b', '#ef4444', '#3f3f46'],
 } as const satisfies Record<string, readonly string[]>;
 
 export type PaletteName = keyof typeof palettes;

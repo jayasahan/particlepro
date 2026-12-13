@@ -10,6 +10,7 @@ export type PatternName =
   | 'embers'
   | 'aurora'
   | 'fog'
+  | 'pastel-orbs'
   // 2D Dynamic & Geometric
   | 'wave'
   | 'vortex'
@@ -19,6 +20,7 @@ export type PatternName =
   | 'matrix'
   | 'ripples'
   | 'border-orbit'
+  | 'fluid-ring'
   // Perspective 3D
   | 'stars'
   | 'galaxy'
@@ -61,6 +63,17 @@ export type InteractionMode =
   | 'scatter';
 
 export type BlendMode = 'source-over' | 'lighter' | 'screen' | 'multiply';
+export type DesignStyle =
+  | 'default'
+  | 'modern-fluid'
+  | 'swiss-brutalist'
+  | 'editorial-pastel'
+  | 'duotone'
+  | 'liquid-glass'
+  | 'plushy'
+  | 'pencil-sketch'
+  | 'ink-blueprint'
+  | 'halftone';
 export type RendererKind = 'canvas2d' | 'webgl' | 'auto';
 export type AttachLayer = 'background' | 'foreground' | 'overlay' | 'border';
 export type AttachTrigger = 'always' | 'hover' | 'click' | 'focus' | 'visible' | 'scroll';
@@ -97,8 +110,10 @@ export interface ProjectedParticle {
 export interface ParticleOptions {
   /** Named preset from registered presets (merged under explicit overrides). */
   preset?: string;
-  /** Motion kernel name (30 built-in or custom registered). */
+  /** Motion kernel name (32 built-in or custom registered). */
   pattern?: PatternName;
+  /** Visual design language / artistic rendering method. */
+  style?: DesignStyle;
   /** Visual particle shape. */
   shape?: ParticleShape;
   /** Particle count (0..50000). */
@@ -160,6 +175,7 @@ export interface ParticleOptions {
 export interface NormalizedParticleOptions {
   preset?: string;
   pattern: PatternName;
+  style: DesignStyle;
   shape: ParticleShape;
   count: number;
   speed: number;
@@ -250,6 +266,7 @@ export interface ParticleRenderer {
 export type RendererFactory = (canvas: HTMLCanvasElement) => ParticleRenderer | null;
 
 export type PresetCategory =
+  | 'design-languages'
   | 'ambient'
   | 'cosmic-3d'
   | 'weather'

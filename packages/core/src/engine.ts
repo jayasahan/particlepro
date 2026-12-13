@@ -15,7 +15,7 @@ import {
   registerPresets,
 } from './options';
 import { position, registerPattern } from './patterns';
-import { resolveColor, resolvePalette } from './colors';
+import { parseColorRgb, resolveColor, resolvePalette } from './colors';
 import { Canvas2DRenderer } from './canvas2d';
 import { scheduler, type ScheduledTask } from './scheduler';
 import {
@@ -27,6 +27,14 @@ import type { AttachOptions } from './types';
 
 const TAU = Math.PI * 2;
 const GOLDEN_ANGLE = 2.399963229728653;
+const FLUID_PULSE_DURATION = 1.6;
+const FLUID_IDLE_MS = 4000;
+
+interface FluidPulse {
+  x: number;
+  y: number;
+  birthTime: number;
+}
 
 const rendererRegistry = new Map<string, RendererFactory>();
 
@@ -91,6 +99,7 @@ export class Particles {
 
   private renderer: ParticleRenderer;
   private resolvedColors: string[] = [];
+  private resolvedRgb: Array<[number, number, number] | null> = [];
   private resolvedBackground = '';
   private visible = true;
   private adaptiveScale = 1;
@@ -102,6 +111,13 @@ export class Particles {
   private sampleDeltaSum = 0;
   private recoveryFrames = 0;
   private projectedPool: ProjectedParticle[] = [];
+  private focalX = 0;
+  private focalY = 0;
+  private focalVx = 0;
+  private focalVy = 0;
+  private focalInitialized = false;
+  private lastPointerMoveMs = 0;
+  private pulses: FluidPulse[] = [];
 
   private readonly motion: MediaQueryList | null;
   private readonly resizeObserver: ResizeObserver | null;
@@ -125,6 +141,19 @@ export class Particles {
   private readonly onPointer = (e: PointerEvent): void => {
     const rect = this.canvas.getBoundingClientRect();
     this.pointer = [e.clientX - rect.left, e.clientY - rect.top];
+    this.lastPointerMoveMs = nowMs();
+    if (!this.running && !this.destroyed) {
+      this.render();
+    }
+  };
+
+  private readonly onPointerDown = (e: PointerEvent): void => {
+    const rect = this.canvas.getBoundingClientRect();
+    const px = e.clientX - rect.left;
+    const py = e.clientY - rect.top;
+    this.pointer = [px, py];
+    this.lastPointerMoveMs = nowMs();
+    this.pushFluidPulse(px, py);
     if (!this.running && !this.destroyed) {
       this.render();
     }
@@ -132,6 +161,7 @@ export class Particles {
 
   private readonly onLeave = (): void => {
     this.pointer = null;
+    this.lastPointerMoveMs = 0;
     if (!this.running && !this.destroyed) {
       this.render();
     }
@@ -170,7 +200,7 @@ export class Particles {
 
     this.canvas.addEventListener('pointermove', this.onPointer);
     this.canvas.addEventListener('pointerleave', this.onLeave);
-    this.canvas.addEventListener('pointerdown', this.onPointer);
+    this.canvas.addEventListener('pointerdown', this.onPointerDown);
     this.canvas.addEventListener('pointerup', this.onUp);
     this.canvas.addEventListener('pointercancel', this.onLeave);
 
@@ -256,10 +286,26 @@ export class Particles {
 
   private refreshResolvedColors(): void {
     this.resolvedColors = resolvePalette(this.options.colors, this.canvas);
+    this.resolvedRgb = this.resolvedColors.map((c) => parseColorRgb(c));
     this.resolvedBackground = resolveColor(
       this.options.background,
       this.canvas
     );
+  }
+
+  private pushFluidPulse(x: number, y: number): void {
+    if (
+      this.options.pattern !== 'fluid-ring' ||
+      this.isReducedMotion() ||
+      !Number.isFinite(x) ||
+      !Number.isFinite(y)
+    ) {
+      return;
+    }
+    this.pulses.push({ x, y, birthTime: this.time });
+    if (this.pulses.length > 6) {
+      this.pulses.shift();
+    }
   }
 
   private isReducedMotion(): boolean {
@@ -297,9 +343,13 @@ export class Particles {
    * Updates pointer coordinates programmatically (used by host-element attachment
    * when the managed canvas has `pointer-events: none`).
    */
-  setPointer(pointer: [number, number] | null): this {
+  setPointer(pointer: [number, number] | null, pulse = false): this {
     this.assertAlive();
     this.pointer = pointer;
+    this.lastPointerMoveMs = pointer ? nowMs() : 0;
+    if (pulse && pointer) {
+      this.pushFluidPulse(pointer[0], pointer[1]);
+    }
     if (!this.running) {
       this.render();
     }
@@ -386,6 +436,11 @@ export class Particles {
       this.setupIntersectionObserver();
     }
 
+    if (next.pattern !== prev.pattern) {
+      this.focalInitialized = false;
+      this.pulses.length = 0;
+    }
+
     if (reseed) {
       this.seed();
     }
@@ -419,6 +474,8 @@ export class Particles {
       throw new RangeError('time must be a finite number');
     }
     this.time = time;
+    this.focalInitialized = false;
+    this.pulses.length = 0;
     this.render();
     return this;
   }
@@ -502,6 +559,245 @@ export class Particles {
     this.renderer.resize(this.width, this.height, ratio);
   }
 
+  private renderFluidRing(
+    o: NormalizedParticleOptions,
+    w: number,
+    h: number,
+    drawCount: number,
+    activePointer: [number, number] | null,
+    colors: readonly string[]
+  ): ProjectedParticle[] {
+    const projected: ProjectedParticle[] = [];
+    if (drawCount <= 0 || w <= 0 || h <= 0) {
+      return projected;
+    }
+
+    const reducedMotion = this.isReducedMotion();
+    const t = this.time;
+    const minDim = Math.max(1, Math.min(w, h));
+
+    // 1. Focal tracking: static center under reduced motion; smooth spring lerp toward
+    //    active pointer or gentle autonomous Lissajous breathing drift when absent/idle.
+    if (reducedMotion) {
+      this.focalX = w * 0.5;
+      this.focalY = h * 0.5;
+      this.focalVx = 0;
+      this.focalVy = 0;
+      this.focalInitialized = true;
+      this.pulses.length = 0;
+    } else {
+      const pointerFresh =
+        activePointer !== null &&
+        (this.lastPointerMoveMs === 0 ||
+          nowMs() - this.lastPointerMoveMs < FLUID_IDLE_MS);
+
+      const targetX = pointerFresh && activePointer
+        ? activePointer[0]
+        : w * (0.5 + Math.sin(t * 0.37) * 0.14 + Math.cos(t * 0.21) * 0.06);
+      const targetY = pointerFresh && activePointer
+        ? activePointer[1]
+        : h * (0.5 + Math.cos(t * 0.29) * 0.12 + Math.sin(t * 0.17) * 0.05);
+
+      if (!this.focalInitialized) {
+        this.focalX = pointerFresh && activePointer ? w * 0.5 : targetX;
+        this.focalY = pointerFresh && activePointer ? h * 0.5 : targetY;
+        this.focalVx = 0;
+        this.focalVy = 0;
+        this.focalInitialized = true;
+      }
+
+      const prevFx = this.focalX;
+      const prevFy = this.focalY;
+      this.focalX += (targetX - this.focalX) * 0.085;
+      this.focalY += (targetY - this.focalY) * 0.085;
+      this.focalVx = this.focalVx * 0.8 + (this.focalX - prevFx) * 0.2;
+      this.focalVy = this.focalVy * 0.8 + (this.focalY - prevFy) * 0.2;
+
+      // Prune expired click pulses
+      if (this.pulses.length > 0) {
+        let write = 0;
+        for (let k = 0; k < this.pulses.length; k++) {
+          const pulse = this.pulses[k]!;
+          const age = t - pulse.birthTime;
+          if (age >= 0 && age < FLUID_PULSE_DURATION) {
+            this.pulses[write++] = pulse;
+          }
+        }
+        this.pulses.length = write;
+      }
+    }
+
+    const fx = this.focalX;
+    const fy = this.focalY;
+    const fvx = this.focalVx;
+    const fvy = this.focalVy;
+    const speedMag = Math.hypot(fvx, fvy);
+    const velAngle = speedMag > 0.05 ? Math.atan2(fvy, fvx) : 0;
+
+    // 2. Parse RGB palette once per render for smooth multi-stop angular spectrum
+    const rgbStops: Array<[number, number, number]> = [];
+    for (let c = 0; c < this.resolvedRgb.length; c++) {
+      const rgb = this.resolvedRgb[c];
+      if (rgb) {
+        rgbStops.push(rgb);
+      }
+    }
+    const rgbCount = rgbStops.length;
+    const colorLen = Math.max(1, colors.length);
+
+    // 3. Clean jittered uniform grid across (w, h) using deterministic seed points
+    const aspect = w / h;
+    const cols = Math.max(1, Math.round(Math.sqrt(drawCount * aspect)));
+    const rows = Math.max(1, Math.ceil(drawCount / cols));
+    const cellW = w / cols;
+    const cellH = h / rows;
+
+    const baseRadius = minDim * 0.34 * o.spread;
+    const bandWidth1 = Math.max(12, baseRadius * 0.26);
+    const bandWidth2 = Math.max(24, baseRadius * 0.56);
+    const invTwoBw1Sq = 1 / (2 * bandWidth1 * bandWidth1);
+    const invTwoBw2Sq = 1 / (2 * bandWidth2 * bandWidth2);
+    const innerCut = baseRadius * 0.28;
+    const innerSpan = Math.max(1, baseRadius * 0.22);
+    const pulseWidth = Math.max(16, minDim * 0.08);
+    const invTwoPwSq = 1 / (2 * pulseWidth * pulseWidth);
+    const pulseMaxR = minDim * 0.85;
+    const activePulses = this.pulses;
+    const pulseLen = activePulses.length;
+
+    let poolIdx = 0;
+
+    for (let i = 0; i < drawCount; i++) {
+      const p = this.points[i];
+      if (!p) continue;
+
+      const col = i % cols;
+      const row = Math.floor(i / cols);
+      let sx = (col + 0.5 + (p.a - 0.5) * 0.76) * cellW;
+      let sy = (row + 0.5 + (p.b - 0.5) * 0.76) * cellH;
+
+      const dx = sx - fx;
+      const dy = sy - fy;
+      const dist = Math.hypot(dx, dy);
+      const angle = Math.atan2(dy, dx);
+
+      // 3-frequency undulating ring radius
+      const wave =
+        Math.sin(angle * 3 + t * 0.85) * 0.55 +
+        Math.cos(angle * 5 - t * 0.65) * 0.28 +
+        Math.sin(angle * 2 - t * 0.45 + p.phase * 0.12) * 0.17;
+      const ringR = baseRadius + wave * baseRadius * 0.24;
+
+      // Two layered Gaussian bands + hollow inner fade
+      const deltaR = dist - ringR;
+      const deltaRSq = deltaR * deltaR;
+      const band1 = Math.exp(-deltaRSq * invTwoBw1Sq);
+      const band2 = Math.exp(-deltaRSq * invTwoBw2Sq) * 0.42;
+      const innerFade =
+        dist <= innerCut ? 0 : Math.min(1, (dist - innerCut) / innerSpan);
+
+      // Click pulse ripples: boost intensity & gently push radially outward
+      let pulseBoost = 0;
+      if (pulseLen > 0) {
+        for (let k = 0; k < pulseLen; k++) {
+          const pulse = activePulses[k]!;
+          const progress = (t - pulse.birthTime) / FLUID_PULSE_DURATION;
+          if (progress < 0 || progress >= 1) continue;
+          const pdx = sx - pulse.x;
+          const pdy = sy - pulse.y;
+          const pDist = Math.hypot(pdx, pdy);
+          const pDelta = pDist - progress * pulseMaxR;
+          const envelope =
+            Math.exp(-(pDelta * pDelta) * invTwoPwSq) * (1 - progress);
+          if (envelope > 0.01) {
+            pulseBoost += envelope * 0.9;
+            if (pDist > 0.001) {
+              const push = envelope * 14 * o.interactionStrength;
+              sx += (pdx / pDist) * push;
+              sy += (pdy / pDist) * push;
+            }
+          }
+        }
+      }
+
+      const ringIntensity = Math.min(
+        1,
+        (band1 + band2) * innerFade + pulseBoost
+      );
+
+      // Multi-stop angular spectrum interpolation
+      let color: string;
+      if (rgbCount >= 2) {
+        const rawU = angle / TAU + t * 0.035 + (deltaR / minDim) * 0.35;
+        const u = ((rawU % 1) + 1) % 1;
+        const scaled = u * rgbCount;
+        const idx0 = Math.floor(scaled) % rgbCount;
+        const idx1 = (idx0 + 1) % rgbCount;
+        const frac = scaled - Math.floor(scaled);
+        const c0 = rgbStops[idx0]!;
+        const c1 = rgbStops[idx1]!;
+        const cr = Math.round(c0[0] + (c1[0] - c0[0]) * frac);
+        const cg = Math.round(c0[1] + (c1[1] - c0[1]) * frac);
+        const cb = Math.round(c0[2] + (c1[2] - c0[2]) * frac);
+        color = `rgb(${cr},${cg},${cb})`;
+      } else {
+        const colorIdx = p.colorIndex !== undefined ? p.colorIndex : i;
+        color = colors[colorIdx % colorLen] ?? '#ffffff';
+      }
+
+      // Radial orientation + velocity flow tilt
+      const flowTilt =
+        Math.sin(angle * 2 + t * 0.6) * 0.14 +
+        (speedMag > 0.05
+          ? Math.sin(velAngle - angle) * Math.min(0.45, speedMag * 0.035)
+          : 0);
+      const rotation = angle + flowTilt;
+
+      const sizeFactor = p.sizeFactor ?? 0.5;
+      const sizeMult = Math.max(
+        0.1,
+        1 + (sizeFactor - 0.5) * 2 * o.sizeVariation
+      );
+      const baseR = Math.min(100, Math.max(0.1, o.size * sizeMult));
+      const radius = Math.min(
+        100,
+        Math.max(0.5, baseR * (0.38 + ringIntensity * 1.15))
+      );
+      const alpha = Math.min(
+        1,
+        Math.max(0.06, o.opacity * (0.12 + ringIntensity * 0.88))
+      );
+
+      let item = this.projectedPool[poolIdx];
+      if (!item) {
+        item = {
+          x: sx,
+          y: sy,
+          z: 0,
+          radius,
+          alpha,
+          color,
+          rotation,
+          index: i,
+        };
+        this.projectedPool[poolIdx] = item;
+      } else {
+        item.x = sx;
+        item.y = sy;
+        item.z = 0;
+        item.radius = radius;
+        item.alpha = alpha;
+        item.color = color;
+        item.rotation = rotation;
+        item.index = i;
+      }
+      poolIdx++;
+      projected.push(item);
+    }
+
+    return projected;
+  }
+
   render(): this {
     this.assertAlive();
     const o = this.options;
@@ -515,6 +811,33 @@ export class Particles {
 
     const activePointer =
       this.pointer && !this.isReducedMotion() ? this.pointer : null;
+    const drawCount = o.adaptiveFps
+      ? Math.round(this.points.length * this.adaptiveScale)
+      : this.points.length;
+
+    const colors = this.resolvedColors;
+
+    if (o.pattern === 'fluid-ring') {
+      const fluidProjected = this.renderFluidRing(
+        o,
+        w,
+        h,
+        drawCount,
+        activePointer,
+        colors
+      );
+      this.renderer.render(
+        fluidProjected,
+        o,
+        w,
+        h,
+        activePointer,
+        colors,
+        this.resolvedBackground
+      );
+      return this;
+    }
+
     const canInteract =
       activePointer !== null &&
       o.interaction > 0 &&
@@ -522,11 +845,6 @@ export class Particles {
       o.interactionMode !== 'none' &&
       o.interactionMode !== 'connect';
 
-    const drawCount = o.adaptiveFps
-      ? Math.round(this.points.length * this.adaptiveScale)
-      : this.points.length;
-
-    const colors = this.resolvedColors;
     const colorLen = Math.max(1, colors.length);
     const isStreakMotion = o.shape === 'streak' || o.pattern === 'rain';
     const rainAngle = Math.atan2(0.6, 0.08);
@@ -704,7 +1022,7 @@ export class Particles {
 
     this.canvas.removeEventListener('pointermove', this.onPointer);
     this.canvas.removeEventListener('pointerleave', this.onLeave);
-    this.canvas.removeEventListener('pointerdown', this.onPointer);
+    this.canvas.removeEventListener('pointerdown', this.onPointerDown);
     this.canvas.removeEventListener('pointerup', this.onUp);
     this.canvas.removeEventListener('pointercancel', this.onLeave);
 
@@ -726,6 +1044,7 @@ export class Particles {
     this.renderer.destroy();
     this.points = [];
     this.projectedPool = [];
+    this.pulses = [];
     this.pointer = null;
     this.destroyed = true;
   }

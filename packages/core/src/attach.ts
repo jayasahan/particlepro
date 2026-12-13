@@ -223,17 +223,22 @@ export function attachParticlesWith(
     const rect = canvas.getBoundingClientRect();
     instance.setPointer([e.clientX - rect.left, e.clientY - rect.top]);
   };
+  const onHostPointerDown = (e: PointerEvent): void => {
+    if (instance.destroyed) return;
+    const rect = canvas.getBoundingClientRect();
+    instance.setPointer([e.clientX - rect.left, e.clientY - rect.top], true);
+  };
   const onHostPointerLeave = (): void => {
     if (instance.destroyed) return;
     instance.setPointer(null);
   };
 
   element.addEventListener('pointermove', onHostPointerMove);
-  element.addEventListener('pointerdown', onHostPointerMove);
+  element.addEventListener('pointerdown', onHostPointerDown);
   element.addEventListener('pointerleave', onHostPointerLeave);
   cleanups.push(() => {
     element.removeEventListener('pointermove', onHostPointerMove);
-    element.removeEventListener('pointerdown', onHostPointerMove);
+    element.removeEventListener('pointerdown', onHostPointerDown);
     element.removeEventListener('pointerleave', onHostPointerLeave);
   });
 

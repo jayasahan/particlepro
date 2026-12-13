@@ -23,6 +23,7 @@ export function ensurePresetsRegistered(): void {
 export const PARTICLE_PRO_ATTRIBUTES = [
   'preset',
   'pattern',
+  'design-style',
   'shape',
   'count',
   'speed',
@@ -176,18 +177,23 @@ export class ParticleProElement extends BaseHTMLElement {
       const rect = this._canvas.getBoundingClientRect();
       this._instance.setPointer([e.clientX - rect.left, e.clientY - rect.top]);
     };
+    const onPointerDown = (e: PointerEvent): void => {
+      if (!this._instance || this._instance.destroyed || !this._canvas) return;
+      const rect = this._canvas.getBoundingClientRect();
+      this._instance.setPointer([e.clientX - rect.left, e.clientY - rect.top], true);
+    };
     const onPointerLeave = (): void => {
       if (!this._instance || this._instance.destroyed) return;
       this._instance.setPointer(null);
     };
 
     this.addEventListener('pointermove', onPointerMove);
-    this.addEventListener('pointerdown', onPointerMove);
+    this.addEventListener('pointerdown', onPointerDown);
     this.addEventListener('pointerleave', onPointerLeave);
 
     this._pointerCleanups.push(() => {
       this.removeEventListener('pointermove', onPointerMove);
-      this.removeEventListener('pointerdown', onPointerMove);
+      this.removeEventListener('pointerdown', onPointerDown);
       this.removeEventListener('pointerleave', onPointerLeave);
     });
   }

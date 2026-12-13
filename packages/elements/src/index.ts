@@ -2,6 +2,7 @@ import type {
   AttachLayer,
   AttachTrigger,
   BlendMode,
+  DesignStyle,
   InteractionMode,
   ParticleOptions,
   ParticleShape,
@@ -38,6 +39,7 @@ export {
 export interface ParticleProJSXAttributes {
   preset?: string;
   pattern?: PatternName;
+  'design-style'?: DesignStyle;
   shape?: ParticleShape;
   count?: number | string;
   speed?: number | string;

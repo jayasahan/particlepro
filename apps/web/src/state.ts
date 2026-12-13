@@ -4,6 +4,7 @@ import {
   type AttachLayer,
   type AttachTrigger,
   type BlendMode,
+  type DesignStyle,
   type InteractionMode,
   type OverflowMode,
   type ParticleOptions,
@@ -15,6 +16,7 @@ import {
 import { getPreset, palettes, type PaletteName } from 'particlepro/presets';
 
 export type NavTab = 'studio' | 'docs' | 'benchmark' | 'agent';
+export type ThemeMode = 'light' | 'dark';
 
 export type StageContext =
   | 'hero'
@@ -27,6 +29,7 @@ export type StageContext =
 export interface StudioConfig {
   presetId: string | null;
   pattern: PatternName;
+  style: DesignStyle;
   shape: ParticleShape;
   renderer: RendererKind;
   blendMode: BlendMode;
@@ -57,7 +60,127 @@ export interface StudioConfig {
   respectReducedMotion: boolean;
 }
 
+export interface DesignLanguageItem {
+  style: DesignStyle;
+  label: string;
+  shortLabel: string;
+  presetId: string;
+  darkPresetId?: string;
+  accent: string;
+  swatch: readonly string[];
+}
+
+export const DESIGN_LANGUAGE_SHOWCASE: readonly DesignLanguageItem[] = [
+  {
+    style: 'modern-fluid',
+    label: 'Modern Fluid',
+    shortLabel: 'Modern Fluid',
+    presetId: 'antigravity-fluid-ring',
+    darkPresetId: 'antigravity-fluid-ring-dark',
+    accent: '#1a73e8',
+    swatch: ['#1a73e8', '#9333ea', '#ea4335', '#fbbc04'],
+  },
+  {
+    style: 'editorial-pastel',
+    label: 'Editorial Pastel',
+    shortLabel: 'Editorial Pastel',
+    presetId: 'editorial-pastel-orbs',
+    accent: '#c8bedb',
+    swatch: ['#c8bedb', '#dfbfd0', '#f4d1c2'],
+  },
+  {
+    style: 'swiss-brutalist',
+    label: 'Swiss Brutalist',
+    shortLabel: 'Swiss Brutalist',
+    presetId: 'swiss-grid-mono',
+    accent: '#ff3b30',
+    swatch: ['#111111', '#ff3b30'],
+  },
+  {
+    style: 'liquid-glass',
+    label: 'Liquid Glass',
+    shortLabel: 'Liquid Glass',
+    presetId: 'liquid-glass-bubbles',
+    darkPresetId: 'liquid-glass-dark-orbs',
+    accent: '#38bdf8',
+    swatch: ['#60a5fa', '#a78bfa', '#38bdf8'],
+  },
+  {
+    style: 'plushy',
+    label: 'Plushy 3D',
+    shortLabel: 'Plushy 3D',
+    presetId: 'plushy-pastel-balls',
+    accent: '#ff8fa3',
+    swatch: ['#ff8fa3', '#ffd166', '#72efdd'],
+  },
+  {
+    style: 'pencil-sketch',
+    label: 'Pencil Sketch',
+    shortLabel: 'Pencil Sketch',
+    presetId: 'pencil-sketch-notebook',
+    accent: '#4a4a4a',
+    swatch: ['#2c2c2c', '#6b6b6b'],
+  },
+  {
+    style: 'ink-blueprint',
+    label: 'Ink Blueprint',
+    shortLabel: 'Ink Blueprint',
+    presetId: 'ink-blueprint-constellation',
+    accent: '#1d4ed8',
+    swatch: ['#1d4ed8', '#0284c7'],
+  },
+  {
+    style: 'duotone',
+    label: 'Duotone',
+    shortLabel: 'Duotone',
+    presetId: 'duotone-risograph-drift',
+    accent: '#ff3366',
+    swatch: ['#ff3366', '#14213d'],
+  },
+  {
+    style: 'halftone',
+    label: 'Halftone',
+    shortLabel: 'Halftone',
+    presetId: 'halftone-pop-wave',
+    accent: '#ef4444',
+    swatch: ['#18181b', '#ef4444'],
+  },
+  {
+    style: 'default',
+    label: 'Classic / 3D',
+    shortLabel: 'Classic / 3D',
+    presetId: 'spiral-galaxy-core',
+    accent: '#6366f1',
+    swatch: ['#34d399', '#22d3ee', '#818cf8'],
+  },
+];
+
+export const DESIGN_STYLE_LABELS: Record<DesignStyle, string> = {
+  default: 'Default (Classic / 3D)',
+  'modern-fluid': 'Modern Fluid',
+  'swiss-brutalist': 'Swiss Brutalist',
+  'editorial-pastel': 'Editorial Pastel',
+  duotone: 'Duotone / Risograph',
+  'liquid-glass': 'Liquid Glass',
+  plushy: 'Plushy 3D Clay',
+  'pencil-sketch': 'Pencil Sketch',
+  'ink-blueprint': 'Ink Blueprint CAD',
+  halftone: 'Halftone Screenprint',
+};
+
 export const QUICK_PALETTES: readonly { id: PaletteName; label: string; colors: readonly string[] }[] = [
+  { id: 'antigravitySpectrum', label: 'Antigravity', colors: palettes.antigravitySpectrum },
+  { id: 'editorialPastel', label: 'Pastel', colors: palettes.editorialPastel },
+  { id: 'swissRed', label: 'Swiss Red', colors: palettes.swissRed },
+  { id: 'swissCobalt', label: 'Swiss Cobalt', colors: palettes.swissCobalt },
+  { id: 'bauhausPrint', label: 'Bauhaus', colors: palettes.bauhausPrint },
+  { id: 'liquidFrost', label: 'Liquid Frost', colors: palettes.liquidFrost },
+  { id: 'plushyClay', label: 'Plushy Clay', colors: palettes.plushyClay },
+  { id: 'graphitePaper', label: 'Graphite', colors: palettes.graphitePaper },
+  { id: 'blueprintInk', label: 'Blueprint', colors: palettes.blueprintInk },
+  { id: 'risographDuo', label: 'Risograph', colors: palettes.risographDuo },
+  { id: 'vermilionDuo', label: 'Vermilion', colors: palettes.vermilionDuo },
+  { id: 'halftoneNews', label: 'Halftone', colors: palettes.halftoneNews },
   { id: 'aurora', label: 'Aurora', colors: palettes.aurora },
   { id: 'bioluminescent', label: 'Biolum', colors: palettes.bioluminescent },
   { id: 'cyberNeon', label: 'Cyber Neon', colors: palettes.cyberNeon },
@@ -66,24 +189,63 @@ export const QUICK_PALETTES: readonly { id: PaletteName; label: string; colors: 
   { id: 'oceanDepth', label: 'Ocean', colors: palettes.oceanDepth },
   { id: 'sakura', label: 'Sakura', colors: palettes.sakura },
   { id: 'obsidianGold', label: 'Gold', colors: palettes.obsidianGold },
-  { id: 'holographic', label: 'Holo', colors: palettes.holographic },
-  { id: 'matrixGreen', label: 'Matrix', colors: palettes.matrixGreen },
-  { id: 'synthwave', label: 'Synthwave', colors: palettes.synthwave },
-  { id: 'arcticIce', label: 'Arctic', colors: palettes.arcticIce },
-  { id: 'solarFlare', label: 'Solar', colors: palettes.solarFlare },
-  { id: 'starlight', label: 'Starlight', colors: palettes.starlight },
 ];
 
-export const DEFAULT_PRESET_ID = 'saas-aurora-drift';
+export const DEFAULT_PRESET_ID = 'antigravity-fluid-ring';
+export const THEME_STORAGE_KEY = 'particlepro-theme';
+
+export function getInitialTheme(): ThemeMode {
+  if (typeof window === 'undefined') return 'light';
+  try {
+    const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+    return saved === 'dark' ? 'dark' : 'light';
+  } catch {
+    return 'light';
+  }
+}
+
+export function isLightBackgroundColor(bg: string, fallbackTheme: ThemeMode): boolean {
+  const trimmed = bg.trim().toLowerCase();
+  if (!trimmed || trimmed === 'transparent') {
+    return fallbackTheme === 'light';
+  }
+  if (trimmed === 'white' || trimmed === '#fff' || trimmed === '#ffffff') return true;
+  if (trimmed === 'black' || trimmed === '#000' || trimmed === '#000000') return false;
+
+  const hexMatch = trimmed.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/);
+  if (hexMatch && hexMatch[1]) {
+    let hex = hexMatch[1];
+    if (hex.length === 3) {
+      hex = `${hex[0]}${hex[0]}${hex[1]}${hex[1]}${hex[2]}${hex[2]}`;
+    }
+    const r = parseInt(hex.slice(0, 2), 16);
+    const g = parseInt(hex.slice(2, 4), 16);
+    const b = parseInt(hex.slice(4, 6), 16);
+    const luma = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    return luma >= 148;
+  }
+
+  const rgbMatch = trimmed.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/);
+  if (rgbMatch) {
+    const r = Number(rgbMatch[1]);
+    const g = Number(rgbMatch[2]);
+    const b = Number(rgbMatch[3]);
+    const luma = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    return luma >= 148;
+  }
+
+  return fallbackTheme === 'light';
+}
 
 export function studioConfigFromPreset(preset: PresetDefinition): StudioConfig {
   const norm = normalizeOptions(preset.options);
   const bg = norm.background || 'transparent';
-  const lastOpaqueBg = bg === 'transparent' ? '#060913' : bg;
+  const lastOpaqueBg = bg === 'transparent' ? '#ffffff' : bg;
 
   return {
     presetId: preset.id,
     pattern: norm.pattern,
+    style: norm.style,
     shape: norm.shape,
     renderer: norm.renderer,
     blendMode: norm.blendMode,
@@ -118,40 +280,44 @@ export function studioConfigFromPreset(preset: PresetDefinition): StudioConfig {
   };
 }
 
-export function getInitialStudioConfig(): StudioConfig {
+export function getInitialStudioConfig(initialTheme: ThemeMode = 'light'): StudioConfig {
   const fromHash = typeof window !== 'undefined' ? decodeConfigFromHash(window.location.hash) : null;
   if (fromHash) return fromHash;
-  const fallbackPreset = getPreset(DEFAULT_PRESET_ID);
+
+  const preferredId =
+    initialTheme === 'dark' ? 'antigravity-fluid-ring-dark' : DEFAULT_PRESET_ID;
+  const fallbackPreset = getPreset(preferredId) ?? getPreset(DEFAULT_PRESET_ID);
   if (fallbackPreset) return studioConfigFromPreset(fallbackPreset);
 
   return {
     presetId: null,
-    pattern: defaults.pattern,
+    pattern: 'fluid-ring',
+    style: 'modern-fluid',
     shape: defaults.shape,
     renderer: 'auto',
     blendMode: defaults.blendMode,
-    count: defaults.count,
-    speed: defaults.speed,
-    size: defaults.size,
-    sizeVariation: defaults.sizeVariation,
-    opacity: defaults.opacity,
-    spread: defaults.spread,
-    glow: defaults.glow,
-    trail: defaults.trail,
-    gravity: defaults.gravity,
-    turbulence: defaults.turbulence,
-    rotation: defaults.rotation,
-    perspective: defaults.perspective,
-    interaction: defaults.interaction,
-    interactionMode: defaults.interactionMode,
-    interactionStrength: defaults.interactionStrength,
-    linksEnabled: defaults.links.enabled,
-    linksDistance: defaults.links.distance,
-    colors: [...defaults.colors],
-    background: 'transparent',
-    lastOpaqueBg: '#060913',
+    count: 1800,
+    speed: 0.85,
+    size: 2.2,
+    sizeVariation: 0.45,
+    opacity: 0.92,
+    spread: 1.0,
+    glow: 0,
+    trail: 0,
+    gravity: 0,
+    turbulence: 0.2,
+    rotation: 0.2,
+    perspective: 600,
+    interaction: 160,
+    interactionMode: 'repel',
+    interactionStrength: 1.25,
+    linksEnabled: false,
+    linksDistance: 120,
+    colors: [...palettes.antigravitySpectrum],
+    background: initialTheme === 'dark' ? '#0e1116' : '#ffffff',
+    lastOpaqueBg: initialTheme === 'dark' ? '#0e1116' : '#ffffff',
     layer: 'background',
-    trigger: 'visible',
+    trigger: 'always',
     overflow: 'clip',
     seed: null,
     respectReducedMotion: true,
@@ -161,6 +327,7 @@ export function getInitialStudioConfig(): StudioConfig {
 export function toParticleOptions(config: StudioConfig): ParticleOptions {
   return {
     pattern: config.pattern,
+    style: config.style,
     shape: config.shape,
     renderer: config.renderer,
     blendMode: config.blendMode,
@@ -205,6 +372,7 @@ export function getPresetOverrides(config: StudioConfig): Partial<ParticleOption
   const diff: Partial<ParticleOptions> = {};
 
   if (full.pattern !== base.pattern) diff.pattern = full.pattern;
+  if (full.style !== base.style) diff.style = full.style;
   if (full.shape !== base.shape) diff.shape = full.shape;
   if (full.renderer !== base.renderer) diff.renderer = full.renderer;
   if (full.blendMode !== base.blendMode) diff.blendMode = full.blendMode;
@@ -281,6 +449,7 @@ export function decodeConfigFromHash(hash: string): StudioConfig | null {
     return {
       presetId: typeof parsed.p === 'string' ? parsed.p : null,
       pattern: norm.pattern,
+      style: norm.style,
       shape: norm.shape,
       renderer: norm.renderer,
       blendMode: norm.blendMode,
@@ -303,7 +472,7 @@ export function decodeConfigFromHash(hash: string): StudioConfig | null {
       linksDistance: norm.links.distance,
       colors: [...norm.colors],
       background: bg,
-      lastOpaqueBg: bg === 'transparent' ? '#060913' : bg,
+      lastOpaqueBg: bg === 'transparent' ? '#ffffff' : bg,
       layer: parsed.l ?? 'background',
       trigger: parsed.t ?? 'visible',
       overflow: parsed.f ?? 'clip',

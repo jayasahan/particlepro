@@ -14,6 +14,7 @@ function createLightweight2dContext() {
     fillStyle: '#000',
     strokeStyle: '#000',
     lineWidth: 1,
+    lineCap: 'butt',
     globalAlpha: 1,
     globalCompositeOperation: 'source-over',
     shadowBlur: 0,
@@ -449,12 +450,52 @@ describe('ParticlePro Attach, Burst, WebGL, Elements, SSR & TypeScript Consumer 
     assert.equal(el.getMetrics(), null);
     assert.equal(scheduler.size, 0);
 
-    // 2. Declarative [data-particles] parsing + WeakMap idempotency
+    // 1b. <particle-pro design-style="liquid-glass" style="height: 300px"> must apply
+    //     options.style === 'liquid-glass' WITHOUT clobbering the inline CSS style attribute
+    const styledEl = document.createElement('particle-pro');
+    styledEl.setAttribute('design-style', 'liquid-glass');
+    styledEl.setAttribute('style', 'height: 300px');
+    styledEl.setAttribute('count', '16');
+    document.body.appendChild(styledEl);
+
+    assert.ok(styledEl.instance, 'styled <particle-pro> must mount instance');
+    assert.equal(
+      styledEl.options.style,
+      'liquid-glass',
+      'design-style attribute must map to options.style'
+    );
+    assert.equal(
+      styledEl.instance.options.style,
+      'liquid-glass',
+      'underlying engine instance must receive options.style === "liquid-glass"'
+    );
+    assert.equal(
+      styledEl.style.height,
+      '300px',
+      'inline CSS style.height must remain untouched'
+    );
+    assert.match(
+      styledEl.getAttribute('style') ?? '',
+      /height:\s*300px/i,
+      'inline CSS style attribute must not be clobbered'
+    );
+
+    // Updating design-style dynamically must keep inline CSS style intact
+    styledEl.setAttribute('design-style', 'plushy');
+    assert.equal(styledEl.options.style, 'plushy');
+    assert.equal(styledEl.style.height, '300px');
+
+    styledEl.remove();
+    assert.equal(styledEl.instance, null);
+    assert.equal(scheduler.size, 0);
+
+    // 2. Declarative [data-particles] parsing + WeakMap idempotency + data-particles-style
     const container = document.createElement('section');
     const d1 = document.createElement('div');
     d1.setAttribute('data-particles', allPresets[1].id);
     d1.setAttribute('data-particles-layer', 'background');
     d1.setAttribute('data-particles-count', '18');
+    d1.setAttribute('data-particles-style', 'swiss-brutalist');
 
     const d2 = document.createElement('div');
     d2.setAttribute(
@@ -484,6 +525,11 @@ describe('ParticlePro Attach, Burst, WebGL, Elements, SSR & TypeScript Consumer 
     assert.ok(h1 && h2);
     assert.equal(h1.instance.options.count, 18);
     assert.equal(h1.instance.options.preset, allPresets[1].id);
+    assert.equal(
+      h1.instance.options.style,
+      'swiss-brutalist',
+      'data-particles-style="swiss-brutalist" must configure options.style'
+    );
     assert.equal(h2.instance.options.pattern, 'constellation');
     assert.equal(h2.instance.options.links.enabled, true);
     assert.deepEqual(h2.instance.options.colors, ['rgba(255, 0, 128, 0.8)', '#00f5ff']);
@@ -513,7 +559,7 @@ describe('ParticlePro Attach, Burst, WebGL, Elements, SSR & TypeScript Consumer 
       const svelteAdapter = await import('particlepro/svelte');
 
       assert.equal(typeof core.Particles, 'function');
-      assert.equal(presets.allPresets.length, 168);
+      assert.equal(presets.allPresets.length, 210);
       assert.equal(webgl.isWebGL2Supported(), false);
       assert.equal(elements.defineParticleElement(), false);
       assert.deepEqual(elements.initDeclarativeParticles(), []);
@@ -531,7 +577,7 @@ describe('ParticlePro Attach, Burst, WebGL, Elements, SSR & TypeScript Consumer 
       const coreCjs = require('particlepro');
       const presetsCjs = require('particlepro/presets');
       assert.equal(typeof coreCjs.Particles, 'function');
-      assert.equal(presetsCjs.allPresets.length, 168);
+      assert.equal(presetsCjs.allPresets.length, 210);
       console.log('SSR_OK');
     `;
 
@@ -546,12 +592,14 @@ describe('ParticlePro Attach, Burst, WebGL, Elements, SSR & TypeScript Consumer 
     const tmpDir = path.join(__dirname, '.tmp-tsc-consumer');
     fs.mkdirSync(tmpDir, { recursive: true });
 
-    const consumerTs = `
+    const consumerTsx = `
 import {
-  Particles,
+  Particles as ParticleEngine,
   normalizeOptions,
   patterns,
+  designStyles,
   shapes,
+  type DesignStyle,
   type ParticleOptions,
   type AttachOptions,
   type ParticleMetrics,
@@ -580,7 +628,7 @@ import {
   destroyDeclarativeParticles,
 } from 'particlepro/elements';
 import {
-  Particles as ReactParticles,
+  Particles,
   ParticlePro as ReactParticlePro,
   useParticles as useReactParticles,
   useParticleBurst as useReactParticleBurst,
@@ -598,22 +646,25 @@ import {
 } from 'particlepro/svelte';
 
 registerWebGLRenderer();
-Particles.registerPresets(presetOptionsMap);
+ParticleEngine.registerPresets(presetOptionsMap);
 defineParticleElement();
 
+const chosenStyle: DesignStyle = designStyles[0]!;
 const opts: ParticleOptions = normalizeOptions({
   pattern: patterns[0],
+  style: chosenStyle,
   shape: shapes[0],
   count: 40,
   seed: 42,
 });
 const attachOpts: AttachOptions = { ...opts, layer: 'background', trigger: 'hover', overflow: 'bleed' };
 const preset: PresetDefinition | undefined = getPreset(allPresets[0]!.id);
-const filters: PresetSearchFilters = { mobileSafe: true };
+const filters: PresetSearchFilters = { style: 'liquid-glass', mobileSafe: true };
 const found: PresetDefinition[] = searchPresets('aurora', filters);
 const categories: readonly PresetCategoryMeta[] = presetCategories;
 const paletteKey: PaletteName = 'aurora';
 const merged: ParticleOptions = composePresets(allPresets[0]!, { count: 25 });
+const reactPlushyCheck = <Particles designStyle="plushy" style={{ height: 400 }} />;
 
 const _typeEvidence: unknown[] = [
   attachOpts,
@@ -622,12 +673,13 @@ const _typeEvidence: unknown[] = [
   categories,
   paletteKey,
   merged,
+  reactPlushyCheck,
   createWebGL2Renderer,
   isWebGL2Supported(),
   ParticleProElement,
   initDeclarativeParticles,
   destroyDeclarativeParticles,
-  ReactParticles,
+  Particles,
   ReactParticlePro,
   useReactParticles,
   useReactParticleBurst,
@@ -648,7 +700,7 @@ export type ConsumerCheck = {
     const tscBin = path.join(REPO_ROOT, 'node_modules', 'typescript', 'bin', 'tsc');
 
     try {
-      fs.writeFileSync(path.join(tmpDir, 'consumer.ts'), consumerTs, 'utf8');
+      fs.writeFileSync(path.join(tmpDir, 'consumer.tsx'), consumerTsx, 'utf8');
 
       // 1. moduleResolution: "bundler"
       const bundlerConfig = path.join(tmpDir, 'tsconfig.bundler.json');
@@ -660,12 +712,13 @@ export type ConsumerCheck = {
               target: 'ES2022',
               module: 'ESNext',
               moduleResolution: 'bundler',
+              jsx: 'react-jsx',
               strict: true,
               skipLibCheck: true,
               noEmit: true,
               lib: ['ES2022', 'DOM', 'DOM.Iterable'],
             },
-            include: ['consumer.ts'],
+            include: ['consumer.tsx'],
           },
           null,
           2
@@ -687,12 +740,13 @@ export type ConsumerCheck = {
               target: 'ES2022',
               module: 'NodeNext',
               moduleResolution: 'NodeNext',
+              jsx: 'react-jsx',
               strict: true,
               skipLibCheck: true,
               noEmit: true,
               lib: ['ES2022', 'DOM', 'DOM.Iterable'],
             },
-            include: ['consumer.ts'],
+            include: ['consumer.tsx'],
           },
           null,
           2

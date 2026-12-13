@@ -3,6 +3,7 @@ import type {
   AttachOptions,
   AttachTrigger,
   BlendMode,
+  DesignStyle,
   InteractionMode,
   LinksOptions,
   OverflowMode,
@@ -11,6 +12,19 @@ import type {
   PatternName,
   RendererKind,
 } from '@particlepro/core';
+
+const VALID_DESIGN_STYLES: ReadonlySet<DesignStyle> = new Set([
+  'default',
+  'modern-fluid',
+  'swiss-brutalist',
+  'editorial-pastel',
+  'duotone',
+  'liquid-glass',
+  'plushy',
+  'pencil-sketch',
+  'ink-blueprint',
+  'halftone',
+]);
 
 const VALID_SHAPES: ReadonlySet<ParticleShape> = new Set([
   'circle',
@@ -188,6 +202,12 @@ export function parseSeed(value: string | null): number | null | undefined {
   return Number.isFinite(parsed) ? Math.trunc(parsed) : undefined;
 }
 
+export function parseDesignStyle(value: string | null): DesignStyle | undefined {
+  if (value === null) return undefined;
+  const normalized = value.trim().toLowerCase() as DesignStyle;
+  return VALID_DESIGN_STYLES.has(normalized) ? normalized : undefined;
+}
+
 export function parseShape(value: string | null): ParticleShape | undefined {
   if (value === null) return undefined;
   const normalized = value.trim().toLowerCase() as ParticleShape;
@@ -246,6 +266,9 @@ export function parseElementAttributes(el: Element): ParticleOptions & {
 
   const pattern = el.getAttribute('pattern')?.trim();
   if (pattern) opts.pattern = pattern as PatternName;
+
+  const designStyle = parseDesignStyle(el.getAttribute('design-style'));
+  if (designStyle !== undefined) opts.style = designStyle;
 
   const shape = parseShape(el.getAttribute('shape'));
   if (shape !== undefined) opts.shape = shape;
@@ -341,6 +364,12 @@ export function parseDeclarativeAttributes(el: Element): AttachOptions {
 
   const pattern = el.getAttribute('data-particles-pattern')?.trim();
   if (pattern) opts.pattern = pattern as PatternName;
+
+  const designStyle = parseDesignStyle(
+    el.getAttribute('data-particles-style') ??
+      el.getAttribute('data-particles-design-style')
+  );
+  if (designStyle !== undefined) opts.style = designStyle;
 
   const shape = parseShape(el.getAttribute('data-particles-shape'));
   if (shape !== undefined) opts.shape = shape;

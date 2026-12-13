@@ -6,12 +6,22 @@ import {
   type InteractionMode,
   type ParticleMetrics,
 } from 'particlepro';
-import { toParticleOptions, type StageContext, type StudioConfig } from '../state';
+import {
+  DESIGN_LANGUAGE_SHOWCASE,
+  isLightBackgroundColor,
+  toParticleOptions,
+  type DesignLanguageItem,
+  type StageContext,
+  type StudioConfig,
+  type ThemeMode,
+} from '../state';
 
 interface StageProps {
   config: StudioConfig;
+  theme: ThemeMode;
   context: StageContext;
   onContextChange: (ctx: StageContext) => void;
+  onSelectDesignLanguage: (item: DesignLanguageItem, styleOnly: boolean) => void;
   onUpdateConfig: (patch: Partial<StudioConfig>) => void;
   onShareUrl: () => void;
   shareCopied: boolean;
@@ -40,8 +50,10 @@ const CURSOR_MODES: readonly InteractionMode[] = [
 
 export const Stage: React.FC<StageProps> = ({
   config,
+  theme,
   context,
   onContextChange,
+  onSelectDesignLanguage,
   onUpdateConfig,
   onShareUrl,
   shareCopied,
@@ -57,6 +69,7 @@ export const Stage: React.FC<StageProps> = ({
   const cardRef = useRef<HTMLDivElement | null>(null);
 
   const [paused, setPaused] = useState(false);
+  const [styleOnlyMode, setStyleOnlyMode] = useState(false);
   const [cardLayer, setCardLayer] = useState<AttachLayer>('border');
   const [cardTrigger, setCardTrigger] = useState<'hover' | 'always'>('hover');
   const [burstCounter, setBurstCounter] = useState(0);
@@ -70,7 +83,7 @@ export const Stage: React.FC<StageProps> = ({
     reducedMotion: false,
   });
 
-  // Mount main stage Particles instance once
+  // Mount main stage Particles instance; remount cleanly if renderer backend switches
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -111,7 +124,7 @@ export const Stage: React.FC<StageProps> = ({
     }
   }, [config, paused]);
 
-  // Forward stage pointer coordinates so overlays never block pointer interactions
+  // Forward stage pointermove, pointerdown (for fluid-ring click pulse waves!), and pointerleave
   useEffect(() => {
     const stage = stageRef.current;
     if (!stage) return;
@@ -124,6 +137,14 @@ export const Stage: React.FC<StageProps> = ({
       inst.setPointer([e.clientX - rect.left, e.clientY - rect.top]);
     };
 
+    const onDown = (e: PointerEvent) => {
+      const inst = engineRef.current;
+      const canvas = canvasRef.current;
+      if (!inst || !canvas || inst.destroyed) return;
+      const rect = canvas.getBoundingClientRect();
+      inst.setPointer([e.clientX - rect.left, e.clientY - rect.top], true);
+    };
+
     const onLeave = () => {
       const inst = engineRef.current;
       if (!inst || inst.destroyed) return;
@@ -131,9 +152,11 @@ export const Stage: React.FC<StageProps> = ({
     };
 
     stage.addEventListener('pointermove', onMove, { passive: true });
+    stage.addEventListener('pointerdown', onDown, { passive: true });
     stage.addEventListener('pointerleave', onLeave, { passive: true });
     return () => {
       stage.removeEventListener('pointermove', onMove);
+      stage.removeEventListener('pointerdown', onDown);
       stage.removeEventListener('pointerleave', onLeave);
     };
   }, []);
@@ -147,13 +170,14 @@ export const Stage: React.FC<StageProps> = ({
       handles.push(
         Particles.attach(bleedBtnRef.current, {
           pattern: 'sparkle-pop',
+          style: config.style,
           shape: config.shape === 'streak' ? 'spark' : config.shape,
           colors: config.colors,
           count: Math.min(72, Math.max(28, Math.round(config.count * 0.45))),
           speed: Math.max(1.2, config.speed),
           size: Math.max(2.5, Math.min(6, config.size)),
-          glow: Math.max(8, config.glow),
-          blendMode: 'lighter',
+          glow: Math.max(4, config.glow),
+          blendMode: config.blendMode,
           background: 'transparent',
           layer: 'overlay',
           trigger: 'click',
@@ -169,13 +193,14 @@ export const Stage: React.FC<StageProps> = ({
       handles.push(
         Particles.attach(hoverBtnRef.current, {
           pattern: 'border-orbit',
-          shape: 'star',
+          style: config.style,
+          shape: config.style === 'swiss-brutalist' ? 'square' : 'star',
           colors: config.colors,
           count: 34,
           speed: 1.35,
           size: 2.8,
-          glow: 10,
-          blendMode: 'lighter',
+          glow: 6,
+          blendMode: config.blendMode,
           background: 'transparent',
           layer: 'border',
           trigger: 'hover',
@@ -189,7 +214,18 @@ export const Stage: React.FC<StageProps> = ({
     return () => {
       for (const h of handles) h.destroy();
     };
-  }, [context, config.colors, config.shape, config.count, config.speed, config.size, config.glow, config.respectReducedMotion]);
+  }, [
+    context,
+    config.colors,
+    config.style,
+    config.shape,
+    config.count,
+    config.speed,
+    config.size,
+    config.glow,
+    config.blendMode,
+    config.respectReducedMotion,
+  ]);
 
   // Attach real Interactive Card sandbox when `card` tab is active
   useEffect(() => {
@@ -231,22 +267,31 @@ export const Stage: React.FC<StageProps> = ({
       { x: rect.left + rect.width * 0.5, y: rect.top + rect.height * 0.5 },
       {
         pattern: 'sparkle-pop',
+        style: config.style,
         shape: config.shape === 'streak' ? 'star' : config.shape,
         colors: config.colors,
         count: 48,
         size: Math.max(3, Math.min(7, config.size + 1)),
-        glow: Math.max(8, config.glow),
-        blendMode: 'lighter',
+        glow: Math.max(4, config.glow),
+        blendMode: config.blendMode,
         duration: 1150,
         respectReducedMotion: config.respectReducedMotion,
       }
     );
     setBurstCounter((c) => c + 1);
-  }, [config.colors, config.shape, config.size, config.glow, config.respectReducedMotion]);
+  }, [
+    config.colors,
+    config.style,
+    config.shape,
+    config.size,
+    config.glow,
+    config.blendMode,
+    config.respectReducedMotion,
+  ]);
 
   const triggerElementBurst = useCallback(
-    (el: HTMLElement, style: 'current' | 'confetti' | 'hearts') => {
-      if (style === 'confetti') {
+    (el: HTMLElement, mode: 'current' | 'confetti' | 'hearts') => {
+      if (mode === 'confetti') {
         Particles.burst(el, {
           pattern: 'confetti',
           shape: 'confetti',
@@ -254,31 +299,32 @@ export const Stage: React.FC<StageProps> = ({
           size: 5.5,
           speed: 1.8,
           gravity: 0.45,
-          colors: ['#5ef2d6', '#7c8cff', '#f472b6', '#fbbf24', '#38bdf8'],
+          colors: ['#1a73e8', '#ff3b30', '#fbbc04', '#9333ea', '#10b981'],
           duration: 1300,
           respectReducedMotion: config.respectReducedMotion,
         });
-      } else if (style === 'hearts') {
+      } else if (mode === 'hearts') {
         Particles.burst(el, {
           pattern: 'sparkle-pop',
           shape: 'heart',
           count: 34,
           size: 5.5,
           speed: 1.4,
-          glow: 10,
-          colors: ['#fb7185', '#f472b6', '#fda4af', '#fde047'],
+          glow: 6,
+          colors: ['#ff3b30', '#f43f5e', '#fb7185', '#fda4af'],
           duration: 1150,
           respectReducedMotion: config.respectReducedMotion,
         });
       } else {
         Particles.burst(el, {
           pattern: 'burst',
+          style: config.style,
           shape: config.shape === 'streak' ? 'spark' : config.shape,
           count: 44,
           size: Math.max(3, Math.min(6.5, config.size + 0.8)),
           speed: 1.7,
-          glow: Math.max(10, config.glow),
-          blendMode: 'lighter',
+          glow: Math.max(4, config.glow),
+          blendMode: config.blendMode,
           colors: config.colors,
           duration: 1100,
           respectReducedMotion: config.respectReducedMotion,
@@ -286,14 +332,25 @@ export const Stage: React.FC<StageProps> = ({
       }
       setBurstCounter((c) => c + 1);
     },
-    [config.colors, config.shape, config.size, config.glow, config.respectReducedMotion]
+    [
+      config.colors,
+      config.style,
+      config.shape,
+      config.size,
+      config.glow,
+      config.blendMode,
+      config.respectReducedMotion,
+    ]
   );
 
+  const stageIsLight = isLightBackgroundColor(config.background, theme);
   const stageBgStyle: React.CSSProperties =
     config.background === 'transparent'
       ? {
           background:
-            'radial-gradient(circle at 22% 18%, rgba(124, 140, 255, 0.16), transparent 46%), radial-gradient(circle at 78% 80%, rgba(94, 242, 214, 0.14), transparent 50%), #060913',
+            theme === 'light'
+              ? 'radial-gradient(circle at 18% 18%, rgba(26, 115, 232, 0.08), transparent 46%), radial-gradient(circle at 82% 82%, rgba(255, 59, 48, 0.06), transparent 48%), #ffffff'
+              : 'radial-gradient(circle at 20% 18%, rgba(59, 130, 246, 0.14), transparent 46%), radial-gradient(circle at 80% 80%, rgba(255, 69, 58, 0.10), transparent 50%), #0e1116',
         }
       : { backgroundColor: config.background };
 
@@ -302,7 +359,55 @@ export const Stage: React.FC<StageProps> = ({
 
   return (
     <section className="studio-stage-wrap" aria-label="Interactive preview stage">
-      {/* Context switcher bar */}
+      {/* One-Click Design Language Showcase Bar (v1.1.0 centerpiece) */}
+      <div className="design-lang-bar" role="region" aria-label="Design Language Showcase">
+        <div className="design-lang-bar-head">
+          <span className="design-lang-kicker mono">
+            <span className="signal-dot" aria-hidden="true" />
+            v1.1 DESIGN LANGUAGES
+          </span>
+          <label
+            className="style-lock-toggle mono"
+            title="When enabled, clicking a Design Language changes only style without replacing your current pattern"
+          >
+            <input
+              type="checkbox"
+              checked={styleOnlyMode}
+              onChange={(e) => setStyleOnlyMode(e.target.checked)}
+            />
+            <span>Style only</span>
+          </label>
+        </div>
+
+        <div className="design-lang-strip" role="group" aria-label="Select a design language">
+          {DESIGN_LANGUAGE_SHOWCASE.map((item) => {
+            const active = config.style === item.style;
+            return (
+              <button
+                key={item.style}
+                type="button"
+                aria-pressed={active}
+                className={`design-lang-pill${active ? ' is-active' : ''}`}
+                onClick={() => onSelectDesignLanguage(item, styleOnlyMode)}
+                title={
+                  styleOnlyMode
+                    ? `Apply style: "${item.style}" onto current pattern`
+                    : `Load ${item.label} showcase preset (${item.presetId})`
+                }
+              >
+                <span className="dl-swatch" aria-hidden="true">
+                  {item.swatch.slice(0, 3).map((hex, i) => (
+                    <span key={i} style={{ backgroundColor: hex }} />
+                  ))}
+                </span>
+                <span className="dl-label">{item.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* UI Context Switcher Bar */}
       <div className="stage-context-bar" role="tablist" aria-label="UI context sandboxes">
         {CONTEXT_TABS.map((tab) => {
           const active = context === tab.id;
@@ -331,34 +436,46 @@ export const Stage: React.FC<StageProps> = ({
       </div>
 
       {/* Live Canvas Stage */}
-      <div ref={stageRef} className="stage-viewport" style={stageBgStyle}>
+      <div
+        ref={stageRef}
+        className="stage-viewport"
+        data-stage-tone={stageIsLight ? 'light' : 'dark'}
+        style={stageBgStyle}
+      >
         <canvas
           key={config.renderer}
           ref={canvasRef}
-          className={`stage-canvas${canvasDimmed ? ' is-dimmed' : ''}${canvasForeground ? ' is-foreground' : ''}`}
+          className={`stage-canvas${canvasDimmed ? ' is-dimmed' : ''}${
+            canvasForeground ? ' is-foreground' : ''
+          }`}
           aria-hidden="true"
         />
 
-        {/* Telemetry HUD Overlay */}
+        {/* Floating iOS Fluid Glass Telemetry HUD */}
         <div className="telemetry-hud" role="region" aria-label="Live engine telemetry">
           <div className="hud-metrics">
             <div className="hud-stat">
-              <span className="hud-label">FPS</span>
+              <span className="hud-label mono">FPS</span>
               <span className={`hud-value mono${metrics.fps >= 50 ? ' is-good' : ' is-warn'}`}>
                 {paused ? '0' : Math.round(metrics.fps)}
               </span>
             </div>
             <div className="hud-stat">
-              <span className="hud-label">FRAME</span>
+              <span className="hud-label mono">FRAME</span>
               <span className="hud-value mono">{metrics.frameTimeMs.toFixed(1)}ms</span>
             </div>
             <div className="hud-stat">
-              <span className="hud-label">COUNT</span>
+              <span className="hud-label mono">COUNT</span>
               <span className="hud-value mono">{metrics.particleCount.toLocaleString()}</span>
             </div>
+            <span className="hud-style-badge mono" title={`Active Design Language: ${config.style}`}>
+              {config.style}
+            </span>
             <span
-              className={`renderer-badge${metrics.renderer === 'webgl' ? ' is-webgl' : ''}`}
-              title={`Active rendering backend: ${metrics.renderer === 'webgl' ? 'WebGL2 Instanced GPU' : 'Canvas 2D'}`}
+              className={`renderer-badge mono${metrics.renderer === 'webgl' ? ' is-webgl' : ''}`}
+              title={`Active rendering backend: ${
+                metrics.renderer === 'webgl' ? 'WebGL2 Instanced GPU' : 'Canvas 2D'
+              }`}
             >
               {metrics.renderer === 'webgl' ? 'WebGL2' : 'Canvas 2D'}
             </span>
@@ -393,39 +510,42 @@ export const Stage: React.FC<StageProps> = ({
           </div>
         </div>
 
-        {/* Context 1: Hero Section */}
-        {context === 'hero' && (
+        {/* Context 1: Swiss Brutalist × iOS Fluid Hero Section */}
+        {context === 'hero' ? (
           <div className="stage-overlay stage-overlay--hero">
-            <div className="hero-pill">
-              <span className="hero-pill-dot" aria-hidden="true" />
-              <span>Zero dependencies · Canvas 2D + WebGL2 · 168 Presets</span>
+            <div className="hero-pill mono">
+              <span className="signal-dot" aria-hidden="true" />
+              <span>v1.1.0 · 10 DESIGN LANGUAGES · 210 PRESETS</span>
             </div>
             <h1 className="hero-title">
-              Particle effects for any interface.
+              Universal UI particles.
               <br />
-              <span className="hero-gradient">Any element. Any layer.</span>
+              <span className="hero-title-emphasis">Any surface. Any aesthetic.</span>
             </h1>
             <p className="hero-subtitle">
-              Attach GPU-smooth particles to heroes, cards, buttons, inputs, or borders in 1 line of
-              HTML, React, Vue, Svelte, or Vanilla JS.
+              From liquid-fluid rings and matte pastel orbs to Swiss brutalism, plushy clay, and
+              WebGL2 3D — attach in 1 line with zero dependencies.
+              {config.pattern === 'fluid-ring' ? (
+                <span className="hero-hint mono"> · Move or click anywhere to pulse the ring</span>
+              ) : null}
             </p>
             <div className="hero-actions">
               <button
                 type="button"
-                className="btn-primary-glow"
+                className="btn-brutal-primary"
                 onClick={(e) => triggerElementBurst(e.currentTarget, 'current')}
               >
                 Click for Live Burst
               </button>
-              <button type="button" className="btn-glass" onClick={onJumpDocs}>
-                Quickstart &amp; Bundle Sizes
+              <button type="button" className="btn-fluid-glass" onClick={onJumpDocs}>
+                Quickstart &amp; Specs
               </button>
             </div>
           </div>
-        )}
+        ) : null}
 
         {/* Context 2: CTA Button Burst */}
-        {context === 'button-burst' && (
+        {context === 'button-burst' ? (
           <div className="stage-overlay stage-overlay--buttons">
             <div className="sandbox-caption">
               <h2>Element-Attached Overflow Bleed &amp; Click Bursts</h2>
@@ -442,7 +562,7 @@ export const Stage: React.FC<StageProps> = ({
                 onClick={(e) => triggerElementBurst(e.currentTarget, 'current')}
               >
                 <span>Click · Overflow Bleed Burst</span>
-                <small>Uses live Studio palette &amp; shape</small>
+                <small>Uses live Studio style, palette &amp; shape</small>
               </button>
 
               <button
@@ -468,14 +588,14 @@ export const Stage: React.FC<StageProps> = ({
               Bursts fired this session: <strong>{burstCounter}</strong>
             </div>
           </div>
-        )}
+        ) : null}
 
         {/* Context 3: Interactive Card */}
-        {context === 'card' && (
+        {context === 'card' ? (
           <div className="stage-overlay stage-overlay--card">
             <div className="card-toolbar">
               <div className="card-toolbar-group" role="group" aria-label="Card particle layer">
-                <span className="toolbar-label">Layer:</span>
+                <span className="toolbar-label mono">LAYER:</span>
                 {(['border', 'foreground', 'background'] as const).map((layer) => (
                   <button
                     key={layer}
@@ -489,7 +609,7 @@ export const Stage: React.FC<StageProps> = ({
                 ))}
               </div>
               <div className="card-toolbar-group" role="group" aria-label="Card trigger mode">
-                <span className="toolbar-label">Trigger:</span>
+                <span className="toolbar-label mono">TRIGGER:</span>
                 {(['hover', 'always'] as const).map((trig) => (
                   <button
                     key={trig}
@@ -506,22 +626,22 @@ export const Stage: React.FC<StageProps> = ({
 
             <article ref={cardRef} className="demo-pricing-card">
               <div className="demo-card-content">
-                <span className="card-tier-badge">
-                  {cardTrigger === 'hover' ? 'Hover card to ignite particles' : 'Always-on attached layer'}
+                <span className="card-tier-badge mono">
+                  {cardTrigger === 'hover' ? 'HOVER CARD TO IGNITE' : 'ALWAYS-ON ATTACHED LAYER'}
                 </span>
-                <h3>ParticlePro Enterprise UI</h3>
+                <h3>ParticlePro v1.1 Engine</h3>
                 <div className="card-price">
                   <span className="price-num mono">$0</span>
                   <span className="price-unit">MIT Open Source</span>
                 </div>
                 <ul className="card-features">
+                  <li>10 Design Languages &amp; 210 curated presets</li>
                   <li>Attach to any card, button, modal, or input</li>
-                  <li>Automatic ResizeObserver &amp; offscreen pause</li>
-                  <li>Respects OS prefers-reduced-motion</li>
+                  <li>Automatic ResizeObserver, offscreen pause &amp; reduced-motion</li>
                 </ul>
                 <button
                   type="button"
-                  className="btn-primary-glow btn-full"
+                  className="btn-brutal-primary btn-full"
                   onClick={(e) => triggerElementBurst(e.currentTarget, 'current')}
                 >
                   Trigger Card Burst
@@ -529,43 +649,44 @@ export const Stage: React.FC<StageProps> = ({
               </div>
             </article>
           </div>
-        )}
+        ) : null}
 
         {/* Context 4: Full Background */}
-        {context === 'background' && (
+        {context === 'background' ? (
           <div className="stage-floating-badge">
-            <span className="badge-dot" style={{ background: config.colors[0] ?? '#5ef2d6' }} />
+            <span className="badge-dot" style={{ background: config.colors[0] ?? '#1a73e8' }} />
             <span className="mono">{config.presetId ?? config.pattern}</span>
-            <span className="badge-sep">·</span>
+            <span className="badge-sep">/</span>
+            <span className="mono">{config.style}</span>
+            <span className="badge-sep">/</span>
             <span>{config.shape}</span>
-            <span className="badge-sep">·</span>
-            <span>{config.blendMode}</span>
           </div>
-        )}
+        ) : null}
 
         {/* Context 5: Typography Accent */}
-        {context === 'typography' && (
+        {context === 'typography' ? (
           <div className="stage-overlay stage-overlay--typo">
             <span className="typo-kicker mono">
-              LAYER: {config.layer.toUpperCase()} · BLEND: {config.blendMode.toUpperCase()}
+              STYLE: {config.style.toUpperCase()} · LAYER: {config.layer.toUpperCase()} · BLEND:{' '}
+              {config.blendMode.toUpperCase()}
             </span>
             <h2 className="typo-display">
-              LUMINOUS
+              KINETIC
               <br />
-              <span>MOTION</span>
+              <span>PRECISION</span>
             </h2>
             <p className="typo-caption">
               Switch <strong>Layer</strong> in the Inspector between <code>background</code> and{' '}
-              <code>foreground</code> to verify headline legibility with live particles.
+              <code>foreground</code> to verify editorial headline contrast with live particles.
             </p>
           </div>
-        )}
+        ) : null}
 
         {/* Context 6: Cursor & Pointer Lab */}
-        {context === 'cursor-lab' && (
+        {context === 'cursor-lab' ? (
           <div className="stage-overlay stage-overlay--cursor">
             <div className="cursor-lab-hint">
-              Move your pointer across the canvas — radius{' '}
+              Move or click across the canvas — radius{' '}
               <span className="mono">{Math.round(config.interaction)}px</span> · strength{' '}
               <span className="mono">{config.interactionStrength.toFixed(1)}×</span>
             </div>
@@ -592,7 +713,7 @@ export const Stage: React.FC<StageProps> = ({
               })}
             </div>
           </div>
-        )}
+        ) : null}
       </div>
     </section>
   );

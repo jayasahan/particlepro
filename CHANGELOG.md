@@ -4,6 +4,25 @@ All notable changes to **ParticlePro** (`particlepro`) are documented in this fi
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-12-13
+
+Introduces **10 Design Languages**, two new organic/editorial motion kernels (`fluid-ring` and `pastel-orbs`), **42 new presets** (bringing the catalog to **210 curated presets**), declarative style attributes for HTML/Web Components, and a redesigned **Swiss Brutalist × iOS Fluid Light/Dark Studio**.
+
+### Added
+
+- **10 Design Language Renderers (`style: DesignStyle`)**: Added a first-class `style` option (`default`, `modern-fluid`, `swiss-brutalist`, `editorial-pastel`, `duotone`, `liquid-glass`, `plushy`, `pencil-sketch`, `ink-blueprint`, `halftone`) so particles seamlessly match modern light-mode, editorial, brutalist, frosted-glass, playful 3D, and print-inspired interfaces.
+- **2 New Procedural Motion Kernels (32 total)**:
+  - `fluid-ring`: Spring-tracked hollow undulating radial dash field with organic pointer tracking and interactive click pulses.
+  - `pastel-orbs`: Soft, buoyant atmospheric spheres crafted for clean light and editorial pastel hero canvases.
+- **42 New Design-Language Presets (210 total)**: Added the new `design-languages` preset category (`PresetCategory`) with 42 curated presets — including `antigravity-fluid-ring`, `editorial-pastel-orbs`, `swiss-grid-mono`, `liquid-glass-bubbles`, `plushy-pastel-balls`, `pencil-sketch-notebook`, `ink-blueprint-constellation`, and `duotone-risograph-drift` — expanding the catalog from 168 to 210 presets across 9 categories.
+- **Declarative HTML & Web Component Style Attributes**: Added `design-style` on `<particle-pro>` (avoiding collision with the native HTML `style` attribute) and `data-particles-style` for zero-JS `data-particles` elements.
+- **Public Product Roadmap (`ROADMAP.md`)**: Published the transparent product roadmap detailing shipped milestones and upcoming v1.3–v1.5 features (Particle Typography & Text Fireworks, 2D/3D Custom SVG Shapes & Extruded Letters, Custom Emoji & Image/Logo Particles).
+
+### Changed
+
+- **Swiss Brutalist × iOS Fluid Light/Dark Studio**: Redesigned the interactive ParticlePro Studio at [particlepro.vercel.app](https://particlepro.vercel.app) with first-class Light/Dark surface switching, Design Language controls, and updated AI-agent export payloads.
+- **Updated Documentation & AI Agent Skill (`SKILL.md`)**: Added Design Language guidance, `fluid-ring` / `pastel-orbs` docs, `design-style` / `data-particles-style` usage, and light-theme preset recommendations so AI coding agents match both light and dark sites accurately.
+
 ## [1.0.0] - 2026-12-12
 
 Complete evolution from the `0.1.0` Ukussa Particles prototype into **ParticlePro** (`particlepro`) — a universal, zero-dependency UI particle effects engine for any element, any layer, and any web stack.
@@ -37,5 +56,6 @@ Initial prototype released as Ukussa Particles:
 - Live `configure()`, automatic `ResizeObserver` sizing, `prefers-reduced-motion` support, and deterministic `destroy()` cleanup.
 - Interactive demo playground, Node tests, and initial publishing guide.
 
+[1.1.0]: https://github.com/jayasahan/particlepro/releases/tag/v1.1.0
 [1.0.0]: https://github.com/jayasahan/particlepro/releases/tag/v1.0.0
 [0.1.0]: https://github.com/jayasahan/particlepro/releases/tag/v0.1.0

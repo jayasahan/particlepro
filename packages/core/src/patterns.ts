@@ -139,6 +139,19 @@ function builtinPosition(
         g * 0.08;
       break;
     }
+    case 'pastel-orbs': {
+      const driftX = (p.c - 0.5) * 0.012;
+      const driftY = (d - 0.5) * 0.01 + g * 0.015;
+      const breathX =
+        Math.sin(t * 0.22 + phase) * 0.032 +
+        Math.cos(t * 0.13 + d * TAU) * 0.014;
+      const breathY =
+        Math.cos(t * 0.19 + p.c * TAU) * 0.032 +
+        Math.sin(t * 0.11 + a) * 0.014;
+      x = (wrap(p.a + t * driftX + breathX) * 2.16 - 1.08) * spread;
+      y = (wrap(p.b + t * driftY + breathY) * 2.16 - 1.08) * spread;
+      break;
+    }
 
     // ── 2D Dynamic & Geometric ────────────────────────────────────
     case 'wave': {
@@ -224,6 +237,15 @@ function builtinPosition(
         x = -s + jitter;
         y = s - (side - 3) * 2 * s;
       }
+      break;
+    }
+    case 'fluid-ring': {
+      const gx = p.a * 2 - 1;
+      const gy = p.b * 2 - 1;
+      const jx = (p.c - 0.5) * 0.06;
+      const jy = (d - 0.5) * 0.06;
+      x = Math.max(-1, Math.min(1, gx + jx)) * spread;
+      y = Math.max(-1, Math.min(1, gy + jy)) * spread;
       break;
     }
 

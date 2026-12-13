@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import {
   Particles,
   patterns,
+  designStyles,
   shapes,
   interactions,
   blendModes,
@@ -37,6 +38,7 @@ const SCHEMA_PATH = path.join(
 
 const KEBAB_CASE_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const EXPECTED_CATEGORIES = [
+  'design-languages',
   'ambient',
   'cosmic-3d',
   'weather',
@@ -48,13 +50,18 @@ const EXPECTED_CATEGORIES = [
 ];
 
 describe('ParticlePro Presets & JSON Schema', () => {
-  it('ships 168 presets across all 8 populated categories with 100% unique kebab-case IDs and display names', () => {
-    assert.ok(allPresets.length >= 160, `expected >= 160 presets, got ${allPresets.length}`);
-    assert.equal(allPresets.length, 168, `expected exact preset count 168, got ${allPresets.length}`);
-    assert.equal(presetCategories.length, 8, 'expected 8 preset categories');
+  it('ships 210 presets across all 9 populated categories (including 42 in design-languages) with 100% unique kebab-case IDs and display names', () => {
+    assert.ok(allPresets.length >= 210, `expected >= 210 presets, got ${allPresets.length}`);
+    assert.equal(allPresets.length, 210, `expected exact preset count 210, got ${allPresets.length}`);
+    assert.equal(presetCategories.length, 9, 'expected 9 preset categories');
 
     const categoryIds = presetCategories.map((c) => c.id);
     assert.deepEqual(categoryIds, EXPECTED_CATEGORIES);
+    assert.equal(
+      getPresetsByCategory('design-languages').length,
+      42,
+      'expected exactly 42 presets in design-languages category'
+    );
 
     let categoryTotal = 0;
     for (const meta of presetCategories) {
@@ -104,7 +111,7 @@ describe('ParticlePro Presets & JSON Schema', () => {
     assert.equal(Object.keys(presetOptionsMap).length, allPresets.length);
   });
 
-  it('registers all 168 presets and validates every preset via normalizeOptions() + finite pattern evaluation with zero throws', () => {
+  it('registers all 210 presets and validates every preset via normalizeOptions() + finite pattern evaluation with zero throws', () => {
     Particles.registerPresets(presetOptionsMap);
 
     const registeredIds = new Set(listRegisteredPresets());
@@ -140,16 +147,25 @@ describe('ParticlePro Presets & JSON Schema', () => {
     assert.equal(schema.$schema, 'https://json-schema.org/draft/2020-12/schema');
     assert.ok(schema.$defs, 'schema must define $defs');
 
+    assert.equal(schema.$defs.PatternName.enum.length, 32, 'schema PatternName must have 32 values');
     assert.deepEqual(
       schema.$defs.PatternName.enum,
       [...patterns],
       'schema PatternName enum must match runtime patterns 1:1'
     );
+    assert.equal(schema.$defs.DesignStyle.enum.length, 10, 'schema DesignStyle must have 10 values');
+    assert.deepEqual(
+      schema.$defs.DesignStyle.enum,
+      [...designStyles],
+      'schema DesignStyle enum must match runtime designStyles 1:1'
+    );
+    assert.equal(schema.$defs.ParticleShape.enum.length, 12, 'schema ParticleShape must have 12 values');
     assert.deepEqual(
       schema.$defs.ParticleShape.enum,
       [...shapes],
       'schema ParticleShape enum must match runtime shapes 1:1'
     );
+    assert.equal(schema.$defs.InteractionMode.enum.length, 9, 'schema InteractionMode must have 9 values');
     assert.deepEqual(
       schema.$defs.InteractionMode.enum,
       [...interactions],
@@ -165,6 +181,7 @@ describe('ParticlePro Presets & JSON Schema', () => {
       [...renderers],
       'schema RendererKind enum must match runtime renderers 1:1'
     );
+    assert.equal(schema.$defs.PresetCategory.enum.length, 9, 'schema PresetCategory must have 9 values');
     assert.deepEqual(
       schema.$defs.PresetCategory.enum,
       presetCategories.map((c) => c.id),
@@ -212,6 +229,29 @@ describe('ParticlePro Presets & JSON Schema', () => {
     const layerFiltered = searchPresets('', { layer: 'background' });
     assert.ok(layerFiltered.length > 0);
     assert.ok(layerFiltered.every((p) => p.recommendedLayer === 'background'));
+
+    // Style filter & v1.1.0 flagship presets
+    const liquidGlassHits = searchPresets('', { style: 'liquid-glass' });
+    assert.ok(
+      liquidGlassHits.length > 0,
+      'expected searchPresets("", { style: "liquid-glass" }) to return results'
+    );
+    assert.ok(
+      liquidGlassHits.every((p) => (p.options.style ?? 'default') === 'liquid-glass'),
+      'all liquid-glass search results must have style === "liquid-glass"'
+    );
+
+    const antigravity = getPreset('antigravity-fluid-ring');
+    assert.ok(antigravity, 'expected getPreset("antigravity-fluid-ring") to exist');
+    assert.equal(antigravity.category, 'design-languages');
+    assert.equal(antigravity.options.pattern, 'fluid-ring');
+    assert.equal(antigravity.options.style, 'modern-fluid');
+
+    const pastelOrbs = getPreset('editorial-pastel-orbs');
+    assert.ok(pastelOrbs, 'expected getPreset("editorial-pastel-orbs") to exist');
+    assert.equal(pastelOrbs.category, 'design-languages');
+    assert.equal(pastelOrbs.options.pattern, 'pastel-orbs');
+    assert.equal(pastelOrbs.options.style, 'editorial-pastel');
 
     // composePresets merges cleanly without mutating inputs
     const base = allPresets[0];

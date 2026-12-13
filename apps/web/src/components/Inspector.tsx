@@ -1,6 +1,7 @@
 import React from 'react';
 import {
   blendModes,
+  designStyles,
   interactions,
   is3dPattern,
   patterns,
@@ -9,13 +10,14 @@ import {
   type AttachLayer,
   type AttachTrigger,
   type BlendMode,
+  type DesignStyle,
   type InteractionMode,
   type OverflowMode,
   type ParticleShape,
   type PatternName,
   type RendererKind,
 } from 'particlepro';
-import { QUICK_PALETTES, type StudioConfig } from '../state';
+import { DESIGN_STYLE_LABELS, QUICK_PALETTES, type StudioConfig } from '../state';
 
 interface InspectorProps {
   config: StudioConfig;
@@ -26,6 +28,14 @@ interface InspectorProps {
 const LAYERS: readonly AttachLayer[] = ['background', 'foreground', 'overlay', 'border'];
 const TRIGGERS: readonly AttachTrigger[] = ['always', 'hover', 'click', 'visible', 'focus', 'scroll'];
 const OVERFLOWS: readonly OverflowMode[] = ['clip', 'bleed'];
+
+const SURFACE_SWATCHES: readonly { label: string; value: string }[] = [
+  { label: 'Pure White', value: '#ffffff' },
+  { label: 'Swiss Paper', value: '#f5f5f2' },
+  { label: 'Gallery Gray', value: '#f3f3f3' },
+  { label: 'Obsidian', value: '#0e1116' },
+  { label: 'Midnight', value: '#060913' },
+];
 
 interface SliderRowProps {
   id: string;
@@ -88,8 +98,8 @@ export const Inspector: React.FC<InspectorProps> = ({ config, onChange, onReset 
   };
 
   const handleAddColor = () => {
-    if (config.colors.length >= 6) return;
-    onChange({ colors: [...config.colors, '#5ef2d6'] });
+    if (config.colors.length >= 8) return;
+    onChange({ colors: [...config.colors, '#1a73e8'] });
   };
 
   const handleRemoveColor = (index: number) => {
@@ -100,10 +110,11 @@ export const Inspector: React.FC<InspectorProps> = ({ config, onChange, onReset 
   return (
     <aside className="studio-inspector" aria-label="Live parameter inspector">
       <div className="panel-header">
-        <div>
+        <div className="panel-header-copy">
+          <span className="panel-kicker mono">03 / PARAMETERS</span>
           <h2 className="panel-title">Inspector</h2>
           <p className="panel-subtitle mono">
-            {config.presetId ? `preset: ${config.presetId}` : 'custom config'}
+            {config.presetId ? config.presetId : 'custom config'}
           </p>
         </div>
         <button type="button" className="btn-subtle" onClick={onReset} title="Reset parameters">
@@ -112,14 +123,32 @@ export const Inspector: React.FC<InspectorProps> = ({ config, onChange, onReset 
       </div>
 
       <div className="inspector-scroll">
-        {/* Core Engine */}
+        {/* Core Engine & Design Language */}
         <section className="ctrl-section">
-          <h3 className="ctrl-heading">Engine &amp; Geometry</h3>
+          <h3 className="ctrl-heading">Engine &amp; Design Language</h3>
+
+          <div className="field field--featured">
+            <label htmlFor="ctrl-style" className="ctrl-label">
+              Design Language ({designStyles.length})
+            </label>
+            <select
+              id="ctrl-style"
+              className="ctrl-select ctrl-select--featured"
+              value={config.style}
+              onChange={(e) => onChange({ style: e.target.value as DesignStyle })}
+            >
+              {designStyles.map((s) => (
+                <option key={s} value={s}>
+                  {DESIGN_STYLE_LABELS[s] ?? s}
+                </option>
+              ))}
+            </select>
+          </div>
 
           <div className="ctrl-grid-2">
             <div className="field">
               <label htmlFor="ctrl-pattern" className="ctrl-label">
-                Pattern (30)
+                Pattern ({patterns.length})
               </label>
               <select
                 id="ctrl-pattern"
@@ -138,7 +167,7 @@ export const Inspector: React.FC<InspectorProps> = ({ config, onChange, onReset 
 
             <div className="field">
               <label htmlFor="ctrl-shape" className="ctrl-label">
-                Shape (12)
+                Shape ({shapes.length})
               </label>
               <select
                 id="ctrl-shape"
@@ -222,7 +251,7 @@ export const Inspector: React.FC<InspectorProps> = ({ config, onChange, onReset 
             label="Size"
             value={config.size}
             min={0.5}
-            max={18}
+            max={36}
             step={0.2}
             suffix="px"
             decimals={1}
@@ -290,7 +319,7 @@ export const Inspector: React.FC<InspectorProps> = ({ config, onChange, onReset 
         <section className={`ctrl-section${active3d ? ' is-highlighted' : ''}`}>
           <div className="ctrl-heading-row">
             <h3 className="ctrl-heading">3D Perspective</h3>
-            {active3d && <span className="pill-3d">3D ACTIVE</span>}
+            {active3d ? <span className="pill-3d mono">3D ACTIVE</span> : null}
           </div>
           <SliderRow
             id="sl-rotation"
@@ -367,7 +396,7 @@ export const Inspector: React.FC<InspectorProps> = ({ config, onChange, onReset 
               onChange={(e) => onChange({ linksEnabled: e.target.checked })}
             />
           </label>
-          {config.linksEnabled && (
+          {config.linksEnabled ? (
             <SliderRow
               id="sl-links-dist"
               label="Link Distance"
@@ -379,7 +408,7 @@ export const Inspector: React.FC<InspectorProps> = ({ config, onChange, onReset 
               decimals={0}
               onChange={(linksDistance) => onChange({ linksDistance })}
             />
-          )}
+          ) : null}
         </section>
 
         {/* Palette & Background */}
@@ -407,23 +436,23 @@ export const Inspector: React.FC<InspectorProps> = ({ config, onChange, onReset 
           <div className="custom-colors">
             <div className="slider-label-row">
               <span className="ctrl-label">Active Colors ({config.colors.length})</span>
-              {config.colors.length < 6 && (
+              {config.colors.length < 8 ? (
                 <button type="button" className="btn-link-sm" onClick={handleAddColor}>
                   + Add color
                 </button>
-              )}
+              ) : null}
             </div>
             <div className="color-inputs-row">
               {config.colors.map((hex, idx) => (
                 <div key={idx} className="color-pill">
                   <input
                     type="color"
-                    value={/^#[0-9a-fA-F]{6}$/.test(hex) ? hex : '#5ef2d6'}
+                    value={/^#[0-9a-fA-F]{6}$/.test(hex) ? hex : '#1a73e8'}
                     aria-label={`Particle color ${idx + 1}`}
                     onChange={(e) => handleColorEdit(idx, e.target.value)}
                   />
                   <span className="mono">{hex}</span>
-                  {config.colors.length > 1 && (
+                  {config.colors.length > 1 ? (
                     <button
                       type="button"
                       className="color-del"
@@ -432,13 +461,32 @@ export const Inspector: React.FC<InspectorProps> = ({ config, onChange, onReset 
                     >
                       ×
                     </button>
-                  )}
+                  ) : null}
                 </div>
               ))}
             </div>
           </div>
 
           <div className="bg-row">
+            <div className="surface-quick-row" role="group" aria-label="Quick canvas surfaces">
+              <span className="ctrl-label">Canvas</span>
+              <div className="surface-dots">
+                {SURFACE_SWATCHES.map((sw) => (
+                  <button
+                    key={sw.value}
+                    type="button"
+                    className={`surface-dot${
+                      config.background.toLowerCase() === sw.value ? ' is-active' : ''
+                    }`}
+                    style={{ backgroundColor: sw.value }}
+                    title={`${sw.label} (${sw.value})`}
+                    aria-label={`Set canvas background to ${sw.label}`}
+                    onClick={() => onChange({ background: sw.value, lastOpaqueBg: sw.value })}
+                  />
+                ))}
+              </div>
+            </div>
+
             <label className="switch-row">
               <span>Transparent Background</span>
               <input
@@ -451,11 +499,11 @@ export const Inspector: React.FC<InspectorProps> = ({ config, onChange, onReset 
                 }
               />
             </label>
-            {!isTransparent && (
+            {!isTransparent ? (
               <div className="color-pill color-pill--wide">
                 <input
                   type="color"
-                  value={/^#[0-9a-fA-F]{6}$/.test(config.background) ? config.background : '#060913'}
+                  value={/^#[0-9a-fA-F]{6}$/.test(config.background) ? config.background : '#ffffff'}
                   aria-label="Canvas background color"
                   onChange={(e) =>
                     onChange({ background: e.target.value, lastOpaqueBg: e.target.value })
@@ -463,7 +511,7 @@ export const Inspector: React.FC<InspectorProps> = ({ config, onChange, onReset 
                 />
                 <span className="mono">{config.background}</span>
               </div>
-            )}
+            ) : null}
           </div>
         </section>
 
@@ -547,7 +595,7 @@ export const Inspector: React.FC<InspectorProps> = ({ config, onChange, onReset 
               >
                 Randomize
               </button>
-              {config.seed !== null && (
+              {config.seed !== null ? (
                 <button
                   type="button"
                   className="btn-subtle"
@@ -555,7 +603,7 @@ export const Inspector: React.FC<InspectorProps> = ({ config, onChange, onReset 
                 >
                   Clear
                 </button>
-              )}
+              ) : null}
             </div>
           </div>
 

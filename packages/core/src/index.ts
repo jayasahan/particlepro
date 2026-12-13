@@ -4,6 +4,7 @@ export type {
   AttachTrigger,
   BlendMode,
   BurstOptions,
+  DesignStyle,
   InteractionMode,
   LinksOptions,
   NormalizedParticleOptions,
@@ -34,6 +35,7 @@ export {
 } from './patterns';
 export {
   patterns,
+  designStyles,
   shapes,
   interactions,
   blendModes,

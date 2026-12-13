@@ -18,6 +18,8 @@ export interface ExportTabMeta {
   language: string;
 }
 
+export const PACKAGE_VERSION = '1.1.0';
+
 export const EXPORT_TABS: readonly ExportTabMeta[] = [
   { id: 'ai-agent', label: 'Copy for AI Agent', featured: true, language: 'markdown' },
   { id: 'vanilla', label: 'Vanilla JS', language: 'typescript' },
@@ -45,6 +47,9 @@ function buildCompactAttachOptions(config: StudioConfig): Record<string, unknown
   const overrides = getPresetOverrides(config);
   const out: Record<string, unknown> = {};
   if (config.presetId) out.preset = config.presetId;
+  if (config.style !== 'default' || overrides.style !== undefined) {
+    out.style = config.style;
+  }
   out.layer = config.layer;
   out.trigger = config.trigger;
   if (config.overflow === 'bleed') {
@@ -78,7 +83,7 @@ export function generateExportCode(target: ExportTarget, config: StudioConfig): 
           : 'https://particlepro.dev';
 
       const payload = {
-        library: 'particlepro@1.0.0',
+        library: `particlepro@${PACKAGE_VERSION}`,
         ...(config.presetId ? { preset: config.presetId } : {}),
         layer: config.layer,
         trigger: config.trigger,
@@ -87,18 +92,24 @@ export function generateExportCode(target: ExportTarget, config: StudioConfig): 
         options: {
           ...getPresetOverrides(config),
           pattern: config.pattern,
+          style: config.style,
           shape: config.shape,
           count: Math.round(config.count),
           colors: config.colors,
           background: config.background,
           renderer: config.renderer,
-          ...(is3d ? { rotation: Number(config.rotation.toFixed(2)), perspective: Math.round(config.perspective) } : {}),
+          ...(is3d
+            ? {
+                rotation: Number(config.rotation.toFixed(2)),
+                perspective: Math.round(config.perspective),
+              }
+            : {}),
           respectReducedMotion: config.respectReducedMotion,
         },
       };
 
       const lines = [
-        `Add a ParticlePro (\`particlepro@1.0.0\`) UI particle effect to my target element using the verified configuration below.`,
+        `Add a ParticlePro (\`particlepro@${PACKAGE_VERSION}\`) UI particle effect to my target element using the verified configuration below.`,
         ``,
         `## Agent Skill & Reference Docs`,
         `- Skill Playbook: ${origin}/SKILL.md`,
@@ -111,13 +122,13 @@ export function generateExportCode(target: ExportTarget, config: StudioConfig): 
         '```',
         ``,
         `## Implementation Checklist (Mandatory)`,
-        `1. Inspect my project stack first (React/Next.js, Vue/Nuxt, Svelte, Astro, or plain HTML/Django/Laravel/Rails/WordPress) and match it — install \`particlepro@1.0.0\` via my existing package manager or use the pinned CDN script (\`https://cdn.jsdelivr.net/npm/particlepro@1.0.0/dist/browser.global.js\`) for non-bundler sites.`,
+        `1. Inspect my project stack first (React/Next.js, Vue/Nuxt, Svelte, Astro, or plain HTML/Django/Laravel/Rails/WordPress) and match it — install \`particlepro@${PACKAGE_VERSION}\` via my existing package manager or use the pinned CDN script (\`https://cdn.jsdelivr.net/npm/particlepro@${PACKAGE_VERSION}/dist/browser.global.js\`) for non-bundler sites.`,
         config.presetId
-          ? `2. Register presets once before mounting: \`Particles.registerPresets(presetOptionsMap)\` from \`particlepro/presets\`.`
-          : `2. Pass the options directly to \`Particles.attach()\` or the matching framework adapter (\`particlepro/react\`, \`particlepro/vue\`, \`particlepro/svelte\`).`,
+          ? `2. Register presets once before mounting: \`Particles.registerPresets(presetOptionsMap)\` from \`particlepro/presets\`. Pass \`style: "${config.style}"\` (or \`designStyle="${config.style}"\` in React, \`design-style="${config.style}"\` on \`<particle-pro>\`, \`data-particles-style="${config.style}"\` in CDN HTML).`
+          : `2. Pass the options directly to \`Particles.attach()\` or the matching framework adapter (\`particlepro/react\`, \`particlepro/vue\`, \`particlepro/svelte\`) including \`style: "${config.style}"\`.`,
         useWebGL
           ? `3. Register the opt-in WebGL2 renderer before mounting: \`import { registerWebGLRenderer } from 'particlepro/webgl'; registerWebGLRenderer(Particles);\`.`
-          : `3. Use Canvas 2D (default) for crisp lightweight rendering; keep \`autoPauseOffscreen: true\` and \`adaptiveFps: true\`.`,
+          : `3. Use Canvas 2D (default) for crisp artistic Design Language rendering; keep \`autoPauseOffscreen: true\` and \`adaptiveFps: true\`.`,
         `4. SSR & StrictMode safety: Never instantiate during SSR; add \`'use client'\` in Next.js App Router, mount inside client lifecycle hooks, and always call \`handle.destroy()\` on unmount.`,
         `5. Accessibility & layout: Keep \`respectReducedMotion: true\`, preserve \`aria-hidden="true"\` and \`pointer-events: none\` on decorative layers, and keep \`background: 'transparent'\` when attaching over styled UI surfaces.`,
       ];
@@ -155,7 +166,17 @@ export function generateExportCode(target: ExportTarget, config: StudioConfig): 
       if (config.presetId) {
         attrs.push(`  data-particles="${config.presetId}"`);
       } else {
-        attrs.push(`  data-particles='${JSON.stringify({ pattern: config.pattern, shape: config.shape, count: Math.round(config.count) })}'`);
+        attrs.push(
+          `  data-particles='${JSON.stringify({
+            pattern: config.pattern,
+            style: config.style,
+            shape: config.shape,
+            count: Math.round(config.count),
+          })}'`
+        );
+      }
+      if (config.style !== 'default' || overrides.style !== undefined) {
+        attrs.push(`  data-particles-style="${config.style}"`);
       }
       attrs.push(`  data-particles-layer="${config.layer}"`);
       attrs.push(`  data-particles-trigger="${config.trigger}"`);
@@ -168,7 +189,9 @@ export function generateExportCode(target: ExportTarget, config: StudioConfig): 
       if (overrides.speed !== undefined) attrs.push(`  data-particles-speed="${overrides.speed}"`);
       if (overrides.colors) attrs.push(`  data-particles-colors="${overrides.colors.join(',')}"`);
       if (overrides.renderer) attrs.push(`  data-particles-renderer="${overrides.renderer}"`);
-      if (overrides.interactionMode) attrs.push(`  data-particles-interaction-mode="${overrides.interactionMode}"`);
+      if (overrides.interactionMode) {
+        attrs.push(`  data-particles-interaction-mode="${overrides.interactionMode}"`);
+      }
 
       return [
         `<!-- Zero-JS HTML: works in static sites, Django, Laravel, Rails & WordPress -->`,
@@ -181,20 +204,28 @@ export function generateExportCode(target: ExportTarget, config: StudioConfig): 
         `  </div>`,
         `</section>`,
         ``,
-        `<!-- Load once before </body> (auto-registers 168 presets + WebGL2) -->`,
-        `<script src="https://cdn.jsdelivr.net/npm/particlepro@1.0.0/dist/browser.global.js" defer></script>`,
+        `<!-- Load once before </body> (auto-registers 210 presets, 10 Design Languages & WebGL2) -->`,
+        `<script src="https://cdn.jsdelivr.net/npm/particlepro@${PACKAGE_VERSION}/dist/browser.global.js" defer></script>`,
       ].join('\n');
     }
 
     case 'wc': {
       const overrides = getPresetOverrides(config);
       const attrs: string[] = [];
-      if (config.presetId) attrs.push(`  preset="${config.presetId}"`);
-      else attrs.push(`  pattern="${config.pattern}"`, `  shape="${config.shape}"`);
+      if (config.presetId) {
+        attrs.push(`  preset="${config.presetId}"`);
+      } else {
+        attrs.push(`  pattern="${config.pattern}"`, `  shape="${config.shape}"`);
+      }
+      if (config.style !== 'default' || overrides.style !== undefined) {
+        attrs.push(`  design-style="${config.style}"`);
+      }
       attrs.push(`  layer="${config.layer}"`);
       attrs.push(`  trigger="${config.trigger}"`);
       attrs.push(`  background="${config.background}"`);
-      if (overrides.count !== undefined || !config.presetId) attrs.push(`  count="${Math.round(config.count)}"`);
+      if (overrides.count !== undefined || !config.presetId) {
+        attrs.push(`  count="${Math.round(config.count)}"`);
+      }
       if (overrides.speed !== undefined) attrs.push(`  speed="${overrides.speed}"`);
       if (overrides.colors) attrs.push(`  colors="${overrides.colors.join(',')}"`);
       if (config.renderer !== 'auto') attrs.push(`  renderer="${config.renderer}"`);
@@ -212,18 +243,22 @@ export function generateExportCode(target: ExportTarget, config: StudioConfig): 
         `  </div>`,
         `</particle-pro>`,
         ``,
-        `<script src="https://cdn.jsdelivr.net/npm/particlepro@1.0.0/dist/browser.global.js" defer></script>`,
+        `<script src="https://cdn.jsdelivr.net/npm/particlepro@${PACKAGE_VERSION}/dist/browser.global.js" defer></script>`,
       ].join('\n');
     }
 
     case 'react': {
-      const overrides = getPresetOverrides(config);
+      const overrides = { ...getPresetOverrides(config) };
+      const emitDesignStyle = config.style !== 'default' || overrides.style !== undefined;
+      delete overrides.style;
+
       const webglLine = useWebGL
         ? `import { Particles } from 'particlepro';\nimport { registerWebGLRenderer } from 'particlepro/webgl';\n\nregisterWebGLRenderer(Particles);\n`
         : '';
 
       const props: string[] = [`      as="section"`];
       if (config.presetId) props.push(`      preset="${config.presetId}"`);
+      if (emitDesignStyle) props.push(`      designStyle="${config.style}"`);
       props.push(`      layer="${config.layer}"`);
       props.push(`      trigger="${config.trigger}"`);
       props.push(`      overflow="${config.overflow}"`);
@@ -255,7 +290,14 @@ export function generateExportCode(target: ExportTarget, config: StudioConfig): 
     }
 
     case 'vue': {
-      const overrides = getPresetOverrides(config);
+      const overrides: Record<string, unknown> = { ...getPresetOverrides(config) };
+      if (config.style !== 'default' || overrides.style !== undefined) {
+        overrides.style = config.style;
+      }
+      if (!('background' in overrides)) {
+        overrides.background = config.background;
+      }
+
       const webglBlock = useWebGL
         ? `import { Particles } from 'particlepro';\nimport { registerWebGLRenderer } from 'particlepro/webgl';\nregisterWebGLRenderer(Particles);\n`
         : '';
@@ -265,7 +307,7 @@ export function generateExportCode(target: ExportTarget, config: StudioConfig): 
         `<script setup lang="ts">`,
         `import { ParticlePro } from 'particlepro/vue';`,
         ...(webglBlock ? [webglBlock] : []),
-        ...(hasOverrides ? [`const options = ${formatJsObject(overrides as Record<string, unknown>, 0)};`] : []),
+        ...(hasOverrides ? [`const options = ${formatJsObject(overrides, 0)};`] : []),
         `</script>`,
         ``,
         `<template>`,
@@ -313,6 +355,7 @@ export function generateExportCode(target: ExportTarget, config: StudioConfig): 
       const schemaValid: Record<string, unknown> = {
         ...(config.presetId ? { preset: config.presetId } : {}),
         pattern: fullOptions.pattern,
+        style: fullOptions.style,
         shape: fullOptions.shape,
         count: fullOptions.count,
         speed: fullOptions.speed,

@@ -12,23 +12,54 @@ import { PresetSidebar } from './components/PresetSidebar';
 import { Stage } from './components/Stage';
 import {
   DEFAULT_PRESET_ID,
+  THEME_STORAGE_KEY,
   decodeConfigFromHash,
   encodeConfigToHash,
   getInitialStudioConfig,
+  getInitialTheme,
   studioConfigFromPreset,
+  type DesignLanguageItem,
   type NavTab,
   type StageContext,
   type StudioConfig,
+  type ThemeMode,
 } from './state';
 
+const LIGHT_PAPER_BACKGROUNDS = new Set([
+  '#ffffff',
+  '#fff',
+  '#f5f5f2',
+  '#f5f5f3',
+  '#f6f6f4',
+  '#f4f6fb',
+  '#eef3fb',
+]);
+
 export const App: React.FC = () => {
+  const [theme, setTheme] = useState<ThemeMode>(() => getInitialTheme());
   const [activeTab, setActiveTab] = useState<NavTab>('studio');
   const [stageContext, setStageContext] = useState<StageContext>('hero');
   const [exportTarget, setExportTarget] = useState<ExportTarget>('ai-agent');
-  const [config, setConfig] = useState<StudioConfig>(() => getInitialStudioConfig());
+  const [config, setConfig] = useState<StudioConfig>(() =>
+    getInitialStudioConfig(getInitialTheme())
+  );
 
   const [shareCopied, setShareCopied] = useState(false);
   const [agentCopied, setAgentCopied] = useState(false);
+
+  // Sync [data-theme] attribute, theme-color meta tag, and localStorage
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    const meta = document.getElementById('theme-color-meta');
+    if (meta) {
+      meta.setAttribute('content', theme === 'dark' ? '#0b0c0f' : '#f5f5f2');
+    }
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {
+      // Ignore storage restrictions
+    }
+  }, [theme]);
 
   // Sync URL hash restoration if user navigates browser history / pastes #config=...
   useEffect(() => {
@@ -43,20 +74,75 @@ export const App: React.FC = () => {
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
 
+  const handleThemeChange = useCallback((nextTheme: ThemeMode) => {
+    setTheme(nextTheme);
+    setConfig((prev) => {
+      // Seamlessly pair light/dark variants for flagship fluid-ring & liquid-glass presets
+      if (nextTheme === 'dark') {
+        if (prev.presetId === 'antigravity-fluid-ring') {
+          const darkPreset = getPreset('antigravity-fluid-ring-dark');
+          if (darkPreset) return studioConfigFromPreset(darkPreset);
+        }
+        if (prev.presetId === 'liquid-glass-bubbles' || prev.presetId === 'liquid-glass-prism') {
+          const darkGlass = getPreset('liquid-glass-dark-orbs');
+          if (darkGlass) return studioConfigFromPreset(darkGlass);
+        }
+        if (
+          prev.pattern === 'fluid-ring' &&
+          LIGHT_PAPER_BACKGROUNDS.has(prev.background.toLowerCase())
+        ) {
+          return { ...prev, background: '#0e1116', lastOpaqueBg: '#0e1116' };
+        }
+      } else {
+        if (prev.presetId === 'antigravity-fluid-ring-dark') {
+          const lightPreset = getPreset('antigravity-fluid-ring');
+          if (lightPreset) return studioConfigFromPreset(lightPreset);
+        }
+        if (prev.presetId === 'liquid-glass-dark-orbs') {
+          const lightGlass = getPreset('liquid-glass-bubbles');
+          if (lightGlass) return studioConfigFromPreset(lightGlass);
+        }
+        if (prev.pattern === 'fluid-ring' && prev.background.toLowerCase() === '#0e1116') {
+          return { ...prev, background: '#ffffff', lastOpaqueBg: '#ffffff' };
+        }
+      }
+      return prev;
+    });
+  }, []);
+
   const handleSelectPreset = useCallback((preset: PresetDefinition) => {
     setConfig(studioConfigFromPreset(preset));
   }, []);
+
+  const handleSelectDesignLanguage = useCallback(
+    (item: DesignLanguageItem, styleOnly: boolean) => {
+      if (styleOnly) {
+        setConfig((prev) => ({ ...prev, style: item.style }));
+        return;
+      }
+      const targetPresetId =
+        theme === 'dark' && item.darkPresetId ? item.darkPresetId : item.presetId;
+      const preset = getPreset(targetPresetId) ?? getPreset(item.presetId);
+      if (preset) {
+        setConfig(studioConfigFromPreset(preset));
+      } else {
+        setConfig((prev) => ({ ...prev, style: item.style }));
+      }
+    },
+    [theme]
+  );
 
   const handleUpdateConfig = useCallback((patch: Partial<StudioConfig>) => {
     setConfig((prev) => ({ ...prev, ...patch }));
   }, []);
 
   const handleReset = useCallback(() => {
-    const preset = getPreset(config.presetId ?? DEFAULT_PRESET_ID) ?? getPreset(DEFAULT_PRESET_ID);
+    const defaultId = theme === 'dark' ? 'antigravity-fluid-ring-dark' : DEFAULT_PRESET_ID;
+    const preset = getPreset(config.presetId ?? defaultId) ?? getPreset(defaultId);
     if (preset) {
       setConfig(studioConfigFromPreset(preset));
     }
-  }, [config.presetId]);
+  }, [config.presetId, theme]);
 
   const handleShareUrl = useCallback(async () => {
     const hash = encodeConfigToHash(config);
@@ -79,13 +165,15 @@ export const App: React.FC = () => {
       <Header
         activeTab={activeTab}
         onTabChange={setActiveTab}
+        theme={theme}
+        onThemeChange={handleThemeChange}
         onQuickCopyAgent={handleQuickCopyAgent}
         agentCopied={agentCopied}
         totalPresets={allPresets.length}
       />
 
       <main id="main-content" className="app-main">
-        {activeTab === 'studio' && (
+        {activeTab === 'studio' ? (
           <div className="studio-layout">
             <PresetSidebar
               activePresetId={config.presetId}
@@ -95,8 +183,10 @@ export const App: React.FC = () => {
             <div className="studio-center">
               <Stage
                 config={config}
+                theme={theme}
                 context={stageContext}
                 onContextChange={setStageContext}
+                onSelectDesignLanguage={handleSelectDesignLanguage}
                 onUpdateConfig={handleUpdateConfig}
                 onShareUrl={handleShareUrl}
                 shareCopied={shareCopied}
@@ -116,20 +206,20 @@ export const App: React.FC = () => {
               onReset={handleReset}
             />
           </div>
-        )}
+        ) : null}
 
-        {activeTab === 'docs' && (
+        {activeTab === 'docs' ? (
           <DocsView onOpenAgentHub={() => setActiveTab('agent')} />
-        )}
+        ) : null}
 
-        {activeTab === 'benchmark' && <BenchmarkView />}
+        {activeTab === 'benchmark' ? <BenchmarkView /> : null}
 
-        {activeTab === 'agent' && (
+        {activeTab === 'agent' ? (
           <AgentReadyView
             config={config}
             onBackToStudio={() => setActiveTab('studio')}
           />
-        )}
+        ) : null}
       </main>
     </div>
   );
