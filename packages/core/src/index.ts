@@ -3,6 +3,7 @@ export type {
   AttachOptions,
   AttachTrigger,
   BlendMode,
+  BuiltinShapeTarget,
   BurstOptions,
   DesignStyle,
   InteractionMode,
@@ -21,6 +22,7 @@ export type {
   ProjectedParticle,
   RendererFactory,
   RendererKind,
+  ShapeMode,
   TextBurstOptions,
   TextMode,
 } from './types';
@@ -63,6 +65,20 @@ export {
   clearTextSampleCache,
   type TextSampleOptions,
 } from './text-sampler';
+export {
+  builtinShapeTargets,
+  shapeModes,
+  parseSvgPathToPolylines,
+  sampleSvgPathPoints,
+  sampleShapeTargetPoints,
+  sampleText3DPoints,
+  sampleMorphTarget,
+  clearShapeSampleCache,
+  type Point2D,
+  type Polyline2D,
+  type Text3DSampleOptions,
+  type MorphTargetOptions,
+} from './shape-sampler';
 export {
   triggerBurst,
   triggerTextBurst,

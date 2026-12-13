@@ -1910,6 +1910,76 @@ button {
   white-space: nowrap;
 }
 
+.stage-shape-bar {
+  border-radius: 18px;
+  padding: 6px 10px;
+}
+
+.stage-text-input--sm {
+  width: clamp(110px, 15vw, 170px);
+}
+
+.stage-bar-pills {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+}
+
+.stage-bar-pill {
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--stage-glass-border);
+  background: var(--stage-glass);
+  color: var(--stage-secondary);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: all 140ms var(--ease-fluid);
+}
+
+.stage-bar-pill:hover {
+  color: var(--stage-ink);
+  border-color: var(--stage-ink-border);
+}
+
+.stage-bar-pill.is-active {
+  background: var(--stage-btn-bg);
+  color: var(--stage-btn-fg);
+  border-color: var(--stage-ink-border);
+}
+
+.stage-bar-slider {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--stage-glass-border);
+  background: var(--stage-glass);
+  cursor: pointer;
+}
+
+.stage-bar-slider input[type='range'] {
+  width: 72px;
+  height: 4px;
+  accent-color: var(--accent-cobalt);
+  cursor: pointer;
+}
+
+.stage-bar-slider--wide input[type='range'] {
+  width: 112px;
+}
+
+.stage-bar-val {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--stage-ink);
+  min-width: 32px;
+  text-align: right;
+}
+
 /* ==========================================================================
    Bottom Export Drawer (Code & Copy for AI Agent)
    ========================================================================== */

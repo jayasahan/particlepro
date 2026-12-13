@@ -1,6 +1,6 @@
 {
   "name": "@particlepro/core",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Zero-dependency universal 2D & perspective 3D UI particle engine with element-level attachment",
   "type": "module",
   "main": "./dist/index.cjs",

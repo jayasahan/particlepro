@@ -4,22 +4,156 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#f5f5f2" id="theme-color-meta" />
-    <title>ParticlePro Studio v1.3 — Universal UI Particle Effects, Typography &amp; Design Languages</title>
+    <title>ParticlePro — Zero-Dependency UI Particle Effects Engine &amp; Studio (Canvas 2D + WebGL2)</title>
+    <link rel="canonical" href="https://particlepro.vercel.app/" />
     <meta
       name="description"
-      content="Interactive Studio for ParticlePro v1.3.0 — 11 Design Languages, 264 curated presets across 12 categories, 41 motion kernels including Particle Typography &amp; Text Fireworks, Donghua Xianxia, and Matrix Code, 16 shapes, Canvas 2D + WebGL2, and Copy for AI Agent."
+      content="ParticlePro v1.4.0 is a zero-dependency universal UI particle effects engine and interactive studio featuring 288 curated presets across 13 categories, 11 Design Languages, 45 motion patterns including 3D Extruded Letters, 2D/3D Custom Shapes, SVG Paths, Morphing, and Text Fireworks, Canvas 2D + WebGL2 GPU acceleration, React/Vue/Svelte/Web Components, and Copy for AI Agent."
     />
-    <meta property="og:title" content="ParticlePro Studio v1.3 — Any Element. Any Layer. Any Design Language." />
+    <meta
+      name="keywords"
+      content="ParticlePro, JavaScript particle library, UI particle effects, Canvas 2D particles, WebGL2 particles, React particles, Vue particles, Svelte particles, Web Component particles, SVG path particles, 3D particle shapes, 3D extruded text particles, particle typography, text fireworks, zero-dependency animation library, AI coding agent UI effects"
+    />
+    <meta name="author" content="Jayasahan Hansana" />
+    <meta
+      name="robots"
+      content="index, follow, max-image-preview:large, max-snippet:-1"
+    />
+
+    <!-- OpenGraph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://particlepro.vercel.app/" />
+    <meta property="og:site_name" content="ParticlePro" />
+    <meta
+      property="og:title"
+      content="ParticlePro — Zero-Dependency UI Particle Effects Engine &amp; Studio (Canvas 2D + WebGL2)"
+    />
     <meta
       property="og:description"
-      content="Zero-dependency UI particle effects engine with 11 Design Languages, 264 presets across 12 categories, 41 patterns including Particle Typography & Text Fireworks, 16 shapes, Canvas 2D & WebGL2, React/Vue/Svelte/Web Components, and Copy for AI Agent."
+      content="Attach particle effects to any DOM element on any layer. 288 curated presets, 11 Design Languages, 45 patterns including 2D/3D Custom Shapes, SVG Paths, 3D Extruded Letters &amp; Morphing, Canvas 2D + WebGL2, React/Vue/Svelte/Web Components, and Copy for AI Agent."
     />
-    <meta property="og:type" content="website" />
+    <meta property="og:image" content="https://particlepro.vercel.app/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="ParticlePro — Universal UI Particle Effects Engine with 288 presets and 11 Design Languages"
+    />
+
+    <!-- Twitter / X Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="ParticlePro — Zero-Dependency UI Particle Effects Engine &amp; Studio (Canvas 2D + WebGL2)"
+    />
+    <meta
+      name="twitter:description"
+      content="Zero-dependency UI particle engine with 288 presets, 11 Design Languages, 45 patterns, 3D Extruded Letters, SVG/3D Custom Shapes &amp; Morphing, Canvas 2D + WebGL2, React/Vue/Svelte/WC, and Copy for AI Agent."
+    />
+    <meta name="twitter:image" content="https://particlepro.vercel.app/og-image.png" />
+    <meta
+      name="twitter:image:alt"
+      content="ParticlePro — Universal UI Particle Effects Engine with 288 presets and 11 Design Languages"
+    />
+
+    <link rel="manifest" href="/manifest.json" />
     <link
       rel="icon"
       type="image/svg+xml"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111111'/%3E%3Ccircle cx='32' cy='32' r='16' fill='none' stroke='%23ffffff' stroke-width='3' stroke-dasharray='6 5'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%231a73e8'/%3E%3Ccircle cx='46' cy='18' r='4.5' fill='%23ff3b30'/%3E%3C/svg%3E"
     />
+
+    <!-- JSON-LD Structured Data -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "SoftwareApplication",
+            "@id": "https://particlepro.vercel.app/#studio",
+            "name": "ParticlePro Studio",
+            "applicationCategory": "DeveloperApplication",
+            "operatingSystem": "Web",
+            "softwareVersion": "1.4.0",
+            "url": "https://particlepro.vercel.app/",
+            "image": "https://particlepro.vercel.app/og-image.png",
+            "description": "Interactive visual studio and documentation site for ParticlePro, a zero-dependency UI particle effects engine with 288 presets, 11 Design Languages, 45 patterns, 2D/3D custom shapes, SVG paths, 3D extruded letters, morphing, Canvas 2D, and WebGL2.",
+            "author": {
+              "@type": "Person",
+              "name": "Jayasahan Hansana"
+            },
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            }
+          },
+          {
+            "@type": "SoftwareSourceCode",
+            "@id": "https://particlepro.vercel.app/#package",
+            "name": "particlepro",
+            "version": "1.4.0",
+            "description": "Universal, zero-dependency TypeScript UI particle effects library supporting Canvas 2D, opt-in WebGL2 GPU instancing, 288 curated presets, 11 Design Languages, React, Vue, Svelte, Web Components, and zero-JS HTML.",
+            "codeRepository": "https://github.com/jayasahan/particlepro",
+            "url": "https://www.npmjs.com/package/particlepro",
+            "license": "https://opensource.org/licenses/MIT",
+            "programmingLanguage": ["TypeScript", "JavaScript"],
+            "runtimePlatform": "Browser (Canvas 2D & WebGL2)",
+            "author": {
+              "@type": "Person",
+              "name": "Jayasahan Hansana"
+            }
+          },
+          {
+            "@type": "FAQPage",
+            "@id": "https://particlepro.vercel.app/#faq",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "What is ParticlePro?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "ParticlePro is a zero-dependency TypeScript UI particle effects engine (Canvas 2D + opt-in WebGL2) that attaches to any DOM element on any layer (background, foreground, overlay, border). v1.4.0 ships 288 curated presets across 13 categories, 11 Design Languages, and 45 motion patterns including 3D extruded letters, custom SVG silhouettes, parametric 3D sculptures, and choreographed morphing."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Which frameworks and stacks does ParticlePro support?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "ParticlePro ships first-party adapters in a single npm package for React 18/19 (particlepro/react), Vue 3/Nuxt (particlepro/vue), Svelte 4/5 (particlepro/svelte), native Shadow DOM Web Components (<particle-pro>), Vanilla JS/TS, and a zero-build CDN script with declarative data-particles attributes for plain HTML, Django, Laravel, Rails, and WordPress."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Does ParticlePro support custom SVG paths, 3D sculptures, and 3D extruded text?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. ParticlePro v1.4.0 includes a pure-math zero-DOM SVG path parser (svg-shape), 16 built-in 2D vector silhouettes and parametric 3D sculptures like torus knot, Möbius strip, icosahedron, and astrolabe (shape-3d), volumetric Z-extruded 3D particle letters (text-3d), and automatic or scroll-scrubbed shape-to-word morphing (shape-morph)."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Is ParticlePro SSR-safe, accessible, and fast on mobile?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. ParticlePro never accesses browser globals during SSR, handles React 18/19 StrictMode cleanly with deterministic cleanup, respects prefers-reduced-motion by default, marks decorative canvases aria-hidden='true' with pointer-events: none, automatically pauses offscreen canvases via IntersectionObserver, and adapts DPR/FPS on mobile devices."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How can AI coding agents like Antigravity, Claude Code, Cursor, or Codex use ParticlePro?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "ParticlePro publishes machine-readable agent docs at /llms.txt, /llms-full.txt, /SKILL.md, and /preset.schema.json, and ParticlePro Studio includes a one-click Copy for AI Agent button that outputs a version-pinned particlepro@1.4.0 prompt, validated JSON config, and mandatory SSR/accessibility checklist."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+
     <script>
       (function () {
         try {
@@ -43,7 +177,57 @@
   </head>
   <body>
     <a class="skip-link" href="#main-content">Skip to main content</a>
-    <div id="root"></div>
+    <div id="root">
+      <main
+        style="
+          max-width: 820px;
+          margin: 0 auto;
+          padding: 48px 24px 64px;
+          font-family: Inter, system-ui, -apple-system, sans-serif;
+          color: #111111;
+          background: #f5f5f2;
+        "
+      >
+        <p style="font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.08em; margin: 0 0 12px;">
+          PARTICLEPRO v1.4.0 · ZERO DEPENDENCIES · CANVAS 2D + WEBGL2
+        </p>
+        <h1 style="font-family: 'Space Grotesk', sans-serif; font-size: 40px; line-height: 1.08; margin: 0 0 16px;">
+          ParticlePro — Universal UI Particle Effects Engine
+        </h1>
+        <p style="font-size: 16px; line-height: 1.6; color: #3f3f46; margin: 0 0 24px;">
+          Attach hardware-friendly particle effects to any DOM element on any layer (background,
+          foreground, overlay, or border) across React, Vue, Svelte, Web Components, or plain HTML
+          with zero runtime dependencies.
+        </p>
+        <pre
+          style="
+            padding: 14px 16px;
+            background: #ffffff;
+            border: 1px solid #d4d4d8;
+            border-radius: 10px;
+            overflow-x: auto;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            margin: 0 0 24px;
+          "
+        ><code>npm install particlepro
+
+&lt;script src="https://cdn.jsdelivr.net/npm/particlepro@1.4.0/dist/browser.global.js" defer&gt;&lt;/script&gt;</code></pre>
+        <ul style="line-height: 1.75; color: #27272a; padding-left: 20px; margin: 0 0 28px;">
+          <li><strong>288 curated presets</strong> across 13 categories and <strong>11 Design Languages</strong> (light &amp; dark surfaces)</li>
+          <li><strong>45 motion patterns</strong> including Particle Typography &amp; Text Fireworks, Donghua Xianxia, and Matrix Code</li>
+          <li><strong>2D/3D Custom Shapes, SVG Paths, 3D Extruded Letters &amp; Morphing</strong> with scroll-scrubbed transitions</li>
+          <li><strong>Canvas 2D + opt-in WebGL2 GPU</strong> instanced rendering with automatic offscreen pause &amp; reduced-motion support</li>
+          <li>First-party adapters for <strong>React, Vue, Svelte, Web Components</strong>, and declarative <code>data-particles</code> HTML</li>
+        </ul>
+        <nav aria-label="Resources" style="display: flex; flex-wrap: wrap; gap: 14px; font-size: 14px;">
+          <a href="/llms.txt">llms.txt (AI Agent Index)</a>
+          <a href="/SKILL.md">SKILL.md (Agent Playbook)</a>
+          <a href="https://github.com/jayasahan/particlepro">GitHub Repository</a>
+          <a href="https://www.npmjs.com/package/particlepro">npm Package</a>
+        </nav>
+      </main>
+    </div>
     <script type="module" src="/app.js"></script>
   </body>
 </html>

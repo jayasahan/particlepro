@@ -21,14 +21,14 @@ const ENDPOINTS = [
     title: 'llms.txt Concise Index',
     badge: 'llmstxt.org',
     description:
-      'Compact machine-readable discovery file with v1.3.0 package subpaths, measured bundle sizes, Design Languages, Particle Typography & Text Fireworks, CDN URLs, and mandatory agent guardrails.',
+      'Compact machine-readable discovery file with v1.4.0 package subpaths, measured bundle sizes, Design Languages, 2D/3D Custom Shapes, SVG Paths, 3D Extruded Letters & Morphing, CDN URLs, and mandatory agent guardrails.',
   },
   {
     path: '/llms-full.txt',
     title: 'llms-full.txt Complete Docs',
     badge: 'Full Reference',
     description:
-      'Single-fetch complete API reference, all 12 preset categories (264 presets), 41 patterns, 16 shapes, 11 Design Languages, Particles.burstText(), and copy-paste recipes for React, Vue, Svelte, HTML, Django, Laravel, Rails, and WordPress.',
+      'Single-fetch complete API reference, all 13 preset categories (288 presets), 45 patterns, 16 shapes, 11 Design Languages, 3D/SVG/Morph sampling, Particles.burstText(), and copy-paste recipes for React, Vue, Svelte, HTML, Django, Laravel, Rails, and WordPress.',
   },
   {
     path: '/preset.schema.json',

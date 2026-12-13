@@ -1,25 +1,30 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   blendModes,
+  builtinShapeTargets,
   designStyles,
   interactions,
   is3dPattern,
   patterns,
   renderers,
+  shapeModes,
   shapes,
   type AttachLayer,
   type AttachTrigger,
   type BlendMode,
+  type BuiltinShapeTarget,
   type DesignStyle,
   type InteractionMode,
   type OverflowMode,
   type ParticleShape,
   type PatternName,
   type RendererKind,
+  type ShapeMode,
 } from 'particlepro';
 import {
   DESIGN_STYLE_LABELS,
   QUICK_PALETTES,
+  isShape3DPattern,
   isTextPattern,
   type StudioConfig,
 } from '../state';
@@ -105,11 +110,16 @@ const SliderRow: React.FC<SliderRowProps> = ({
 export const Inspector: React.FC<InspectorProps> = ({ config, onChange, onReset }) => {
   const active3d = is3dPattern(config.pattern);
   const activeText = isTextPattern(config.pattern);
+  const activeShape3D = isShape3DPattern(config.pattern);
   const isTransparent = config.background === 'transparent';
 
   const canonicalText = config.text.join(' | ');
   const [textDraft, setTextDraft] = useState(canonicalText);
   const lastCommittedTextRef = useRef(canonicalText);
+
+  const canonicalMorph = config.morphSequence.join(' | ');
+  const [morphDraft, setMorphDraft] = useState(canonicalMorph);
+  const lastCommittedMorphRef = useRef(canonicalMorph);
 
   useEffect(() => {
     if (canonicalText !== lastCommittedTextRef.current) {
@@ -117,6 +127,13 @@ export const Inspector: React.FC<InspectorProps> = ({ config, onChange, onReset 
       setTextDraft(canonicalText);
     }
   }, [canonicalText]);
+
+  useEffect(() => {
+    if (canonicalMorph !== lastCommittedMorphRef.current) {
+      lastCommittedMorphRef.current = canonicalMorph;
+      setMorphDraft(canonicalMorph);
+    }
+  }, [canonicalMorph]);
 
   const handleTextChange = (raw: string) => {
     setTextDraft(raw);
@@ -127,6 +144,18 @@ export const Inspector: React.FC<InspectorProps> = ({ config, onChange, onReset 
     if (words.length > 0) {
       lastCommittedTextRef.current = words.join(' | ');
       onChange({ text: words });
+    }
+  };
+
+  const handleMorphChange = (raw: string) => {
+    setMorphDraft(raw);
+    const steps = raw
+      .split('|')
+      .map((s) => s.trim())
+      .filter((s) => s.length > 0);
+    if (steps.length > 0) {
+      lastCommittedMorphRef.current = steps.join(' | ');
+      onChange({ morphSequence: steps });
     }
   };
 
@@ -190,7 +219,7 @@ export const Inspector: React.FC<InspectorProps> = ({ config, onChange, onReset 
           <div className="ctrl-grid-2">
             <div className="field">
               <label htmlFor="ctrl-pattern" className="ctrl-label">
-                Pattern (41)
+                Pattern ({patterns.length})
               </label>
               <select
                 id="ctrl-pattern"
@@ -198,12 +227,28 @@ export const Inspector: React.FC<InspectorProps> = ({ config, onChange, onReset 
                 value={config.pattern}
                 onChange={(e) => onChange({ pattern: e.target.value as PatternName })}
               >
-                {patterns.map((p) => (
-                  <option key={p} value={p}>
-                    {p}
-                    {is3dPattern(p) ? ' (3D)' : isTextPattern(p) ? ' (Text)' : ''}
-                  </option>
-                ))}
+                {patterns.map((p) => {
+                  const tag =
+                    p === 'text-3d'
+                      ? ' (3D Text)'
+                      : p === 'svg-shape'
+                        ? ' (SVG)'
+                        : p === 'shape-3d'
+                          ? ' (3D Shape)'
+                          : p === 'shape-morph'
+                            ? ' (Morph)'
+                            : is3dPattern(p)
+                              ? ' (3D)'
+                              : isTextPattern(p)
+                                ? ' (Text)'
+                                : '';
+                  return (
+                    <option key={p} value={p}>
+                      {p}
+                      {tag}
+                    </option>
+                  );
+                })}
               </select>
             </div>
 
@@ -265,8 +310,147 @@ export const Inspector: React.FC<InspectorProps> = ({ config, onChange, onReset 
           </div>
         </section>
 
-        {/* Typography (always visible when a text pattern is active) */}
-        {activeText ? (
+        {/* 3D & Custom Shapes (visible when text-3d, svg-shape, shape-3d, or shape-morph is active) */}
+        {activeShape3D ? (
+          <section className="ctrl-section is-highlighted" aria-label="3D and custom shape settings">
+            <div className="ctrl-heading-row">
+              <h3 className="ctrl-heading">3D &amp; Custom Shapes</h3>
+              <span className="pill-3d mono">v1.4 ACTIVE</span>
+            </div>
+
+            <div className="field">
+              <label htmlFor="ctrl-shape-target" className="ctrl-label">
+                Shape Target ({builtinShapeTargets.length})
+              </label>
+              <select
+                id="ctrl-shape-target"
+                className="ctrl-select"
+                value={config.shapeTarget}
+                onChange={(e) =>
+                  onChange({
+                    shapeTarget: e.target.value as BuiltinShapeTarget,
+                    ...(config.pattern === 'svg-shape' ? { shapePath: '' } : {}),
+                  })
+                }
+              >
+                {builtinShapeTargets.map((target) => (
+                  <option key={target} value={target}>
+                    {target}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="field">
+              <label htmlFor="ctrl-shape-path" className="ctrl-label">
+                SVG Path (<code>d=&quot;...&quot;</code>)
+              </label>
+              <input
+                id="ctrl-shape-path"
+                type="text"
+                value={config.shapePath}
+                onChange={(e) => onChange({ shapePath: e.target.value })}
+                placeholder="M 50 10 L 90 90 L 10 90 Z"
+                className="ctrl-input mono"
+                spellCheck={false}
+              />
+            </div>
+
+            <div className="field">
+              <span className="ctrl-label">Shape Mode</span>
+              <div className="inspector-segmented" role="group" aria-label="Shape sampling mode">
+                {shapeModes.map((mode) => (
+                  <button
+                    key={mode}
+                    type="button"
+                    aria-pressed={config.shapeMode === mode}
+                    className={`inspector-seg-btn${config.shapeMode === mode ? ' is-active' : ''}`}
+                    onClick={() => onChange({ shapeMode: mode as ShapeMode })}
+                  >
+                    {mode === 'outline' ? 'Outline' : 'Fill'}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <SliderRow
+              id="sl-text-depth"
+              label="3D Extrusion Depth"
+              value={config.textDepth}
+              min={0.05}
+              max={1.5}
+              step={0.05}
+              decimals={2}
+              onChange={(textDepth) => onChange({ textDepth })}
+            />
+
+            <SliderRow
+              id="sl-tilt-x"
+              label="Camera Pitch Tilt"
+              value={config.tiltX}
+              min={-1.5}
+              max={1.5}
+              step={0.05}
+              suffix=" rad"
+              decimals={2}
+              onChange={(tiltX) => onChange({ tiltX })}
+            />
+
+            <div className="field">
+              <label htmlFor="ctrl-morph-seq" className="ctrl-label">
+                Morph Sequence (use <code>|</code> between targets)
+              </label>
+              <input
+                id="ctrl-morph-seq"
+                type="text"
+                value={morphDraft}
+                onChange={(e) => handleMorphChange(e.target.value)}
+                placeholder="icosahedron | torus-knot | text:PRO"
+                className="ctrl-input mono"
+                spellCheck={false}
+              />
+            </div>
+
+            <div className="field">
+              <span className="ctrl-label">Morph Scrub</span>
+              <div className="inspector-segmented" role="group" aria-label="Morph scrub mode">
+                <button
+                  type="button"
+                  aria-pressed={config.morphProgress === null}
+                  className={`inspector-seg-btn${config.morphProgress === null ? ' is-active' : ''}`}
+                  onClick={() => onChange({ morphProgress: null })}
+                >
+                  Auto Cycle
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={config.morphProgress !== null}
+                  className={`inspector-seg-btn${config.morphProgress !== null ? ' is-active' : ''}`}
+                  onClick={() => onChange({ morphProgress: config.morphProgress ?? 0.5 })}
+                >
+                  Manual Scrub
+                </button>
+              </div>
+            </div>
+
+            {config.morphProgress !== null ? (
+              <SliderRow
+                id="sl-morph-progress"
+                label="Morph Progress"
+                value={Math.round(config.morphProgress * 100)}
+                min={0}
+                max={100}
+                step={1}
+                suffix="%"
+                decimals={0}
+                onChange={(pct) => onChange({ morphProgress: Number((pct / 100).toFixed(2)) })}
+              />
+            ) : null}
+          </section>
+        ) : null}
+
+        {/* Typography (always visible when a text pattern or text-3d is active) */}
+        {activeText || config.pattern === 'text-3d' ? (
           <section className="ctrl-section is-highlighted" aria-label="Particle typography settings">
             <div className="ctrl-heading-row">
               <h3 className="ctrl-heading">Typography</h3>

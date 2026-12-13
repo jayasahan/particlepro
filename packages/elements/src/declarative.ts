@@ -199,6 +199,13 @@ export function observeDeclarativeParticles(root?: Node): () => void {
       'data-particles-text-mode',
       'data-particles-text-spring',
       'data-particles-text-interval',
+      'data-particles-shape-target',
+      'data-particles-shape-path',
+      'data-particles-shape-mode',
+      'data-particles-text-depth',
+      'data-particles-tilt-x',
+      'data-particles-morph-sequence',
+      'data-particles-morph-progress',
     ],
   });
 

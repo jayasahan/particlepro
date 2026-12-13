@@ -4,6 +4,30 @@ All notable changes to **ParticlePro** (`particlepro`) are documented in this fi
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.0] - 2026-12-14
+
+Introduces **2D/3D Custom Shapes, SVG Paths & 3D Extruded Letters** — adding a **zero-DOM pure-math SVG `<path>` parser**, **16 built-in 2D vector & 3D parametric targets** (`BuiltinShapeTarget`), **4 new dimensional shape & morphing kernels** (`text-3d`, `svg-shape`, `shape-3d`, `shape-morph` for **45 built-in patterns**), **7 new options** including scroll-scrubbable `morphProgress`, **24 new curated presets** in the `shapes-3d` category (**288 total across 13 categories**), a Studio 3D/SVG/Morph bar, and a Technical SEO/GEO upgrade.
+
+### Added
+
+- **Zero-DOM Pure-Math SVG `<path>` Parser**: Parses arbitrary inline SVG `<path d="...">` strings purely in math with zero browser DOM dependency (100% SSR/Node-safe) and samples perimeter outlines (`shapeMode: 'outline'`) or filled interiors (`shapeMode: 'fill'`) directly into responsive particle clouds.
+- **16 Built-In 2D Vector & 3D Parametric Targets (`BuiltinShapeTarget`)**:
+  - **8 2D Vector Silhouettes**: `infinity`, `lotus`, `lightning`, `crown`, `shield`, `rocket`, `heart-vector`, `star-burst`.
+  - **8 3D Parametric Sculptures**: `torus-knot`, `mobius`, `icosahedron`, `octahedron`, `pyramid`, `astrolabe`, `hyperboloid`, `fibonacci-shell`.
+- **4 New 2D/3D Shape, SVG & Morphing Motion Kernels (45 built-in patterns)**:
+  - `text-3d`: Depth-extruded rotating 3D particle letters (`textDepth`, `tiltX`) with perspective camera projection and smooth orbital spin across all 11 Design Languages.
+  - `svg-shape`: Renders built-in 2D silhouettes (`shapeTarget`) or arbitrary custom SVG `<path d="...">` strings (`shapePath`) in `'outline'` or `'fill'` mode (`shapeMode`).
+  - `shape-3d`: True 3D perspective parametric sculptures with Y-axis rotation (`rotation`) and X-axis pitch tilt (`tiltX`).
+  - `shape-morph`: Smooth spring-interpolated morphing across ordered sequences of 2D shapes, 3D sculptures, custom SVG paths, and `text:...` targets (`morphSequence`), supporting both automatic cycling (`textInterval`) and manual/scroll-driven scrubbing (`morphProgress`).
+- **7 New Shape, 3D & Morph Options (`ParticleOptions`)**: Added `shapeTarget` (`BuiltinShapeTarget`), `shapePath` (`string`), `shapeMode` (`'fill' | 'outline'`), `textDepth` (`0.05..1.5`), `tiltX` (`-1.5..1.5` radians), `morphSequence` (`readonly string[]`), and `morphProgress` (`number | null` in `[0, 1]`).
+- **Declarative HTML & Web Component Shape/Morph Attributes**: Added `shape-target`, `shape-path`, `shape-mode`, `text-depth`, `tilt-x`, `morph-sequence` (pipe-delimited target lists), and `morph-progress` attributes on `<particle-pro>` and corresponding `data-particles-*` attributes for zero-JS HTML integration.
+- **24 New 2D/3D Shape & Morph Presets (`shapes-3d` — 288 total across 13 categories)**: Added the `shapes-3d` preset category (`PresetCategory`) pairing 3D extruded typography, parametric sculptures, custom SVG silhouettes, and brand-story morphs with all 11 Design Languages — including `text3d-swiss-monolith`, `sculpture-torus-knot`, `svg-lotus-inkwash`, and `morph-brand-story`.
+- **ParticlePro Studio 3D/SVG/Morph Bar & Technical SEO/GEO Upgrade**: Added an interactive 3D/SVG/Morph toolbar in ParticlePro Studio ([particlepro.vercel.app](https://particlepro.vercel.app)) for live target switching, custom SVG `<path>` editing, 3D extrusion/tilt tuning, and `morphProgress` scrubbing, alongside a Technical SEO & Generative Engine Optimization (GEO) upgrade across the documentation site.
+
+### Changed
+
+- **Updated Documentation, Roadmap & AI Agent Skill (`SKILL.md`)**: Documented the v1.4.0 2D/3D shape, SVG path, 3D extruded letter, and scroll-scrubbable morph kernels, 7 new options, 16 `BuiltinShapeTarget` names, HTML attributes, and 288 curated presets across 13 categories.
+
 ## [1.3.0] - 2026-12-13
 
 Introduces **Particle Typography & Text Fireworks** — adding a zero-dependency offscreen font sampler (with SSR/Node bitmap fallback and `document.fonts.ready` refresh), **4 new typography motion kernels** (`text`, `text-fireworks`, `text-morph`, `text-wave` for **41 built-in patterns**), one-shot **`Particles.burstText()`** and React **`useParticleTextBurst`** celebrations, **6 new typography options**, **24 new curated typography presets** (**264 total across 12 categories**), and a live text input bar in ParticlePro Studio.
@@ -101,6 +125,7 @@ Initial prototype released as Ukussa Particles:
 - Live `configure()`, automatic `ResizeObserver` sizing, `prefers-reduced-motion` support, and deterministic `destroy()` cleanup.
 - Interactive demo playground, Node tests, and initial publishing guide.
 
+[1.4.0]: https://github.com/jayasahan/particlepro/releases/tag/v1.4.0
 [1.3.0]: https://github.com/jayasahan/particlepro/releases/tag/v1.3.0
 [1.2.0]: https://github.com/jayasahan/particlepro/releases/tag/v1.2.0
 [1.1.0]: https://github.com/jayasahan/particlepro/releases/tag/v1.1.0

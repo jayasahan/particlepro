@@ -5,7 +5,7 @@ import { presetOptionsMap } from 'particlepro/presets';
 import { registerWebGLRenderer } from 'particlepro/webgl';
 import { App } from './App';
 
-// Register all 264 curated presets and the zero-dependency WebGL2 GPU renderer once at startup
+// Register all 288 curated presets and the zero-dependency WebGL2 GPU renderer once at startup
 Particles.registerPresets(presetOptionsMap);
 registerWebGLRenderer(Particles);
 

@@ -1,5 +1,11 @@
 import { is3dPattern, type ParticleOptions } from 'particlepro';
-import { getPresetOverrides, isTextPattern, toParticleOptions, type StudioConfig } from './state';
+import {
+  getPresetOverrides,
+  isShape3DPattern,
+  isTextPattern,
+  toParticleOptions,
+  type StudioConfig,
+} from './state';
 
 export type ExportTarget =
   | 'ai-agent'
@@ -18,7 +24,7 @@ export interface ExportTabMeta {
   language: string;
 }
 
-export const PACKAGE_VERSION = '1.3.0';
+export const PACKAGE_VERSION = '1.4.0';
 
 export const EXPORT_TABS: readonly ExportTabMeta[] = [
   { id: 'ai-agent', label: 'Copy for AI Agent', featured: true, language: 'markdown' },
@@ -54,6 +60,18 @@ function hasTextOverride(overrides: Partial<ParticleOptions>): boolean {
   );
 }
 
+function hasShape3DOverride(overrides: Partial<ParticleOptions>): boolean {
+  return (
+    overrides.shapeTarget !== undefined ||
+    overrides.shapePath !== undefined ||
+    overrides.shapeMode !== undefined ||
+    overrides.textDepth !== undefined ||
+    overrides.tiltX !== undefined ||
+    overrides.morphSequence !== undefined ||
+    overrides.morphProgress !== undefined
+  );
+}
+
 function formatTextValue(text: readonly string[]): string | string[] {
   return text.length === 1 ? (text[0] ?? 'PARTICLEPRO') : [...text];
 }
@@ -71,6 +89,36 @@ function buildTextOptions(config: StudioConfig): Record<string, unknown> {
     textSpring: Number(config.textSpring.toFixed(2)),
     textInterval: Number(config.textInterval.toFixed(1)),
   };
+}
+
+function buildShape3DOptions(config: StudioConfig): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  if (config.pattern === 'text-3d') {
+    out.text = formatTextValue(config.text);
+    out.textMode = config.textMode;
+    out.textFont = config.textFont;
+    out.textWeight = config.textWeight;
+    out.textDepth = Number(config.textDepth.toFixed(2));
+    out.tiltX = Number(config.tiltX.toFixed(2));
+    out.textSpring = Number(config.textSpring.toFixed(2));
+  } else if (config.pattern === 'svg-shape') {
+    if (config.shapePath.trim()) {
+      out.shapePath = config.shapePath.trim();
+    } else {
+      out.shapeTarget = config.shapeTarget;
+    }
+    out.shapeMode = config.shapeMode;
+  } else if (config.pattern === 'shape-3d') {
+    out.shapeTarget = config.shapeTarget;
+    out.tiltX = Number(config.tiltX.toFixed(2));
+  } else if (config.pattern === 'shape-morph') {
+    out.morphSequence = [...config.morphSequence];
+    if (config.morphProgress !== null) {
+      out.morphProgress = Number(config.morphProgress.toFixed(3));
+    }
+    out.tiltX = Number(config.tiltX.toFixed(2));
+  }
+  return out;
 }
 
 function buildCompactAttachOptions(config: StudioConfig): Record<string, unknown> {
@@ -92,6 +140,9 @@ function buildCompactAttachOptions(config: StudioConfig): Record<string, unknown
   if (isTextPattern(config.pattern)) {
     Object.assign(out, buildTextOptions(config));
   }
+  if (isShape3DPattern(config.pattern)) {
+    Object.assign(out, buildShape3DOptions(config));
+  }
   if (!('background' in out)) {
     out.background = config.background;
   }
@@ -108,15 +159,17 @@ export function generateExportCode(target: ExportTarget, config: StudioConfig): 
   const useWebGL = needsWebGL(config);
   const is3d = is3dPattern(config.pattern);
   const isText = isTextPattern(config.pattern);
+  const isShape3D = isShape3DPattern(config.pattern);
 
   switch (target) {
     case 'ai-agent': {
       const origin =
         typeof window !== 'undefined' && window.location.origin.startsWith('http')
           ? window.location.origin
-          : 'https://particlepro.dev';
+          : 'https://particlepro.vercel.app';
       const overrides = getPresetOverrides(config);
       const includeText = isText || hasTextOverride(overrides);
+      const includeShape3D = isShape3D || hasShape3DOverride(overrides);
 
       const payload = {
         library: `particlepro@${PACKAGE_VERSION}`,
@@ -135,6 +188,7 @@ export function generateExportCode(target: ExportTarget, config: StudioConfig): 
           background: config.background,
           renderer: config.renderer,
           ...(includeText ? buildTextOptions(config) : {}),
+          ...(includeShape3D ? buildShape3DOptions(config) : {}),
           ...(is3d
             ? {
                 rotation: Number(config.rotation.toFixed(2)),
@@ -229,13 +283,53 @@ export function generateExportCode(target: ExportTarget, config: StudioConfig): 
       if (overrides.interactionMode) {
         attrs.push(`  data-particles-interaction-mode="${overrides.interactionMode}"`);
       }
-      if (isText || hasTextOverride(overrides)) {
+      if (isText || config.pattern === 'text-3d' || hasTextOverride(overrides)) {
         attrs.push(`  data-particles-text="${formatAttrValue(config.text.join(' | '))}"`);
         attrs.push(`  data-particles-text-mode="${config.textMode}"`);
         attrs.push(`  data-particles-text-font="${formatAttrValue(config.textFont)}"`);
         attrs.push(`  data-particles-text-weight="${config.textWeight}"`);
         attrs.push(`  data-particles-text-spring="${Number(config.textSpring.toFixed(2))}"`);
-        attrs.push(`  data-particles-text-interval="${Number(config.textInterval.toFixed(1))}"`);
+        if (config.pattern !== 'text-3d') {
+          attrs.push(`  data-particles-text-interval="${Number(config.textInterval.toFixed(1))}"`);
+        }
+      }
+      if (isShape3D || hasShape3DOverride(overrides)) {
+        if (
+          config.pattern === 'shape-3d' ||
+          (config.pattern === 'svg-shape' && !config.shapePath.trim()) ||
+          overrides.shapeTarget !== undefined
+        ) {
+          attrs.push(`  data-particles-shape-target="${config.shapeTarget}"`);
+        }
+        if (config.shapePath.trim() || overrides.shapePath !== undefined) {
+          attrs.push(`  data-particles-shape-path="${formatAttrValue(config.shapePath.trim())}"`);
+        }
+        if (config.pattern === 'svg-shape' || overrides.shapeMode !== undefined) {
+          attrs.push(`  data-particles-shape-mode="${config.shapeMode}"`);
+        }
+        if (config.pattern === 'text-3d' || overrides.textDepth !== undefined) {
+          attrs.push(`  data-particles-text-depth="${Number(config.textDepth.toFixed(2))}"`);
+        }
+        if (
+          config.pattern === 'text-3d' ||
+          config.pattern === 'shape-3d' ||
+          config.pattern === 'shape-morph' ||
+          overrides.tiltX !== undefined
+        ) {
+          attrs.push(`  data-particles-tilt-x="${Number(config.tiltX.toFixed(2))}"`);
+        }
+        if (config.pattern === 'shape-morph' || overrides.morphSequence !== undefined) {
+          attrs.push(
+            `  data-particles-morph-sequence="${formatAttrValue(config.morphSequence.join(' | '))}"`
+          );
+        }
+        if (config.morphProgress !== null || overrides.morphProgress !== undefined) {
+          attrs.push(
+            `  data-particles-morph-progress="${
+              config.morphProgress === null ? 'auto' : Number(config.morphProgress.toFixed(3))
+            }"`
+          );
+        }
       }
 
       return [
@@ -249,7 +343,7 @@ export function generateExportCode(target: ExportTarget, config: StudioConfig): 
         `  </div>`,
         `</section>`,
         ``,
-        `<!-- Load once before </body> (auto-registers 264 presets, 11 Design Languages, Particle Typography & WebGL2) -->`,
+        `<!-- Load once before </body> (auto-registers 288 presets, 11 Design Languages, 3D Shapes & Typography & WebGL2) -->`,
         `<script src="https://cdn.jsdelivr.net/npm/particlepro@${PACKAGE_VERSION}/dist/browser.global.js" defer></script>`,
       ].join('\n');
     }
@@ -275,13 +369,53 @@ export function generateExportCode(target: ExportTarget, config: StudioConfig): 
       if (overrides.colors) attrs.push(`  colors="${overrides.colors.join(',')}"`);
       if (config.renderer !== 'auto') attrs.push(`  renderer="${config.renderer}"`);
       if (config.linksEnabled) attrs.push(`  links="true"`);
-      if (isText || hasTextOverride(overrides)) {
+      if (isText || config.pattern === 'text-3d' || hasTextOverride(overrides)) {
         attrs.push(`  text="${formatAttrValue(config.text.join(' | '))}"`);
         attrs.push(`  text-mode="${config.textMode}"`);
         attrs.push(`  text-font="${formatAttrValue(config.textFont)}"`);
         attrs.push(`  text-weight="${config.textWeight}"`);
         attrs.push(`  text-spring="${Number(config.textSpring.toFixed(2))}"`);
-        attrs.push(`  text-interval="${Number(config.textInterval.toFixed(1))}"`);
+        if (config.pattern !== 'text-3d') {
+          attrs.push(`  text-interval="${Number(config.textInterval.toFixed(1))}"`);
+        }
+      }
+      if (isShape3D || hasShape3DOverride(overrides)) {
+        if (
+          config.pattern === 'shape-3d' ||
+          (config.pattern === 'svg-shape' && !config.shapePath.trim()) ||
+          overrides.shapeTarget !== undefined
+        ) {
+          attrs.push(`  shape-target="${config.shapeTarget}"`);
+        }
+        if (config.shapePath.trim() || overrides.shapePath !== undefined) {
+          attrs.push(`  shape-path="${formatAttrValue(config.shapePath.trim())}"`);
+        }
+        if (config.pattern === 'svg-shape' || overrides.shapeMode !== undefined) {
+          attrs.push(`  shape-mode="${config.shapeMode}"`);
+        }
+        if (config.pattern === 'text-3d' || overrides.textDepth !== undefined) {
+          attrs.push(`  text-depth="${Number(config.textDepth.toFixed(2))}"`);
+        }
+        if (
+          config.pattern === 'text-3d' ||
+          config.pattern === 'shape-3d' ||
+          config.pattern === 'shape-morph' ||
+          overrides.tiltX !== undefined
+        ) {
+          attrs.push(`  tilt-x="${Number(config.tiltX.toFixed(2))}"`);
+        }
+        if (config.pattern === 'shape-morph' || overrides.morphSequence !== undefined) {
+          attrs.push(
+            `  morph-sequence="${formatAttrValue(config.morphSequence.join(' | '))}"`
+          );
+        }
+        if (config.morphProgress !== null || overrides.morphProgress !== undefined) {
+          attrs.push(
+            `  morph-progress="${
+              config.morphProgress === null ? 'auto' : Number(config.morphProgress.toFixed(3))
+            }"`
+          );
+        }
       }
       if (config.seed !== null) attrs.push(`  seed="${config.seed}"`);
 
@@ -306,6 +440,9 @@ export function generateExportCode(target: ExportTarget, config: StudioConfig): 
       delete overrides.style;
       if (isText) {
         Object.assign(overrides, buildTextOptions(config));
+      }
+      if (isShape3D) {
+        Object.assign(overrides, buildShape3DOptions(config));
       }
 
       const webglLine = useWebGL
@@ -352,6 +489,9 @@ export function generateExportCode(target: ExportTarget, config: StudioConfig): 
       }
       if (isText) {
         Object.assign(overrides, buildTextOptions(config));
+      }
+      if (isShape3D) {
+        Object.assign(overrides, buildShape3DOptions(config));
       }
       if (!('background' in overrides)) {
         overrides.background = config.background;
@@ -411,7 +551,9 @@ export function generateExportCode(target: ExportTarget, config: StudioConfig): 
 
     case 'json': {
       // Strictly conforms to schema/preset.schema.json ($defs/ParticleOptions)
-      const includeText = isText || hasTextOverride(getPresetOverrides(config));
+      const overrides = getPresetOverrides(config);
+      const includeText = isText || hasTextOverride(overrides);
+      const includeShape3D = isShape3D || hasShape3DOverride(overrides);
       const schemaValid: Record<string, unknown> = {
         ...(config.presetId ? { preset: config.presetId } : {}),
         pattern: fullOptions.pattern,
@@ -437,6 +579,26 @@ export function generateExportCode(target: ExportTarget, config: StudioConfig): 
         interactionMode: fullOptions.interactionMode,
         interactionStrength: fullOptions.interactionStrength,
         ...(includeText ? buildTextOptions(config) : {}),
+        ...(includeShape3D
+          ? {
+              ...(config.pattern === 'text-3d'
+                ? {
+                    text: formatTextValue(config.text),
+                    textFont: fullOptions.textFont,
+                    textWeight: fullOptions.textWeight,
+                    textMode: fullOptions.textMode,
+                    textSpring: fullOptions.textSpring,
+                  }
+                : {}),
+              shapeTarget: fullOptions.shapeTarget,
+              ...(fullOptions.shapePath ? { shapePath: fullOptions.shapePath } : {}),
+              shapeMode: fullOptions.shapeMode,
+              textDepth: fullOptions.textDepth,
+              tiltX: fullOptions.tiltX,
+              morphSequence: fullOptions.morphSequence,
+              morphProgress: fullOptions.morphProgress,
+            }
+          : {}),
         seed: fullOptions.seed,
         respectReducedMotion: fullOptions.respectReducedMotion,
         autoPauseOffscreen: true,

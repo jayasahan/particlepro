@@ -1,0 +1,26 @@
+# ParticlePro Studio — https://particlepro.vercel.app
+# AI Agent Docs: https://particlepro.vercel.app/llms.txt
+
+User-agent: *
+Allow: /
+
+# Explicitly welcome AI search & coding agent crawlers
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Applebot
+Allow: /
+
+Sitemap: https://particlepro.vercel.app/sitemap.xml

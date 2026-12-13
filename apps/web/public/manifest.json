@@ -1,0 +1,10 @@
+{
+  "name": "ParticlePro Studio",
+  "short_name": "ParticlePro",
+  "description": "Zero-dependency universal UI particle effects engine & interactive studio with 288 presets, 11 Design Languages, 45 patterns, 2D/3D custom shapes, SVG paths, 3D extruded letters, Canvas 2D and WebGL2.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f5f5f2",
+  "theme_color": "#f5f5f2",
+  "categories": ["developer", "design", "graphics"]
+}

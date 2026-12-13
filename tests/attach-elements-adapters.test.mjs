@@ -592,7 +592,44 @@ describe('ParticlePro Attach, Burst, WebGL, Elements, SSR & TypeScript Consumer 
     assert.equal(textEl.instance, null);
     assert.equal(scheduler.size, 0);
 
-    // 2. Declarative [data-particles] parsing + WeakMap idempotency + data-particles-style + data-particles-text
+    // 1e. v1.4.0 <particle-pro pattern="shape-morph" shape-target="torus-knot" morph-sequence="torus-knot | icosahedron | text:PRO" morph-progress="0.5">
+    const morphEl = document.createElement('particle-pro');
+    morphEl.setAttribute('pattern', 'shape-morph');
+    morphEl.setAttribute('shape-target', 'torus-knot');
+    morphEl.setAttribute('shape-mode', 'outline');
+    morphEl.setAttribute('text-depth', '0.45');
+    morphEl.setAttribute('tilt-x', '0.3');
+    morphEl.setAttribute('morph-sequence', 'torus-knot | icosahedron | text:PRO');
+    morphEl.setAttribute('morph-progress', '0.5');
+    morphEl.setAttribute('count', '48');
+    document.body.appendChild(morphEl);
+
+    assert.ok(morphEl.instance, 'v1.4.0 <particle-pro> shape-morph element must mount');
+    assert.equal(morphEl.options.pattern, 'shape-morph');
+    assert.equal(morphEl.options.shapeTarget, 'torus-knot');
+    assert.equal(morphEl.options.shapeMode, 'outline');
+    assert.equal(morphEl.options.textDepth, 0.45);
+    assert.equal(morphEl.options.tiltX, 0.3);
+    assert.deepEqual(
+      morphEl.options.morphSequence,
+      ['torus-knot', 'icosahedron', 'text:PRO'],
+      'pipe-separated morph-sequence attribute must parse into target array'
+    );
+    assert.equal(morphEl.options.morphProgress, 0.5);
+    assert.equal(morphEl.instance.options.pattern, 'shape-morph');
+    assert.equal(morphEl.instance.options.shapeTarget, 'torus-knot');
+    assert.deepEqual(morphEl.instance.options.morphSequence, [
+      'torus-knot',
+      'icosahedron',
+      'text:PRO',
+    ]);
+    assert.equal(morphEl.instance.options.morphProgress, 0.5);
+
+    morphEl.remove();
+    assert.equal(morphEl.instance, null);
+    assert.equal(scheduler.size, 0);
+
+    // 2. Declarative [data-particles] parsing + WeakMap idempotency + data-particles-style + data-particles-text + data-particles-shape-target
     const container = document.createElement('section');
     const d1 = document.createElement('div');
     d1.setAttribute('data-particles', allPresets[1].id);
@@ -616,13 +653,21 @@ describe('ParticlePro Attach, Burst, WebGL, Elements, SSR & TypeScript Consumer 
     d3.setAttribute('data-particles-text-mode', 'outline');
     d3.setAttribute('data-particles-count', '36');
 
+    const d4 = document.createElement('div');
+    d4.setAttribute('data-particles', 'true');
+    d4.setAttribute('data-particles-pattern', 'svg-shape');
+    d4.setAttribute('data-particles-shape-target', 'lotus');
+    d4.setAttribute('data-particles-shape-mode', 'outline');
+    d4.setAttribute('data-particles-count', '36');
+
     container.appendChild(d1);
     container.appendChild(d2);
     container.appendChild(d3);
+    container.appendChild(d4);
     document.body.appendChild(container);
 
     const firstPass = initDeclarativeParticles(container);
-    assert.equal(firstPass.length, 3, 'first initDeclarativeParticles() mounts 3 elements');
+    assert.equal(firstPass.length, 4, 'first initDeclarativeParticles() mounts 4 elements');
 
     const secondPass = initDeclarativeParticles(container);
     assert.equal(
@@ -634,7 +679,8 @@ describe('ParticlePro Attach, Burst, WebGL, Elements, SSR & TypeScript Consumer 
     const h1 = getAttachedParticles(d1);
     const h2 = getAttachedParticles(d2);
     const h3 = getAttachedParticles(d3);
-    assert.ok(h1 && h2 && h3);
+    const h4 = getAttachedParticles(d4);
+    assert.ok(h1 && h2 && h3 && h4);
     assert.equal(h1.instance.options.count, 18);
     assert.equal(h1.instance.options.preset, allPresets[1].id);
     assert.equal(
@@ -653,11 +699,19 @@ describe('ParticlePro Attach, Burst, WebGL, Elements, SSR & TypeScript Consumer 
       'data-particles-text="LAUNCH" must configure options.text'
     );
     assert.equal(h3.instance.options.textMode, 'outline');
+    assert.equal(h4.instance.options.pattern, 'svg-shape');
+    assert.equal(
+      h4.instance.options.shapeTarget,
+      'lotus',
+      'data-particles-shape-target="lotus" must configure options.shapeTarget'
+    );
+    assert.equal(h4.instance.options.shapeMode, 'outline');
 
     destroyDeclarativeParticles(container);
     assert.equal(getAttachedParticles(d1), undefined);
     assert.equal(getAttachedParticles(d2), undefined);
     assert.equal(getAttachedParticles(d3), undefined);
+    assert.equal(getAttachedParticles(d4), undefined);
     assert.equal(scheduler.size, 0);
   });
 
@@ -682,7 +736,19 @@ describe('ParticlePro Attach, Burst, WebGL, Elements, SSR & TypeScript Consumer 
       assert.equal(typeof core.Particles.burstText, 'function');
       assert.equal(typeof core.sampleTextPoints, 'function');
       assert.equal(typeof core.clearTextSampleCache, 'function');
-      assert.equal(presets.allPresets.length, 264);
+      assert.equal(typeof core.parseSvgPathToPolylines, 'function');
+      assert.equal(typeof core.sampleSvgPathPoints, 'function');
+      assert.equal(typeof core.sampleShapeTargetPoints, 'function');
+      assert.equal(typeof core.sampleText3DPoints, 'function');
+      assert.equal(typeof core.sampleMorphTarget, 'function');
+      assert.equal(typeof core.clearShapeSampleCache, 'function');
+      assert.equal(core.builtinShapeTargets.length, 16);
+      assert.deepEqual([...core.shapeModes], ['fill', 'outline']);
+      assert.equal(core.sampleSvgPathPoints('M 0 0 L 10 0 L 5 10 Z', 12, 'outline', 42).length, 36);
+      assert.equal(core.sampleShapeTargetPoints('torus-knot', 12, 'outline', 42).length, 36);
+      assert.equal(core.sampleText3DPoints('PRO', 12, { seed: 42 }).length, 36);
+      assert.equal(core.sampleMorphTarget('text:PRO', 12, { seed: 42 }).length, 36);
+      assert.equal(presets.allPresets.length, 288);
       assert.equal(webgl.isWebGL2Supported(), false);
       assert.equal(elements.defineParticleElement(), false);
       assert.deepEqual(elements.initDeclarativeParticles(), []);
@@ -702,7 +768,12 @@ describe('ParticlePro Attach, Burst, WebGL, Elements, SSR & TypeScript Consumer 
       const coreCjs = require('particlepro');
       const presetsCjs = require('particlepro/presets');
       assert.equal(typeof coreCjs.Particles, 'function');
-      assert.equal(presetsCjs.allPresets.length, 264);
+      assert.equal(typeof coreCjs.sampleSvgPathPoints, 'function');
+      assert.equal(typeof coreCjs.sampleShapeTargetPoints, 'function');
+      assert.equal(typeof coreCjs.sampleText3DPoints, 'function');
+      assert.equal(typeof coreCjs.sampleMorphTarget, 'function');
+      assert.equal(coreCjs.builtinShapeTargets.length, 16);
+      assert.equal(presetsCjs.allPresets.length, 288);
       console.log('SSR_OK');
     `;
 
@@ -725,13 +796,27 @@ import {
   designStyles,
   shapes,
   textModes,
+  builtinShapeTargets,
+  shapeModes,
   sampleTextPoints,
   clearTextSampleCache,
+  parseSvgPathToPolylines,
+  sampleSvgPathPoints,
+  sampleShapeTargetPoints,
+  sampleText3DPoints,
+  sampleMorphTarget,
+  clearShapeSampleCache,
+  type BuiltinShapeTarget,
   type DesignStyle,
+  type MorphTargetOptions,
   type ParticleOptions,
   type AttachOptions,
   type ParticleMetrics,
+  type Point2D,
+  type Polyline2D,
   type PresetDefinition,
+  type ShapeMode,
+  type Text3DSampleOptions,
   type TextMode,
   type TextBurstOptions,
   type BurstHandle,
@@ -824,6 +909,60 @@ const reactTextCheck = (
     style={{ height: 320 }}
   />
 );
+const chosenShapeTarget: BuiltinShapeTarget = builtinShapeTargets[0]!;
+const chosenShapeMode: ShapeMode = shapeModes[0]!;
+const parsedSvgPolys: Polyline2D[] = parseSvgPathToPolylines('M 0 0 L 10 0 L 5 10 Z');
+const firstSvgPoint: Point2D | undefined = parsedSvgPolys[0]?.[0];
+const sampledSvgCloud: Float32Array = sampleSvgPathPoints(
+  'M 0 0 L 10 0 L 5 10 Z',
+  60,
+  chosenShapeMode,
+  42
+);
+const sampledShapeCloud: Float32Array = sampleShapeTargetPoints(
+  chosenShapeTarget,
+  60,
+  chosenShapeMode,
+  42
+);
+const text3dSampleOpts: Text3DSampleOptions = {
+  mode: chosenTextMode,
+  depth: 0.45,
+  aspect: 1.6,
+  seed: 42,
+};
+const sampledText3dCloud: Float32Array = sampleText3DPoints('PRO', 60, text3dSampleOpts);
+const morphTargetOpts: MorphTargetOptions = {
+  textMode: chosenTextMode,
+  shapeMode: chosenShapeMode,
+  textDepth: 0.45,
+  seed: 42,
+};
+const sampledMorphCloud: Float32Array = sampleMorphTarget('torus-knot', 60, morphTargetOpts);
+clearShapeSampleCache();
+const shape3dOptionsCheck: ParticleOptions = normalizeOptions({
+  pattern: 'shape-morph',
+  shapeTarget: chosenShapeTarget,
+  shapePath: 'M 0 0 L 10 0 L 5 10 Z',
+  shapeMode: chosenShapeMode,
+  textDepth: 0.45,
+  tiltX: 0.25,
+  morphSequence: ['torus-knot', 'icosahedron', 'text:PRO'],
+  morphProgress: 0.5,
+});
+const reactShapes3dCheck = (
+  <Particles
+    pattern="shape-morph"
+    shapeTarget={chosenShapeTarget}
+    shapePath="M 0 0 L 10 0 L 5 10 Z"
+    shapeMode={chosenShapeMode}
+    textDepth={0.45}
+    tiltX={0.25}
+    morphSequence={['torus-knot', 'icosahedron', 'text:PRO']}
+    morphProgress={0.5}
+    style={{ height: 360 }}
+  />
+);
 const reactTextBurstHookCheck = () => {
   const fire = useReactParticleTextBurst('SHIPPED!', textBurstOpts);
   return fire({ x: 120, y: 120 }, 'LAUNCHED!', { count: 90 });
@@ -845,6 +984,13 @@ const _typeEvidence: unknown[] = [
   sampledCloud,
   burstTextFn,
   reactTextCheck,
+  firstSvgPoint,
+  sampledSvgCloud,
+  sampledShapeCloud,
+  sampledText3dCloud,
+  sampledMorphCloud,
+  shape3dOptionsCheck,
+  reactShapes3dCheck,
   reactTextBurstHookCheck,
   vueTextBurstHookCheck,
   createWebGL2Renderer,

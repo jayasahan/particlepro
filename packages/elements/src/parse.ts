@@ -1,14 +1,17 @@
 import {
   blendModes,
+  builtinShapeTargets,
   designStyles,
   interactions,
   renderers,
+  shapeModes,
   shapes,
   textModes,
   type AttachLayer,
   type AttachOptions,
   type AttachTrigger,
   type BlendMode,
+  type BuiltinShapeTarget,
   type DesignStyle,
   type InteractionMode,
   type LinksOptions,
@@ -17,6 +20,7 @@ import {
   type ParticleShape,
   type PatternName,
   type RendererKind,
+  type ShapeMode,
   type TextMode,
 } from '@particlepro/core';
 
@@ -31,6 +35,10 @@ const VALID_BLEND_MODES: ReadonlySet<BlendMode> = new Set(blendModes);
 const VALID_RENDERERS: ReadonlySet<RendererKind> = new Set(renderers);
 
 const VALID_TEXT_MODES: ReadonlySet<TextMode> = new Set(textModes);
+
+const VALID_SHAPE_TARGETS: ReadonlySet<BuiltinShapeTarget> = new Set(builtinShapeTargets);
+
+const VALID_SHAPE_MODES: ReadonlySet<ShapeMode> = new Set(shapeModes);
 
 const VALID_LAYERS: ReadonlySet<AttachLayer> = new Set([
   'background',
@@ -236,6 +244,53 @@ export function parseTextMode(value: string | null): TextMode | undefined {
   return VALID_TEXT_MODES.has(normalized) ? normalized : undefined;
 }
 
+export function parseShapeTarget(value: string | null): BuiltinShapeTarget | undefined {
+  if (value === null) return undefined;
+  const normalized = value.trim().toLowerCase() as BuiltinShapeTarget;
+  return VALID_SHAPE_TARGETS.has(normalized) ? normalized : undefined;
+}
+
+export function parseShapeMode(value: string | null): ShapeMode | undefined {
+  if (value === null) return undefined;
+  const normalized = value.trim().toLowerCase() as ShapeMode;
+  return VALID_SHAPE_MODES.has(normalized) ? normalized : undefined;
+}
+
+export function parseMorphSequence(value: string | null): string[] | undefined {
+  if (value === null) return undefined;
+  const trimmed = value.trim();
+  if (trimmed === '') return undefined;
+  if (trimmed.startsWith('[')) {
+    try {
+      const parsed: unknown = JSON.parse(trimmed);
+      if (Array.isArray(parsed)) {
+        const list = parsed
+          .filter((item): item is string => typeof item === 'string')
+          .map((item) => item.trim())
+          .filter((item) => item.length > 0);
+        return list.length > 0 ? list : undefined;
+      }
+    } catch {
+      // Fall through to pipe-delimited parsing.
+    }
+  }
+  const parts = trimmed
+    .split('|')
+    .map((s) => s.trim())
+    .filter((s) => s.length > 0);
+  return parts.length > 0 ? parts : undefined;
+}
+
+export function parseMorphProgress(value: string | null): number | null | undefined {
+  if (value === null) return undefined;
+  const trimmed = value.trim().toLowerCase();
+  if (trimmed === '' || trimmed === 'null' || trimmed === 'auto' || trimmed === 'none') {
+    return null;
+  }
+  const parsed = Number(trimmed);
+  return Number.isFinite(parsed) ? parsed : undefined;
+}
+
 export function parseElementAttributes(el: Element): ParticleOptions & {
   paused?: boolean;
   layer?: AttachLayer;
@@ -327,6 +382,27 @@ export function parseElementAttributes(el: Element): ParticleOptions & {
 
   const textInterval = parseNumber(el.getAttribute('text-interval'));
   if (textInterval !== undefined) opts.textInterval = textInterval;
+
+  const shapeTarget = parseShapeTarget(el.getAttribute('shape-target'));
+  if (shapeTarget !== undefined) opts.shapeTarget = shapeTarget;
+
+  const shapePath = el.getAttribute('shape-path');
+  if (shapePath !== null) opts.shapePath = shapePath;
+
+  const shapeMode = parseShapeMode(el.getAttribute('shape-mode'));
+  if (shapeMode !== undefined) opts.shapeMode = shapeMode;
+
+  const textDepth = parseNumber(el.getAttribute('text-depth'));
+  if (textDepth !== undefined) opts.textDepth = textDepth;
+
+  const tiltX = parseNumber(el.getAttribute('tilt-x'));
+  if (tiltX !== undefined) opts.tiltX = tiltX;
+
+  const morphSequence = parseMorphSequence(el.getAttribute('morph-sequence'));
+  if (morphSequence !== undefined) opts.morphSequence = morphSequence;
+
+  const morphProgress = parseMorphProgress(el.getAttribute('morph-progress'));
+  if (morphProgress !== undefined) opts.morphProgress = morphProgress;
 
   const seed = parseSeed(el.getAttribute('seed'));
   if (seed !== undefined) opts.seed = seed;
@@ -458,6 +534,27 @@ export function parseDeclarativeAttributes(el: Element): AttachOptions {
 
   const textInterval = parseNumber(el.getAttribute('data-particles-text-interval'));
   if (textInterval !== undefined) opts.textInterval = textInterval;
+
+  const shapeTarget = parseShapeTarget(el.getAttribute('data-particles-shape-target'));
+  if (shapeTarget !== undefined) opts.shapeTarget = shapeTarget;
+
+  const shapePath = el.getAttribute('data-particles-shape-path');
+  if (shapePath !== null) opts.shapePath = shapePath;
+
+  const shapeMode = parseShapeMode(el.getAttribute('data-particles-shape-mode'));
+  if (shapeMode !== undefined) opts.shapeMode = shapeMode;
+
+  const textDepth = parseNumber(el.getAttribute('data-particles-text-depth'));
+  if (textDepth !== undefined) opts.textDepth = textDepth;
+
+  const tiltX = parseNumber(el.getAttribute('data-particles-tilt-x'));
+  if (tiltX !== undefined) opts.tiltX = tiltX;
+
+  const morphSequence = parseMorphSequence(el.getAttribute('data-particles-morph-sequence'));
+  if (morphSequence !== undefined) opts.morphSequence = morphSequence;
+
+  const morphProgress = parseMorphProgress(el.getAttribute('data-particles-morph-progress'));
+  if (morphProgress !== undefined) opts.morphProgress = morphProgress;
 
   const seed = parseSeed(el.getAttribute('data-particles-seed'));
   if (seed !== undefined) opts.seed = seed;

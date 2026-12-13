@@ -46,6 +46,11 @@ export type PatternName =
   | 'text-fireworks'
   | 'text-morph'
   | 'text-wave'
+  // 2D/3D Custom Shapes, SVG Paths & 3D Extruded Letters (v1.4.0)
+  | 'text-3d'
+  | 'svg-shape'
+  | 'shape-3d'
+  | 'shape-morph'
   | (string & {});
 
 export type ParticleShape =
@@ -92,6 +97,24 @@ export type DesignStyle =
   | 'ink-wash';
 export type RendererKind = 'canvas2d' | 'webgl' | 'auto';
 export type TextMode = 'fill' | 'outline';
+export type ShapeMode = 'fill' | 'outline';
+export type BuiltinShapeTarget =
+  | 'infinity'
+  | 'lotus'
+  | 'lightning'
+  | 'crown'
+  | 'shield'
+  | 'rocket'
+  | 'heart-vector'
+  | 'star-burst'
+  | 'torus-knot'
+  | 'mobius'
+  | 'icosahedron'
+  | 'octahedron'
+  | 'pyramid'
+  | 'astrolabe'
+  | 'hyperboloid'
+  | 'fibonacci-shell';
 export type AttachLayer = 'background' | 'foreground' | 'overlay' | 'border';
 export type AttachTrigger = 'always' | 'hover' | 'click' | 'focus' | 'visible' | 'scroll';
 export type OverflowMode = 'clip' | 'bleed';
@@ -199,6 +222,20 @@ export interface ParticleOptions {
   textSpring?: number;
   /** Hold/cycle interval in seconds (1..20) for text-morph and text-fireworks sequences. */
   textInterval?: number;
+  /** Built-in 2D vector silhouette or 3D parametric sculpture target for svg-shape / shape-3d. */
+  shapeTarget?: BuiltinShapeTarget;
+  /** Arbitrary SVG <path d="..."> string for svg-shape or shape-morph. */
+  shapePath?: string;
+  /** Sample perimeter contour ('outline') or filled interior ('fill') for SVG/2D shapes. */
+  shapeMode?: ShapeMode;
+  /** Z-axis extrusion thickness for text-3d (0.05..1.5). */
+  textDepth?: number;
+  /** 3D camera X-axis pitch tilt in radians (-1.5..1.5). */
+  tiltX?: number;
+  /** Ordered sequence of shape/SVG/text targets for shape-morph (e.g. ['torus-knot', 'icosahedron', 'text:PRO']). */
+  morphSequence?: readonly string[];
+  /** Optional manual/scroll-driven morph scrub in [0, 1] (null = automatic timer cycle). */
+  morphProgress?: number | null;
   /** Start animating immediately on construction. */
   autoStart?: boolean;
 }
@@ -240,6 +277,13 @@ export interface NormalizedParticleOptions {
   textMode: TextMode;
   textSpring: number;
   textInterval: number;
+  shapeTarget: BuiltinShapeTarget;
+  shapePath: string;
+  shapeMode: ShapeMode;
+  textDepth: number;
+  tiltX: number;
+  morphSequence: string[];
+  morphProgress: number | null;
   autoStart: boolean;
 }
 
@@ -310,6 +354,7 @@ export type RendererFactory = (canvas: HTMLCanvasElement) => ParticleRenderer | 
 
 export type PresetCategory =
   | 'design-languages'
+  | 'shapes-3d'
   | 'typography-text'
   | 'donghua-xianxia'
   | 'matrix-code'

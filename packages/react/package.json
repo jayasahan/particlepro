@@ -1,6 +1,6 @@
 {
   "name": "@particlepro/react",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "SSR-safe, StrictMode-safe React component and hooks for ParticlePro",
   "type": "module",
   "main": "./dist/index.cjs",

@@ -13,9 +13,9 @@ interface BundleMetricRow {
 const BUNDLE_ROWS: readonly BundleMetricRow[] = [
   {
     subpath: 'particlepro',
-    contents: 'Core engine, attach(), burst(), burstText(), 41 patterns, 11 Design Languages, 16 shapes, Canvas 2D',
-    rawKb: '75.56',
-    gzKb: '23.52',
+    contents: 'Core engine, attach(), burst(), burstText(), 45 patterns (incl. 3D/SVG/Morph), 11 Design Languages, 16 shapes, Canvas 2D',
+    rawKb: '101.42',
+    gzKb: '31.92',
     note: 'Core ESM · 0 deps',
   },
   {
@@ -28,8 +28,8 @@ const BUNDLE_ROWS: readonly BundleMetricRow[] = [
   {
     subpath: 'particlepro/react',
     contents: 'React 18/19 SSR & StrictMode-safe <ParticlePro designStyle=...> + useParticleTextBurst hooks',
-    rawKb: '7.52',
-    gzKb: '2.59',
+    rawKb: '7.85',
+    gzKb: '2.72',
     note: 'React 18/19',
   },
   {
@@ -48,23 +48,23 @@ const BUNDLE_ROWS: readonly BundleMetricRow[] = [
   },
   {
     subpath: 'particlepro/elements',
-    contents: 'Native <particle-pro design-style=... text=...> Web Component & data-particles-* auto-boot',
-    rawKb: '17.27',
-    gzKb: '4.45',
+    contents: 'Native <particle-pro design-style=... shape-target=... morph-sequence=...> Web Component & data-particles-* auto-boot',
+    rawKb: '19.39',
+    gzKb: '4.79',
     note: 'Framework-free',
   },
   {
     subpath: 'particlepro/presets',
-    contents: 'All 264 curated presets (12 categories: 42 Design Language, 24 Typography & Text, 18 Donghua, 12 Matrix), 58 palettes',
-    rawKb: '155.05',
-    gzKb: '33.39',
-    note: '264 presets',
+    contents: 'All 288 curated presets (13 categories: 42 Design Language, 24 3D & Shapes, 24 Typography & Text, 18 Donghua, 12 Matrix), 58 palettes',
+    rawKb: '173.21',
+    gzKb: '36.72',
+    note: '288 presets',
   },
   {
     subpath: 'particlepro/browser',
-    contents: 'All-in-one CDN browser.global.js (Core + 264 presets + 11 Design Languages + Typography + WebGL2 + WC)',
-    rawKb: '259.27',
-    gzKb: '64.91',
+    contents: 'All-in-one CDN browser.global.js (Core + 288 presets + 11 Design Languages + 3D/SVG/Morph + Typography + WebGL2 + WC)',
+    rawKb: '305.61',
+    gzKb: '77.18',
     note: 'Zero-build CDN',
   },
 ];
@@ -87,7 +87,7 @@ const INSTALL_CARDS: readonly {
     id: 'cdn',
     title: 'jsDelivr CDN (1-Line Zero Build)',
     tag: 'Plain HTML',
-    description: `Pin to @${PACKAGE_VERSION}. Auto-registers 264 presets, 11 Design Languages, Particle Typography, WebGL2 & Web Components.`,
+    description: `Pin to @${PACKAGE_VERSION}. Auto-registers 288 presets, 11 Design Languages, 3D/SVG Shapes & Morphing, Particle Typography, WebGL2 & Web Components.`,
     code: `<script src="https://cdn.jsdelivr.net/npm/particlepro@${PACKAGE_VERSION}/dist/browser.global.js" defer></script>\n\n<!-- Trigger a celebratory burst anywhere -->\n<button onclick="ParticlePro.Particles.burst(this, { preset: 'swiss-click-stamp' })">\n  Celebrate\n</button>`,
   },
   {
@@ -151,19 +151,19 @@ const ROADMAP_ITEMS: readonly {
   },
   {
     version: 'v1.4.0',
-    status: 'NEXT',
-    title: '3D Shapes & Volumetric Letters',
+    status: 'SHIPPED',
+    title: '2D/3D Custom Shapes, SVG Paths, 3D Extruded Letters & Morphing',
     summary:
-      'Perspective-projected 3D polyhedra, extruded geometric primitives, and volumetric 3D particle letters accelerated in both WebGL2 and Canvas 2D.',
+      'Pure-math zero-DOM SVG path sampling, 16 built-in 2D vector silhouettes and parametric 3D sculptures, volumetric Z-extruded 3D particle lettering, and automatic or scroll-scrubbed shape-to-word morphing.',
     highlights: [
-      'Parametric 3D icosahedron, mobius strip, extruded ribbons, and depth-shaded 3D glyph clouds',
-      'Optional quaternion camera orbit & pointer-driven parallax tilt',
-      'Instanced WebGL2 depth sorting for crisp 25,000+ particle 3D sculptures',
+      '4 new motion kernels: text-3d, svg-shape, shape-3d, and shape-morph (45 patterns total) with Fill & Outline sampling',
+      'Pure-math SVG <path d="..."> parser + 16 built-in targets (torus-knot, mobius, icosahedron, astrolabe, lotus, infinity, rocket, shield) & morphProgress scroll scrubbing',
+      '24 new 3D & Shapes presets across light & dark Design Languages — 288 curated presets across 13 categories',
     ],
   },
   {
     version: 'v1.5.0',
-    status: 'PLANNED',
+    status: 'NEXT',
     title: 'Custom Emoji & Sticker Sprites',
     summary:
       'First-class sprite & emoji particle rendering with automatic offscreen bitmap atlas caching for crisp 60fps celebratory reactions.',
@@ -233,7 +233,7 @@ const COMPARISON_ROWS: readonly {
   },
   {
     feature: 'Built-In 2D & 3D Presets',
-    particlepro: '41 patterns · 264 presets',
+    particlepro: '45 patterns · 288 presets',
     tsparticles: 'Separate npm presets',
     particlesjs: '1 network pattern',
     confetti: 'Confetti bursts only',
@@ -281,9 +281,9 @@ export const DocsView: React.FC<{ onOpenAgentHub: () => void }> = ({ onOpenAgent
         <h1>Drop into any web stack in 30 seconds.</h1>
         <p>
           Zero dependencies, strict TypeScript, <strong>11 Design Languages</strong>,{' '}
-          <strong>41 motion kernels</strong>, <strong>16 shapes</strong>,{' '}
-          <strong>264 curated presets</strong> across <strong>12 categories</strong>, SSR &amp;
-          React 19 StrictMode safe, and tree-shakeable down to <strong>23.52 KB gzip</strong>.
+          <strong>45 motion kernels</strong>, <strong>16 shapes</strong>,{' '}
+          <strong>288 curated presets</strong> across <strong>13 categories</strong>, SSR &amp;
+          React 19 StrictMode safe, and tree-shakeable down to <strong>31.92 KB gzip</strong>.
         </p>
       </header>
 
@@ -353,7 +353,7 @@ export const DocsView: React.FC<{ onOpenAgentHub: () => void }> = ({ onOpenAgent
             <tbody>
               {BUNDLE_ROWS.map((row) => {
                 const gz = parseFloat(row.gzKb);
-                const pct = Math.min(100, Math.round((gz / 66) * 100));
+                const pct = Math.min(100, Math.round((gz / 78) * 100));
                 return (
                   <tr key={row.subpath}>
                     <td className="mono accent-text">{row.subpath}</td>

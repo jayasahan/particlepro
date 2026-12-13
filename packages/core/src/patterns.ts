@@ -5,6 +5,12 @@ import type {
   PatternName,
 } from './types';
 import { sampleTextPoints } from './text-sampler';
+import {
+  sampleMorphTarget,
+  sampleShapeTargetPoints,
+  sampleSvgPathPoints,
+  sampleText3DPoints,
+} from './shape-sampler';
 
 const TAU = Math.PI * 2;
 const wrap = (n: number): number => ((n % 1) + 1) % 1;
@@ -37,6 +43,20 @@ function sampleTextCoord(
   const sx = pts[idx * 2] ?? 0;
   const sy = pts[idx * 2 + 1] ?? 0;
   return [Number.isFinite(sx) ? sx : 0, Number.isFinite(sy) ? sy : 0];
+}
+
+function pickVec3(pts: Float32Array, p: ParticleSeedPoint): [number, number, number] {
+  const total = Math.floor(pts.length / 3);
+  if (total === 0) return [0, 0, 0];
+  const idx = Math.min(total - 1, Math.floor(wrap(p.a) * total));
+  const sx = pts[idx * 3] ?? 0;
+  const sy = pts[idx * 3 + 1] ?? 0;
+  const sz = pts[idx * 3 + 2] ?? 0;
+  return [
+    Number.isFinite(sx) ? sx : 0,
+    Number.isFinite(sy) ? sy : 0,
+    Number.isFinite(sz) ? sz : 0,
+  ];
 }
 
 function builtinPosition(
@@ -562,6 +582,114 @@ function builtinPosition(
         const outAng = Math.atan2(targetY - apexY, targetX);
         x = targetX + Math.cos(outAng) * (0.04 + p.c * 0.08) * p4;
         y = targetY + (0.38 + g * 0.22) * p4 * p4 * (0.75 + d * 0.5);
+      }
+      break;
+    }
+
+    // ── 2D/3D Custom Shapes, SVG Paths & 3D Extruded Letters (v1.4.0) ──
+    case 'svg-shape': {
+      const sampleCount = Math.max(64, Math.min(2048, options?.count ?? 256));
+      const pathStr = options?.shapePath?.trim() ?? '';
+      const pts = pathStr
+        ? sampleSvgPathPoints(
+            pathStr,
+            sampleCount,
+            options?.shapeMode ?? 'outline',
+            options?.seed ?? 4242
+          )
+        : sampleShapeTargetPoints(
+            options?.shapeTarget ?? 'infinity',
+            sampleCount,
+            options?.shapeMode ?? 'outline',
+            options?.seed ?? 4242
+          );
+      const [sx, sy] = pickVec3(pts, p);
+      x = sx * spread;
+      y = sy * spread + g * 0.04;
+      break;
+    }
+    case 'shape-3d': {
+      const sampleCount = Math.max(64, Math.min(2048, options?.count ?? 256));
+      const pts = sampleShapeTargetPoints(
+        options?.shapeTarget ?? 'torus-knot',
+        sampleCount,
+        options?.shapeMode ?? 'outline',
+        options?.seed ?? 4242
+      );
+      const [sx, sy, sz] = pickVec3(pts, p);
+      x = sx * spread;
+      y = sy * spread;
+      z = sz * spread;
+      break;
+    }
+    case 'text-3d': {
+      const words = options?.text?.length ? options.text : ['PRO'];
+      const sampleCount = Math.max(64, Math.min(2048, options?.count ?? 256));
+      const pts = sampleText3DPoints(words[0]!, sampleCount, {
+        font: options?.textFont,
+        weight: options?.textWeight,
+        mode: options?.textMode,
+        depth: options?.textDepth ?? 0.35,
+        seed: options?.seed ?? 4242,
+      });
+      const [sx, sy, sz] = pickVec3(pts, p);
+      x = sx * spread;
+      y = sy * spread;
+      z = sz * spread;
+      break;
+    }
+    case 'shape-morph': {
+      const seq = options?.morphSequence?.length
+        ? options.morphSequence
+        : ['torus-knot', 'icosahedron', 'text:PRO'];
+      const sampleCount = Math.max(64, Math.min(2048, options?.count ?? 256));
+      const morphOpts = {
+        font: options?.textFont,
+        weight: options?.textWeight,
+        textMode: options?.textMode,
+        shapeMode: options?.shapeMode,
+        textDepth: options?.textDepth,
+        seed: options?.seed ?? 4242,
+      };
+      if (seq.length === 1) {
+        const [sx, sy, sz] = pickVec3(
+          sampleMorphTarget(seq[0]!, sampleCount, morphOpts),
+          p
+        );
+        x = sx * spread;
+        y = sy * spread;
+        z = sz * spread;
+      } else {
+        let idxA = 0;
+        let idxB = 1;
+        let frac = 0;
+        if (
+          options?.morphProgress !== null &&
+          options?.morphProgress !== undefined &&
+          Number.isFinite(options.morphProgress)
+        ) {
+          const clamped = Math.max(0, Math.min(1, options.morphProgress));
+          const u = clamped * (seq.length - 1);
+          idxA = Math.min(seq.length - 1, Math.floor(u));
+          idxB = Math.min(seq.length - 1, idxA + 1);
+          frac = u - idxA;
+        } else {
+          const interval = Math.max(1, options?.textInterval ?? 3.6);
+          const rawCycle = t / interval;
+          const baseIdx = Math.floor(rawCycle);
+          idxA = ((baseIdx % seq.length) + seq.length) % seq.length;
+          idxB = (idxA + 1) % seq.length;
+          const phaseU = wrap(rawCycle);
+          frac = phaseU > 0.65 ? (phaseU - 0.65) / 0.35 : 0;
+        }
+        const ease = frac * frac * (3 - 2 * frac);
+        const ptsA = sampleMorphTarget(seq[idxA]!, sampleCount, morphOpts);
+        const ptsB = sampleMorphTarget(seq[idxB]!, sampleCount, morphOpts);
+        const [ax, ay, az] = pickVec3(ptsA, p);
+        const [bx, by, bz] = pickVec3(ptsB, p);
+        x = (ax + (bx - ax) * ease) * spread;
+        y = (ay + (by - ay) * ease) * spread;
+        z = (az + (bz - az) * ease) * spread;
       }
       break;
     }

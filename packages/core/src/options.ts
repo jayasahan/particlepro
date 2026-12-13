@@ -1,5 +1,6 @@
 import type {
   BlendMode,
+  BuiltinShapeTarget,
   DesignStyle,
   InteractionMode,
   LinksOptions,
@@ -9,9 +10,11 @@ import type {
   PatternName,
   PresetDefinition,
   RendererKind,
+  ShapeMode,
   TextMode,
 } from './types';
 import { hasCustomPattern, isCustom3dPattern } from './patterns';
+import { builtinShapeTargets, shapeModes } from './shape-sampler';
 
 export const patterns = Object.freeze([
   // 2D Ambient & Weather
@@ -61,6 +64,11 @@ export const patterns = Object.freeze([
   'text-fireworks',
   'text-morph',
   'text-wave',
+  // 2D/3D Custom Shapes, SVG Paths & 3D Extruded Letters (v1.4.0)
+  'text-3d',
+  'svg-shape',
+  'shape-3d',
+  'shape-morph',
 ] as const);
 
 export const designStyles = Object.freeze([
@@ -133,6 +141,8 @@ const INTERACTION_SET = new Set<string>(interactions);
 const BLEND_MODE_SET = new Set<string>(blendModes);
 const RENDERER_SET = new Set<string>(renderers);
 const TEXT_MODE_SET = new Set<string>(textModes);
+const BUILTIN_SHAPE_TARGET_SET = new Set<string>(builtinShapeTargets);
+const SHAPE_MODE_SET = new Set<string>(shapeModes);
 
 const PATTERNS_3D = new Set<string>([
   'stars',
@@ -143,6 +153,9 @@ const PATTERNS_3D = new Set<string>([
   'torus',
   'cube',
   'dna',
+  'text-3d',
+  'shape-3d',
+  'shape-morph',
 ]);
 
 const DEFAULT_LINKS: Readonly<LinksOptions> = Object.freeze({
@@ -188,6 +201,17 @@ export const defaults: Readonly<NormalizedParticleOptions> = Object.freeze({
   textMode: 'fill' as TextMode,
   textSpring: 0.12,
   textInterval: 3.6,
+  shapeTarget: 'torus-knot' as BuiltinShapeTarget,
+  shapePath: '',
+  shapeMode: 'outline' as ShapeMode,
+  textDepth: 0.35,
+  tiltX: 0.25,
+  morphSequence: Object.freeze([
+    'torus-knot',
+    'icosahedron',
+    'text:PRO',
+  ]) as unknown as string[],
+  morphProgress: null,
   autoStart: true,
 });
 
@@ -224,6 +248,8 @@ const NUMERIC_RANGES: ReadonlyArray<
   ['maxFps', 15, 240],
   ['textSpring', 0.02, 0.5],
   ['textInterval', 1, 20],
+  ['textDepth', 0.05, 1.5],
+  ['tiltX', -1.5, 1.5],
 ];
 
 const BOOLEAN_KEYS: ReadonlyArray<keyof NormalizedParticleOptions> = [
@@ -509,6 +535,46 @@ export function normalizeOptions(
 
   if (typeof raw.textMode !== 'string' || !TEXT_MODE_SET.has(raw.textMode)) {
     throw new TypeError(`Unknown textMode: ${String(raw.textMode)}`);
+  }
+
+  if (
+    typeof raw.shapeTarget !== 'string' ||
+    !BUILTIN_SHAPE_TARGET_SET.has(raw.shapeTarget)
+  ) {
+    throw new TypeError(`Unknown shapeTarget: ${String(raw.shapeTarget)}`);
+  }
+
+  if (typeof raw.shapePath !== 'string') {
+    throw new TypeError('shapePath must be a string');
+  }
+
+  if (typeof raw.shapeMode !== 'string' || !SHAPE_MODE_SET.has(raw.shapeMode)) {
+    throw new TypeError(`Unknown shapeMode: ${String(raw.shapeMode)}`);
+  }
+
+  const rawMorphSeq = raw.morphSequence as unknown;
+  if (!Array.isArray(rawMorphSeq) || rawMorphSeq.length === 0) {
+    throw new TypeError(
+      'morphSequence must be a non-empty array of non-empty strings'
+    );
+  }
+  const normalizedMorphSeq: string[] = [];
+  for (let i = 0; i < rawMorphSeq.length; i++) {
+    const entry = rawMorphSeq[i];
+    if (typeof entry !== 'string' || !entry.trim()) {
+      throw new TypeError(
+        'morphSequence must be a non-empty array of non-empty strings'
+      );
+    }
+    normalizedMorphSeq.push(entry.trim());
+  }
+  raw.morphSequence = normalizedMorphSeq;
+
+  if (raw.morphProgress !== null) {
+    const mp = raw.morphProgress as unknown;
+    if (typeof mp !== 'number' || !Number.isFinite(mp) || mp < 0 || mp > 1) {
+      throw new RangeError('morphProgress must be null or between 0 and 1');
+    }
   }
 
   for (let i = 0; i < NUMERIC_RANGES.length; i++) {

@@ -1,24 +1,24 @@
-# ParticlePro (`particlepro@1.3.0`) — Complete LLM Reference
+# ParticlePro (`particlepro@1.4.0`) — Complete LLM Reference
 
 > Universal, zero-dependency UI particle effects engine for any element, any layer, any Design Language, and any web stack.
 > Links: [Concise Index](/llms.txt) | [Agent Skill](/SKILL.md) | [JSON Schema](/preset.schema.json)
 
 ---
 
-## 1. Overview & Measured Bundle Sizes (v1.3.0)
+## 1. Overview & Measured Bundle Sizes (v1.4.0)
 
 ParticlePro attaches hardware-friendly particle canvases directly to any DOM element (`<section>`, `<button>`, `<article>`, `<input>`, `<div>`, or `<canvas>`) without forcing manual ResizeObserver boilerplate, and cleans up automatically on unmount.
 
 | Subpath | Purpose | Minified | Gzip |
 | --- | --- | --- | --- |
-| `particlepro` | Core engine, `attach`, `burst`, `burstText`, 41 patterns, 11 Design Languages, 16 shapes, Canvas 2D | 75.56 KB | 23.52 KB |
-| `particlepro/presets` | 264 curated presets (12 categories), 58 palettes, search/compose helpers | 155.05 KB | 33.39 KB |
+| `particlepro` | Core engine, `attach`, `burst`, `burstText`, 45 patterns (incl. 3D/SVG/Morph), 11 Design Languages, 16 shapes, Canvas 2D | 101.42 KB | 31.92 KB |
+| `particlepro/presets` | 288 curated presets (13 categories), 58 palettes, search/compose helpers | 173.21 KB | 36.72 KB |
 | `particlepro/webgl` | Zero-dependency WebGL2 instanced GPU renderer plugin | 9.76 KB | 3.61 KB |
-| `particlepro/elements` | `<particle-pro design-style=... text=...>` Web Component & `data-particles` auto-init | 17.27 KB | 4.45 KB |
-| `particlepro/react` | React 18/19 SSR & StrictMode-safe `<ParticlePro designStyle=...>` + hooks (`useParticleTextBurst`) | 7.52 KB | 2.59 KB |
+| `particlepro/elements` | `<particle-pro design-style=... shape-target=... morph-sequence=...>` Web Component & `data-particles` auto-init | 19.39 KB | 4.79 KB |
+| `particlepro/react` | React 18/19 SSR & StrictMode-safe `<ParticlePro designStyle=...>` + hooks (`useParticleTextBurst`) | 7.85 KB | 2.72 KB |
 | `particlepro/vue` | Vue 3 / Nuxt `<ParticlePro>` + composables | 4.13 KB | 1.50 KB |
 | `particlepro/svelte` | Svelte 4/5 actions (`use:particles`, `use:particleBurst`) | 1.39 KB | 0.69 KB |
-| `particlepro/browser` | All-in-one CDN global script (`dist/browser.global.js`) | 259.27 KB | 64.91 KB |
+| `particlepro/browser` | All-in-one CDN global script (`dist/browser.global.js`) | 305.61 KB | 77.18 KB |
 
 ---
 
@@ -29,10 +29,17 @@ ParticlePro attaches hardware-friendly particle canvases directly to any DOM ele
 - `Particles.attach(elementOrSelector, attachOptions?)` — Attach managed particle layer to ANY HTML element. Returns `AttachedParticles` (`{ instance, element, canvas, configure, burst, start, pause, getMetrics, destroy }`).
 - `Particles.burst(elementOrSelectorOrPoint, burstOptions?)` — Fire a self-cleaning one-shot viewport burst from an element or `{ x, y }` point. Returns `{ stop(), promise }`.
 - `Particles.burstText(elementOrSelectorOrPoint, text, textBurstOptions?)` — Launch a one-shot choreographed Text Firework rocket that explodes in mid-air into `text`. Returns `{ stop(), promise }`.
-- `Particles.registerPresets(presetOptionsMap)` — Register all 264 curated presets from `particlepro/presets`.
+- `Particles.registerPresets(presetOptionsMap)` — Register all 288 curated presets from `particlepro/presets`.
 - `Particles.registerPreset(id, options)` — Register a custom named preset.
 - `Particles.registerPattern(name, kernel, is3d?)` — Register a custom procedural motion kernel.
 - `Particles.registerRenderer(name, factory)` — Register a custom renderer (e.g., via `registerWebGLRenderer(Particles)` from `particlepro/webgl`).
+
+### Pure-Math 2D/3D Shape & Typography Samplers (`import { ... } from 'particlepro'`)
+- `parseSvgPathToPolylines(d)` — Zero-DOM parser for all standard SVG path commands (`M/m`, `L/l`, `H/h`, `V/v`, `C/c`, `S/s`, `Q/q`, `T/t`, `A/a`, `Z/z`).
+- `sampleSvgPathPoints(d, count, mode?, seed?)` — Samples `count` packed `[x, y, z]` coordinates along `'outline'` or `'fill'`.
+- `sampleShapeTargetPoints(target, count, mode?, seed?)` — Samples any of the 16 built-in 2D vector silhouettes or 3D parametric sculptures.
+- `sampleText3DPoints(text, count, options?)` — Samples volumetric Z-extruded 3D text clouds (front face, bevel walls, back face).
+- `sampleMorphTarget(spec, count, options?)` — Resolves morph target specs (`'torus-knot'`, `'lotus'`, `'text:PRO'`, `'text3d:3D'`, `'svg:M ...'`, `'sphere'`, `'cube'`, `'helix'`, `'galaxy'`).
 
 ### `ParticleOptions`
 - `preset?: string` — Named preset ID (merged under explicit overrides).
@@ -48,12 +55,13 @@ ParticlePro attaches hardware-friendly particle canvases directly to any DOM ele
   - `'halftone'` — Retro screenprint halftone dot rosettes
   - `'ink-wash'` — Traditional Shuimo (水墨) sumi-e ink brushwork & vermilion seal strokes
   - `'default'` — Classic luminous / 3D rendering
-- `pattern?: PatternName` — One of 41 kernels:
+- `pattern?: PatternName` — One of 45 kernels:
   - 2D Ambient & Weather (11): `snow`, `rain`, `fireflies`, `confetti`, `dust`, `bubbles`, `petals`, `embers`, `aurora`, `fog`, `pastel-orbs`
   - 2D Dynamic, Donghua & Matrix (14): `wave`, `vortex`, `fountain`, `constellation`, `flowfield`, `matrix`, `matrix-rain`, `ripples`, `border-orbit`, `fluid-ring`, `flying-swords`, `spirit-arrows`, `bagua-array`, `hanzi-stream`
   - Perspective 3D (8): `stars`, `galaxy`, `sphere`, `helix`, `tunnel`, `torus`, `cube`, `dna`
   - Event & Burst (4): `burst`, `fireworks`, `sparkle-pop`, `shockwave`
   - Particle Typography & Text Fireworks (4): `text`, `text-fireworks`, `text-morph`, `text-wave`
+  - 2D/3D Custom Shapes, SVG Paths, 3D Letters & Morphing (4): `text-3d`, `svg-shape`, `shape-3d`, `shape-morph`
 - `shape?: ParticleShape` — One of 16 shapes: `circle`, `glow`, `ring`, `star`, `diamond`, `square`, `triangle`, `hex`, `streak`, `confetti`, `spark`, `heart`, `sword`, `arrow`, `hanzi`, `symbol`
 - `count?: number` (`0..50000`)
 - `speed?: number` (`0..20`)
@@ -81,12 +89,19 @@ ParticlePro attaches hardware-friendly particle canvases directly to any DOM ele
 - `adaptiveFps?: boolean` (default `true`)
 - `maxFps?: number` (`15..240`)
 - `renderer?: 'canvas2d' | 'webgl' | 'auto'`
-- `text?: string | readonly string[]` — Single string (supports `\n` multiline) or word sequence for `text` / `text-fireworks` / `text-morph` / `text-wave`
+- `text?: string | readonly string[]` — Single string (supports `\n` multiline) or word sequence for `text` / `text-fireworks` / `text-morph` / `text-wave` / `text-3d`
 - `textFont?: string` — CSS font family for the offscreen text sampler
 - `textWeight?: number | string` — CSS font weight (`400..900` or keyword)
 - `textMode?: 'fill' | 'outline'` — Sample filled glyph interiors (`'fill'`) or hollow contours (`'outline'`)
 - `textSpring?: number` (`0.02..0.5`, spring stiffness for return-to-text & morph speed)
-- `textInterval?: number` (`1..20`, hold/cycle interval in seconds for word sequences)
+- `textInterval?: number` (`1..20`, hold/cycle interval in seconds for word & morph sequences)
+- `shapeTarget?: BuiltinShapeTarget` — One of 16 built-in targets: 2D silhouettes (`infinity`, `lotus`, `lightning`, `crown`, `shield`, `rocket`, `heart-vector`, `star-burst`) & 3D sculptures (`torus-knot`, `mobius`, `icosahedron`, `octahedron`, `pyramid`, `astrolabe`, `hyperboloid`, `fibonacci-shell`)
+- `shapePath?: string` — Custom SVG `<path d="...">` string for `svg-shape` or `shape-morph`
+- `shapeMode?: 'fill' | 'outline'` — Perimeter contour (`'outline'`) or interior scanline (`'fill'`) sampling for SVG/2D shapes
+- `textDepth?: number` (`0.05..1.5`) — Z-axis extrusion thickness for `text-3d`
+- `tiltX?: number` (`-1.5..1.5`) — 3D camera X-axis pitch tilt in radians
+- `morphSequence?: readonly string[]` — Ordered targets for `shape-morph` (e.g. `['icosahedron', 'torus-knot', 'text:PRO']`)
+- `morphProgress?: number | null` — Optional manual/scroll-driven morph scrub in `[0, 1]` (`null` = automatic timer cycle)
 - `autoStart?: boolean` (default `true`)
 
 ### `AttachOptions` (extends `ParticleOptions`)
@@ -99,40 +114,42 @@ ParticlePro attaches hardware-friendly particle canvases directly to any DOM ele
 
 ---
 
-## 3. All 12 Preset Categories (264 Curated Presets)
+## 3. All 13 Preset Categories (288 Curated Presets)
 
 Import from `particlepro/presets`: `allPresets`, `presetCategories`, `presetsById`, `presetOptionsMap`, `getPreset`, `getPresetsByCategory`, `searchPresets`, `palettes`, `composePresets`.
 
 1. **`design-languages` (42 presets)** — Flagship light & dark design systems across all 11 Design Languages.
    Popular IDs: `antigravity-fluid-ring`, `antigravity-fluid-ring-dark`, `editorial-pastel-orbs`, `swiss-grid-mono`, `liquid-glass-bubbles`, `plushy-pastel-balls`, `pencil-sketch-notebook`, `ink-blueprint-constellation`, `duotone-risograph-drift`, `halftone-pop-wave`
-2. **`typography-text` (24 presets)** — Particle typography, mid-air text fireworks, word-morphing headlines, and kinetic text waves across all 11 Design Languages.
+2. **`shapes-3d` (24 presets)** — 3D extruded typography, parametric 3D sculptures, custom 2D SVG silhouettes, and choreographed shape-to-word morphs.
+   Popular IDs: `text3d-swiss-monolith`, `text3d-liquid-glass`, `text3d-neon-holo`, `sculpture-torus-knot`, `sculpture-mobius-ribbon`, `sculpture-icosahedron-wire`, `sculpture-astrolabe-gold`, `svg-lotus-inkwash`, `svg-infinity-fluid`, `svg-rocket-launch`, `morph-sacred-geometry`, `morph-brand-story`
+3. **`typography-text` (24 presets)** — Particle typography, mid-air text fireworks, word-morphing headlines, and kinetic text waves across all 11 Design Languages.
    Popular IDs: `text-fireworks-celebration`, `text-fireworks-gold`, `text-swiss-stipple`, `text-fluid-cobalt`, `text-outline-cyber`, `text-morph-hero`, `text-wave-aurora`
-3. **`donghua-xianxia` (18 presets)** — Cinematic Eastern flying sword seas, Shuimo ink-wash scrolls, Bagua arrays, spirit arrows, and Hanzi glyph streams.
+4. **`donghua-xianxia` (18 presets)** — Cinematic Eastern flying sword seas, Shuimo ink-wash scrolls, Bagua arrays, spirit arrows, and Hanzi glyph streams.
    Popular IDs: `wan-jian-gui-zong`, `wan-jian-shuimo`, `yujian-azure-flight`, `jade-lotus-swords`, `bagua-immortal-array`, `bagua-ink-scroll`
-4. **`matrix-code` (12 presets)** — Binary `101010` rain, cyber syntax streams, amber mainframes, and crisp Swiss light-surface code terminals.
+5. **`matrix-code` (12 presets)** — Binary `101010` rain, cyber syntax streams, amber mainframes, and crisp Swiss light-surface code terminals.
    Popular IDs: `matrix-binary-rain`, `matrix-cyber-symbols`, `matrix-array-syntax`, `matrix-light-terminal`, `matrix-amber-mainframe`, `matrix-crimson-breach`
-5. **`ambient` (21 presets)** — Subtle SaaS heroes, soft bokeh, glassmorphic halos, editorial textures.
+6. **`ambient` (21 presets)** — Subtle SaaS heroes, soft bokeh, glassmorphic halos, editorial textures.
    Popular IDs: `saas-aurora-drift`, `velvet-dust-motes`, `soft-bokeh-orbs`, `glassmorphic-halo`, `minimal-dot-field`, `paper-ink-speckles`
-6. **`cosmic-3d` (21 presets)** — Perspective 3D starfields, galaxies, spheres, tunnels, cubes, torus rings, DNA helices.
+7. **`cosmic-3d` (21 presets)** — Perspective 3D starfields, galaxies, spheres, tunnels, cubes, torus rings, DNA helices.
    Popular IDs: `deep-space-warp`, `spiral-galaxy-core`, `neutron-starfield`, `crystal-fibonacci-sphere`, `quantum-double-helix`, `neon-hyperspace-tunnel`
-7. **`weather` (21 presets)** — Snowfall, neon rain, fireflies, cherry blossoms, embers, bubbles, fog.
+8. **`weather` (21 presets)** — Snowfall, neon rain, fireflies, cherry blossoms, embers, bubbles, fog.
    Popular IDs: `gentle-snowfall`, `arctic-blizzard`, `neon-cyber-rain`, `monsoon-downpour`, `firefly-meadow`, `sakura-cherry-blossoms`
-8. **`ui-bursts` (21 presets)** — Click confetti, button sparks, heart reactions, shockwaves, hover sparkles.
+9. **`ui-bursts` (21 presets)** — Click confetti, button sparks, heart reactions, shockwaves, hover sparkles.
    Popular IDs: `cta-click-confetti`, `electric-spark-pop`, `golden-star-burst`, `heart-like-reaction`, `checkout-celebration`, `plasma-shockwave`
-9. **`geometric-cyber` (21 presets)** — Constellation networks, neural graphs, matrix rain, laser circuits, synthwave grids.
-   Popular IDs: `cyber-constellation`, `neural-ai-mesh`, `cyber-matrix-rain`, `laser-circuit-orbit`, `hexagon-hive-pulse`, `diamond-prism-lattice`
-10. **`organic-fluid` (21 presets)** — Curl flow-fields, silk ribbons, bioluminescent plankton, ink eddies, aurora curtains.
+10. **`geometric-cyber` (21 presets)** — Constellation networks, neural graphs, matrix rain, laser circuits, synthwave grids.
+    Popular IDs: `cyber-constellation`, `neural-ai-mesh`, `cyber-matrix-rain`, `laser-circuit-orbit`, `hexagon-hive-pulse`, `diamond-prism-lattice`
+11. **`organic-fluid` (21 presets)** — Curl flow-fields, silk ribbons, bioluminescent plankton, ink eddies, aurora curtains.
     Popular IDs: `curl-flow-field`, `silk-violet-ribbons`, `bioluminescent-plankton`, `sumi-ink-eddies`, `magnetic-plasma-vortex`, `aurora-borealis-curtains`
-11. **`festive` (21 presets)** — Fireworks, carnival confetti, champagne bubbles, sky lanterns, holiday sparkles.
+12. **`festive` (21 presets)** — Fireworks, carnival confetti, champagne bubbles, sky lanterns, holiday sparkles.
     Popular IDs: `midnight-fireworks`, `carnival-confetti-rain`, `champagne-effervescence`, `floating-sky-lanterns`, `winter-wonderland-sparkle`, `lunar-gold-sparks`
-12. **`cursor-scroll` (21 presets)** — Pointer trails, magnetic repel, gravity wells, neural tethers, hover borders, scroll reveals.
+13. **`cursor-scroll` (21 presets)** — Pointer trails, magnetic repel, gravity wells, neural tethers, hover borders, scroll reveals.
     Popular IDs: `stardust-cursor-trail`, `magnetic-repel-field`, `gravity-well-attract`, `neural-pointer-connect`, `orbital-ring-cursor`, `bubble-magnifier-field`
 
 ---
 
 ## 4. Framework & Stack Recipes
 
-### Vanilla JS / TypeScript
+### Vanilla JS / TypeScript (3D Extruded Letters & Custom SVG)
 ```ts
 import { Particles } from 'particlepro';
 import { presetOptionsMap } from 'particlepro/presets';
@@ -140,19 +157,21 @@ import { presetOptionsMap } from 'particlepro/presets';
 Particles.registerPresets(presetOptionsMap);
 
 const hero = Particles.attach('#hero', {
-  preset: 'antigravity-fluid-ring',
-  style: 'modern-fluid',
+  preset: 'text3d-swiss-monolith',
+  text: 'PRO',
+  textDepth: 0.45,
+  tiltX: 0.25,
   layer: 'background',
   trigger: 'always',
-  background: '#ffffff',
 });
 
-document.querySelector('#cta')?.addEventListener('click', (e) => {
-  Particles.burst(e.currentTarget as HTMLElement, {
-    preset: 'swiss-click-stamp',
-    count: 34,
-    duration: 1100,
-  });
+// Or render any custom SVG <path d="...">
+const logo = Particles.attach('#logo-stage', {
+  pattern: 'svg-shape',
+  shapePath: 'M 50 10 L 90 90 L 10 90 Z',
+  shapeMode: 'outline',
+  style: 'modern-fluid',
+  background: 'transparent',
 });
 ```
 
@@ -166,7 +185,7 @@ export function Hero() {
   return (
     <ParticlePro
       as="section"
-      preset="antigravity-fluid-ring"
+      preset="sculpture-torus-knot"
       designStyle="modern-fluid"
       layer="background"
       trigger="always"
@@ -207,20 +226,20 @@ const options = { style: 'editorial-pastel', background: '#f3f3f3' };
 ### Plain HTML / Django / Laravel / Rails / WordPress (Zero Build Step)
 ```html
 <section
-  data-particles="antigravity-fluid-ring"
-  data-particles-style="modern-fluid"
+  data-particles="morph-brand-story"
+  data-particles-morph-sequence="rocket | text:SHIP | crown | text:PRO"
   data-particles-layer="background"
   data-particles-trigger="always"
   data-particles-background="#ffffff"
 >
-  <h1>Zero-JS Particles</h1>
+  <h1>Zero-JS 3D &amp; Morph Particles</h1>
 </section>
 
-<particle-pro preset="editorial-pastel-orbs" design-style="editorial-pastel" layer="background" trigger="visible">
+<particle-pro preset="sculpture-torus-knot" shape-target="torus-knot" design-style="modern-fluid" layer="background" trigger="visible">
   <div class="card-body">Native Web Component</div>
 </particle-pro>
 
-<script src="https://cdn.jsdelivr.net/npm/particlepro@1.3.0/dist/browser.global.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/particlepro@1.4.0/dist/browser.global.js" defer></script>
 ```
 
 ### WebGL2 High-Count Mode (1,000–50,000 Particles)
@@ -231,7 +250,8 @@ import { registerWebGLRenderer } from 'particlepro/webgl';
 registerWebGLRenderer(Particles);
 
 Particles.attach('#gpu-stage', {
-  pattern: 'galaxy',
+  pattern: 'shape-3d',
+  shapeTarget: 'torus-knot',
   shape: 'glow',
   count: 5000,
   renderer: 'auto',

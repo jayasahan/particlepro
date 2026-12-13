@@ -15,9 +15,9 @@ This roadmap outlines the shipped foundation and upcoming product vision for **P
 | **v1.0.0** | Shipped | Universal Zero-Dep Engine | Core engine, 30 patterns, 168 presets, WebGL2 GPU renderer, element attachment + bleed, Web Component, React/Vue/Svelte, AI Agent Skill |
 | **v1.1.0** | Shipped | Design Languages & Fluid Studio | 10 Design Language renderers, `fluid-ring` & `pastel-orbs` kernels, 210 total presets, Swiss Brutalist × iOS Fluid Light/Dark Studio |
 | **v1.2.0** | Shipped | Donghua Xianxia & Matrix Code | `flying-swords`, `spirit-arrows`, `bagua-array`, `hanzi-stream` & `matrix-rain` kernels (37 total), `ink-wash` (*Shuimo* 水墨画) design language (11 total), 16 shapes, 240 total presets across 11 categories, Studio polish |
-| **v1.3.0** | Current Release | Particle Typography & Text Fireworks | Zero-dep offscreen font sampler (SSR/Node bitmap fallback & `document.fonts.ready` refresh), 4 typography kernels (`text`, `text-fireworks`, `text-morph`, `text-wave` — 41 total), `Particles.burstText()`, `useParticleTextBurst`, 6 text options, 24 typography presets (264 total across 12 categories), Studio live text input bar |
-| **v1.4.0** | Next | 2D/3D Custom Shapes, SVG Paths & 3D Extruded Letters | Arbitrary SVG `<path>` & polygon targets, extruded 3D geometric sculptures, rotating 3D particle letters, smooth shape/word morphing |
-| **v1.5.0** | Planned | Custom Emoji, Image/Logo Particles & Community Packs | Native emoji/Unicode glyph particles, color-sampled image/logo particle clouds, expanded community preset packs |
+| **v1.3.0** | Shipped | Particle Typography & Text Fireworks | Zero-dep offscreen font sampler (SSR/Node bitmap fallback & `document.fonts.ready` refresh), 4 typography kernels (`text`, `text-fireworks`, `text-morph`, `text-wave` — 41 total), `Particles.burstText()`, `useParticleTextBurst`, 6 text options, 24 typography presets (264 total across 12 categories), Studio live text input bar |
+| **v1.4.0** | Current Release | 2D/3D Custom Shapes, SVG Paths & 3D Extruded Letters | Zero-DOM pure-math SVG `<path>` parser, 16 built-in 2D vector & 3D parametric targets, 4 new kernels (`text-3d`, `svg-shape`, `shape-3d`, `shape-morph` — 45 total), scroll-scrubbable `morphProgress`, 24 new presets (288 total across 13 categories), Studio 3D/SVG/Morph bar & Technical SEO/GEO upgrade |
+| **v1.5.0** | Next | Custom Emoji, Image/Logo Particles & Community Packs | Native emoji/Unicode glyph particles, color-sampled image/logo particle clouds, expanded community preset packs |
 
 ---
 
@@ -82,7 +82,7 @@ Brings cinematic **Chinese Donghua / Xianxia** sword arrays, talisman calligraph
 
 ---
 
-### v1.3.0 — Particle Typography & Text Fireworks *(Current Release)*
+### v1.3.0 — Particle Typography & Text Fireworks *(Shipped)*
 
 Brings headlines, brand wordmarks, interactive hero statements, and celebratory announcements to life with real particle typography and mid-air text fireworks — across all **11 Design Languages** with zero runtime dependencies:
 
@@ -99,19 +99,28 @@ Brings headlines, brand wordmarks, interactive hero statements, and celebratory 
 
 ---
 
-## Upcoming Milestones
+### v1.4.0 — 2D/3D Custom Shapes, SVG Paths & 3D Extruded Letters *(Current Release)*
 
-### v1.4.0 — 2D/3D Custom Shapes, SVG Paths & 3D Extruded Letters *(Next)*
+Unlocks arbitrary SVG brand geometry, 3D parametric sculptures, depth-extruded rotating 3D particle typography, and scroll-scrubbable shape-to-word morphing — with zero runtime dependencies and zero Three.js overhead:
 
-Unlock arbitrary brand geometry and cinematic dimensional motion without shipping Three.js:
-
-- **Arbitrary SVG `<path>` & Polygon Particle Targets**: Pass any inline SVG path data or polygon vertex list to sample contours or filled silhouettes directly into particle clouds.
-- **Extruded 3D Geometric Sculptures & Rotating 3D Particle Letters**: Depth-extruded 3D typography and custom geometric forms with perspective camera projection, depth sorting, and smooth orbital rotation.
-- **Smooth Shape-to-Shape & Word-to-Word Morphing**: Choreograph fluid spring-interpolated transitions between multiple shapes, icons, and text states driven by timers, interactions, or scroll progress.
+- **Zero-DOM Pure-Math SVG `<path>` Parser**: Parses arbitrary SVG `<path d="...">` strings purely in JavaScript math (no browser SVG DOM required, 100% SSR/Node-safe) and samples perimeter outlines (`shapeMode: 'outline'`) or filled interiors (`shapeMode: 'fill'`) directly into responsive particle clouds.
+- **16 Built-In 2D Vector & 3D Parametric Targets (`BuiltinShapeTarget`)**:
+  - **8 2D Vector Silhouettes**: `infinity`, `lotus`, `lightning`, `crown`, `shield`, `rocket`, `heart-vector`, `star-burst`.
+  - **8 3D Parametric Sculptures**: `torus-knot`, `mobius`, `icosahedron`, `octahedron`, `pyramid`, `astrolabe`, `hyperboloid`, `fibonacci-shell`.
+- **4 New 2D/3D Shape, SVG & Morphing Kernels (45 Built-In Patterns)**:
+  - `text-3d` — Rotating, depth-extruded 3D particle letters (`textDepth`, `tiltX`) with perspective projection and crisp depth perception across all 11 Design Languages.
+  - `svg-shape` — Samples any built-in 2D silhouette (`shapeTarget`) or custom SVG `<path d="...">` string (`shapePath`) in `'outline'` or `'fill'` mode (`shapeMode`).
+  - `shape-3d` — Rotating 3D parametric sculptures (`torus-knot`, `mobius`, `icosahedron`, `octahedron`, `pyramid`, `astrolabe`, `hyperboloid`, `fibonacci-shell`) with configurable Y-axis spin (`rotation`) and X-axis pitch tilt (`tiltX`).
+  - `shape-morph` — Smooth spring-interpolated transitions across ordered sequences of 2D shapes, 3D sculptures, custom SVG paths, and `text:...` targets (`morphSequence`), driven automatically on `textInterval` or scrubbed directly with scroll/UI via `morphProgress` (`0..1`).
+- **7 New Shape, 3D & Morph Options (`ParticleOptions`)**: `shapeTarget`, `shapePath`, `shapeMode` (`'fill' | 'outline'`), `textDepth` (`0.05..1.5`), `tiltX` (`-1.5..1.5`), `morphSequence`, and scroll-scrubbable `morphProgress` (`0..1 | null`), plus declarative attributes on `<particle-pro>` (`shape-target`, `shape-path`, `shape-mode`, `text-depth`, `tilt-x`, `morph-sequence`, `morph-progress`) and `data-particles-*`.
+- **24 New Curated 2D/3D Shape & Morph Presets (`shapes-3d` — 288 Total Across 13 Categories)**: Light- and dark-ready dimensional compositions spanning every Design Language — including `text3d-swiss-monolith`, `sculpture-torus-knot`, `svg-lotus-inkwash`, and `morph-brand-story`.
+- **ParticlePro Studio 3D/SVG/Morph Bar & Technical SEO/GEO Upgrade ([particlepro.vercel.app](https://particlepro.vercel.app))**: Interactive 3D/SVG/Morph studio bar (target switcher, custom SVG path editor, 3D extrusion/tilt & morph-progress scrub controls) paired with a full Technical SEO and Generative Engine Optimization (GEO) upgrade for instant search & AI-agent discoverability.
 
 ---
 
-### v1.5.0 — Custom Emoji, Image/Logo Particles & Community Packs *(Planned)*
+## Upcoming Milestones
+
+### v1.5.0 — Custom Emoji, Image/Logo Particles & Community Packs *(Next)*
 
 Expand ParticlePro's expressive surface area and ecosystem:
 

@@ -3,12 +3,14 @@ import {
   Particles,
   type AttachLayer,
   type AttachedParticles,
+  type BuiltinShapeTarget,
   type InteractionMode,
   type ParticleMetrics,
 } from 'particlepro';
 import {
   DESIGN_LANGUAGE_SHOWCASE,
   isLightBackgroundColor,
+  isShape3DPattern,
   isTextPattern,
   toParticleOptions,
   type DesignLanguageItem,
@@ -49,6 +51,26 @@ const CURSOR_MODES: readonly InteractionMode[] = [
   'scatter',
 ];
 
+const SVG_SILHOUETTE_PILLS: readonly { id: BuiltinShapeTarget; label: string }[] = [
+  { id: 'lotus', label: 'Lotus' },
+  { id: 'infinity', label: 'Infinity' },
+  { id: 'lightning', label: 'Lightning' },
+  { id: 'crown', label: 'Crown' },
+  { id: 'rocket', label: 'Rocket' },
+  { id: 'shield', label: 'Shield' },
+];
+
+const SCULPTURE_3D_PILLS: readonly { id: BuiltinShapeTarget; label: string }[] = [
+  { id: 'torus-knot', label: 'Torus Knot' },
+  { id: 'mobius', label: 'Möbius' },
+  { id: 'icosahedron', label: 'Icosahedron' },
+  { id: 'pyramid', label: 'Pyramid' },
+  { id: 'astrolabe', label: 'Astrolabe' },
+  { id: 'hyperboloid', label: 'Hyperboloid' },
+  { id: 'fibonacci-shell', label: 'Shell' },
+  { id: 'octahedron', label: 'Octahedron' },
+];
+
 export const Stage: React.FC<StageProps> = ({
   config,
   theme,
@@ -77,6 +99,9 @@ export const Stage: React.FC<StageProps> = ({
   const canonicalText = config.text.join(' | ');
   const [textDraft, setTextDraft] = useState(canonicalText);
   const lastCommittedTextRef = useRef(canonicalText);
+  const canonicalMorph = config.morphSequence.join(' | ');
+  const [morphDraft, setMorphDraft] = useState(canonicalMorph);
+  const lastCommittedMorphRef = useRef(canonicalMorph);
   const [metrics, setMetrics] = useState<ParticleMetrics>({
     fps: 60,
     frameTimeMs: 0,
@@ -120,6 +145,14 @@ export const Stage: React.FC<StageProps> = ({
       setTextDraft(canonicalText);
     }
   }, [canonicalText]);
+
+  // Keep live morph sequence input synchronized when preset or inspector updates config.morphSequence
+  useEffect(() => {
+    if (canonicalMorph !== lastCommittedMorphRef.current) {
+      lastCommittedMorphRef.current = canonicalMorph;
+      setMorphDraft(canonicalMorph);
+    }
+  }, [canonicalMorph]);
 
   // Configure live instance smoothly on option changes
   useEffect(() => {
@@ -370,6 +403,21 @@ export const Stage: React.FC<StageProps> = ({
     [onUpdateConfig]
   );
 
+  const handleMorphDraftChange = useCallback(
+    (raw: string) => {
+      setMorphDraft(raw);
+      const steps = raw
+        .split('|')
+        .map((s) => s.trim())
+        .filter((s) => s.length > 0);
+      if (steps.length > 0) {
+        lastCommittedMorphRef.current = steps.join(' | ');
+        onUpdateConfig({ morphSequence: steps });
+      }
+    },
+    [onUpdateConfig]
+  );
+
   const handleLaunchTextFirework = useCallback(() => {
     const stage = stageRef.current;
     if (!stage) return;
@@ -412,7 +460,8 @@ export const Stage: React.FC<StageProps> = ({
   const canvasDimmed = context === 'button-burst' || context === 'card';
   const canvasForeground = context === 'typography' && config.layer === 'foreground';
   const textPatternActive = isTextPattern(config.pattern);
-  const showLiveTextBar = textPatternActive || context === 'typography';
+  const shape3DPatternActive = isShape3DPattern(config.pattern);
+  const showLiveTextBar = !shape3DPatternActive && (textPatternActive || context === 'typography');
 
   return (
     <section className="studio-stage-wrap" aria-label="Interactive preview stage">
@@ -421,7 +470,7 @@ export const Stage: React.FC<StageProps> = ({
         <div className="design-lang-bar-head">
           <span className="design-lang-kicker mono">
             <span className="signal-dot" aria-hidden="true" />
-            v1.3 DESIGN LANGUAGES
+            v1.4 DESIGN LANGUAGES &amp; 3D
           </span>
           <label
             className="style-lock-toggle mono"
@@ -441,7 +490,7 @@ export const Stage: React.FC<StageProps> = ({
             const active =
               item.matchByPreset || item.style === 'default'
                 ? config.presetId === item.presetId || config.presetId === item.darkPresetId
-                : config.style === item.style && !textPatternActive;
+                : config.style === item.style && !textPatternActive && !shape3DPatternActive;
             return (
               <button
                 key={item.presetId}
@@ -575,13 +624,18 @@ export const Stage: React.FC<StageProps> = ({
           textPatternActive ? (
             <div className="stage-text-chip mono">
               <span className="signal-dot" aria-hidden="true" />
-              <span>v1.3.0 · PARTICLE TYPOGRAPHY · {config.pattern.toUpperCase()}</span>
+              <span>v1.4.0 · PARTICLE TYPOGRAPHY · {config.pattern.toUpperCase()}</span>
+            </div>
+          ) : shape3DPatternActive ? (
+            <div className="stage-text-chip mono">
+              <span className="signal-dot" aria-hidden="true" />
+              <span>v1.4.0 · 3D &amp; CUSTOM SHAPES · {config.pattern.toUpperCase()}</span>
             </div>
           ) : (
             <div className="stage-overlay stage-overlay--hero">
               <div className="hero-pill mono">
                 <span className="signal-dot" aria-hidden="true" />
-                <span>v1.3.0 · 11 DESIGN LANGUAGES · 264 PRESETS</span>
+                <span>v1.4.0 · 11 DESIGN LANGUAGES · 288 PRESETS</span>
               </div>
               <h1 className="hero-title">
                 Universal UI particles.
@@ -696,13 +750,13 @@ export const Stage: React.FC<StageProps> = ({
                 <span className="card-tier-badge mono">
                   {cardTrigger === 'hover' ? 'HOVER CARD TO IGNITE' : 'ALWAYS-ON ATTACHED LAYER'}
                 </span>
-                <h3>ParticlePro v1.3 Engine</h3>
+                <h3>ParticlePro v1.4 Engine</h3>
                 <div className="card-price">
                   <span className="price-num mono">$0</span>
                   <span className="price-unit">MIT Open Source</span>
                 </div>
                 <ul className="card-features">
-                  <li>11 Design Languages &amp; 264 curated presets</li>
+                  <li>11 Design Languages &amp; 288 curated presets</li>
                   <li>Attach to any card, button, modal, or input</li>
                   <li>Automatic ResizeObserver, offscreen pause &amp; reduced-motion</li>
                 </ul>
@@ -732,11 +786,13 @@ export const Stage: React.FC<StageProps> = ({
 
         {/* Context 5: Typography Accent */}
         {context === 'typography' ? (
-          textPatternActive ? (
+          textPatternActive || shape3DPatternActive ? (
             <div className="stage-text-chip mono">
               <span className="signal-dot" aria-hidden="true" />
               <span>
-                PARTICLE TYPOGRAPHY · {config.style.toUpperCase()} · {config.textMode.toUpperCase()}
+                {shape3DPatternActive
+                  ? `3D & SHAPES · ${config.pattern.toUpperCase()} · ${config.style.toUpperCase()}`
+                  : `PARTICLE TYPOGRAPHY · ${config.style.toUpperCase()} · ${config.textMode.toUpperCase()}`}
               </span>
             </div>
           ) : (
@@ -840,6 +896,211 @@ export const Stage: React.FC<StageProps> = ({
             >
               Launch Text Firework
             </button>
+          </div>
+        ) : null}
+
+        {/* Contextual 3D / SVG / Morph Control Bar (v1.4.0 patterns) */}
+        {shape3DPatternActive ? (
+          <div
+            className="stage-text-bar stage-shape-bar"
+            role="region"
+            aria-label="Live 3D, SVG, and morph controls"
+            onPointerDown={(e) => e.stopPropagation()}
+          >
+            {config.pattern === 'text-3d' ? (
+              <>
+                <div className="stage-text-input-wrap">
+                  <span className="stage-text-kicker mono" aria-hidden="true">
+                    TEXT
+                  </span>
+                  <input
+                    type="text"
+                    className="stage-text-input stage-text-input--sm mono"
+                    aria-label="3D extruded text"
+                    value={textDraft}
+                    onChange={(e) => handleTextDraftChange(e.target.value)}
+                    placeholder="PRO"
+                    spellCheck={false}
+                  />
+                </div>
+
+                <label className="stage-bar-slider">
+                  <span className="stage-text-kicker mono">DEPTH</span>
+                  <input
+                    type="range"
+                    min={0.05}
+                    max={1.5}
+                    step={0.05}
+                    value={config.textDepth}
+                    aria-label="3D extrusion depth"
+                    onChange={(e) => onUpdateConfig({ textDepth: parseFloat(e.target.value) })}
+                  />
+                  <span className="stage-bar-val mono">{config.textDepth.toFixed(2)}</span>
+                </label>
+
+                <label className="stage-bar-slider">
+                  <span className="stage-text-kicker mono">TILT</span>
+                  <input
+                    type="range"
+                    min={-1.2}
+                    max={1.2}
+                    step={0.05}
+                    value={config.tiltX}
+                    aria-label="3D pitch tilt"
+                    onChange={(e) => onUpdateConfig({ tiltX: parseFloat(e.target.value) })}
+                  />
+                  <span className="stage-bar-val mono">{config.tiltX.toFixed(2)}</span>
+                </label>
+
+                <div className="stage-text-mode" role="group" aria-label="3D text fill mode">
+                  <button
+                    type="button"
+                    aria-pressed={config.textMode === 'fill'}
+                    className={`stage-text-mode-btn${config.textMode === 'fill' ? ' is-active' : ''}`}
+                    onClick={() => onUpdateConfig({ textMode: 'fill' })}
+                  >
+                    Fill
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={config.textMode === 'outline'}
+                    className={`stage-text-mode-btn${config.textMode === 'outline' ? ' is-active' : ''}`}
+                    onClick={() => onUpdateConfig({ textMode: 'outline' })}
+                  >
+                    Outline
+                  </button>
+                </div>
+              </>
+            ) : null}
+
+            {config.pattern === 'svg-shape' ? (
+              <>
+                <div className="stage-bar-pills" role="group" aria-label="Built-in SVG silhouettes">
+                  {SVG_SILHOUETTE_PILLS.map((pill) => {
+                    const active = !config.shapePath.trim() && config.shapeTarget === pill.id;
+                    return (
+                      <button
+                        key={pill.id}
+                        type="button"
+                        aria-pressed={active}
+                        className={`stage-bar-pill${active ? ' is-active' : ''}`}
+                        onClick={() => onUpdateConfig({ shapeTarget: pill.id, shapePath: '' })}
+                      >
+                        {pill.label}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="stage-text-input-wrap">
+                  <span className="stage-text-kicker mono" aria-hidden="true">
+                    SVG d
+                  </span>
+                  <input
+                    type="text"
+                    className="stage-text-input stage-text-input--sm mono"
+                    aria-label="Custom SVG path d attribute"
+                    value={config.shapePath}
+                    onChange={(e) => onUpdateConfig({ shapePath: e.target.value })}
+                    placeholder='Paste d="M..."'
+                    spellCheck={false}
+                  />
+                </div>
+
+                <div className="stage-text-mode" role="group" aria-label="SVG sampling mode">
+                  <button
+                    type="button"
+                    aria-pressed={config.shapeMode === 'outline'}
+                    className={`stage-text-mode-btn${config.shapeMode === 'outline' ? ' is-active' : ''}`}
+                    onClick={() => onUpdateConfig({ shapeMode: 'outline' })}
+                  >
+                    Outline
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={config.shapeMode === 'fill'}
+                    className={`stage-text-mode-btn${config.shapeMode === 'fill' ? ' is-active' : ''}`}
+                    onClick={() => onUpdateConfig({ shapeMode: 'fill' })}
+                  >
+                    Fill
+                  </button>
+                </div>
+              </>
+            ) : null}
+
+            {config.pattern === 'shape-3d' ? (
+              <div className="stage-bar-pills" role="group" aria-label="Built-in 3D sculptures">
+                {SCULPTURE_3D_PILLS.map((pill) => {
+                  const active = config.shapeTarget === pill.id;
+                  return (
+                    <button
+                      key={pill.id}
+                      type="button"
+                      aria-pressed={active}
+                      className={`stage-bar-pill${active ? ' is-active' : ''}`}
+                      onClick={() => onUpdateConfig({ shapeTarget: pill.id })}
+                    >
+                      {pill.label}
+                    </button>
+                  );
+                })}
+              </div>
+            ) : null}
+
+            {config.pattern === 'shape-morph' ? (
+              <>
+                <div className="stage-text-input-wrap">
+                  <span className="stage-text-kicker mono" aria-hidden="true">
+                    MORPH
+                  </span>
+                  <input
+                    type="text"
+                    className="stage-text-input mono"
+                    aria-label="Morph sequence separated by pipe"
+                    value={morphDraft}
+                    onChange={(e) => handleMorphDraftChange(e.target.value)}
+                    placeholder="icosahedron | torus-knot | text:PRO"
+                    spellCheck={false}
+                  />
+                </div>
+
+                <div className="stage-text-mode" role="group" aria-label="Morph playback mode">
+                  <button
+                    type="button"
+                    aria-pressed={config.morphProgress === null}
+                    className={`stage-text-mode-btn${config.morphProgress === null ? ' is-active' : ''}`}
+                    onClick={() => onUpdateConfig({ morphProgress: null })}
+                  >
+                    Auto
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={config.morphProgress !== null}
+                    className={`stage-text-mode-btn${config.morphProgress !== null ? ' is-active' : ''}`}
+                    onClick={() => onUpdateConfig({ morphProgress: config.morphProgress ?? 0.5 })}
+                  >
+                    Scrub
+                  </button>
+                </div>
+
+                {config.morphProgress !== null ? (
+                  <label className="stage-bar-slider stage-bar-slider--wide">
+                    <input
+                      type="range"
+                      min={0}
+                      max={1}
+                      step={0.01}
+                      value={config.morphProgress}
+                      aria-label="Morph progress scrub"
+                      onChange={(e) => onUpdateConfig({ morphProgress: parseFloat(e.target.value) })}
+                    />
+                    <span className="stage-bar-val mono">
+                      {Math.round(config.morphProgress * 100)}%
+                    </span>
+                  </label>
+                ) : null}
+              </>
+            ) : null}
           </div>
         ) : null}
       </div>

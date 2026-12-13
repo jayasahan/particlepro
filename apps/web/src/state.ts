@@ -4,6 +4,7 @@ import {
   type AttachLayer,
   type AttachTrigger,
   type BlendMode,
+  type BuiltinShapeTarget,
   type DesignStyle,
   type InteractionMode,
   type OverflowMode,
@@ -12,6 +13,7 @@ import {
   type PatternName,
   type PresetDefinition,
   type RendererKind,
+  type ShapeMode,
   type TextMode,
 } from 'particlepro';
 import { getPreset, palettes, type PaletteName } from 'particlepro/presets';
@@ -65,6 +67,13 @@ export interface StudioConfig {
   textMode: TextMode;
   textSpring: number;
   textInterval: number;
+  shapeTarget: BuiltinShapeTarget;
+  shapePath: string;
+  shapeMode: ShapeMode;
+  textDepth: number;
+  tiltX: number;
+  morphSequence: string[];
+  morphProgress: number | null;
 }
 
 export function isTextPattern(pattern: PatternName): boolean {
@@ -73,6 +82,15 @@ export function isTextPattern(pattern: PatternName): boolean {
     pattern === 'text-fireworks' ||
     pattern === 'text-morph' ||
     pattern === 'text-wave'
+  );
+}
+
+export function isShape3DPattern(pattern: PatternName): boolean {
+  return (
+    pattern === 'text-3d' ||
+    pattern === 'svg-shape' ||
+    pattern === 'shape-3d' ||
+    pattern === 'shape-morph'
   );
 }
 
@@ -169,6 +187,24 @@ export const DESIGN_LANGUAGE_SHOWCASE: readonly DesignLanguageItem[] = [
     presetId: 'wan-jian-shuimo',
     accent: '#b91c1c',
     swatch: ['#18181b', '#3f3f46', '#b91c1c'],
+  },
+  {
+    style: 'swiss-brutalist',
+    label: '3D Extruded Text',
+    shortLabel: '3D Extruded Text',
+    presetId: 'text3d-swiss-monolith',
+    matchByPreset: true,
+    accent: '#ff3b30',
+    swatch: ['#111111', '#ff3b30', '#f5f5f2'],
+  },
+  {
+    style: 'modern-fluid',
+    label: '3D Sculptures',
+    shortLabel: '3D Sculptures',
+    presetId: 'sculpture-torus-knot',
+    matchByPreset: true,
+    accent: '#1a73e8',
+    swatch: ['#1a73e8', '#9333ea', '#fbbc04'],
   },
   {
     style: 'default',
@@ -352,6 +388,13 @@ export function studioConfigFromPreset(preset: PresetDefinition): StudioConfig {
     textMode: norm.textMode,
     textSpring: norm.textSpring,
     textInterval: norm.textInterval,
+    shapeTarget: norm.shapeTarget,
+    shapePath: norm.shapePath,
+    shapeMode: norm.shapeMode,
+    textDepth: norm.textDepth,
+    tiltX: norm.tiltX,
+    morphSequence: [...norm.morphSequence],
+    morphProgress: norm.morphProgress,
   };
 }
 
@@ -407,6 +450,13 @@ export function createDefaultConfig(initialTheme: ThemeMode = 'light'): StudioCo
     textMode: base?.textMode ?? defaults.textMode,
     textSpring: base?.textSpring ?? defaults.textSpring,
     textInterval: base?.textInterval ?? defaults.textInterval,
+    shapeTarget: base?.shapeTarget ?? defaults.shapeTarget,
+    shapePath: base?.shapePath ?? defaults.shapePath,
+    shapeMode: base?.shapeMode ?? defaults.shapeMode,
+    textDepth: base?.textDepth ?? defaults.textDepth,
+    tiltX: base?.tiltX ?? defaults.tiltX,
+    morphSequence: [...(base?.morphSequence ?? defaults.morphSequence)],
+    morphProgress: base?.morphProgress ?? defaults.morphProgress,
   };
 }
 
@@ -451,6 +501,14 @@ export function toParticleOptions(config: StudioConfig): ParticleOptions {
     textMode: config.textMode,
     textSpring: Number(config.textSpring.toFixed(2)),
     textInterval: Number(config.textInterval.toFixed(1)),
+    shapeTarget: config.shapeTarget,
+    shapePath: config.shapePath,
+    shapeMode: config.shapeMode,
+    textDepth: Number(config.textDepth.toFixed(2)),
+    tiltX: Number(config.tiltX.toFixed(2)),
+    morphSequence: [...config.morphSequence],
+    morphProgress:
+      config.morphProgress === null ? null : Number(config.morphProgress.toFixed(3)),
     autoPauseOffscreen: true,
     adaptiveFps: true,
   };
@@ -512,6 +570,21 @@ export function getPresetOverrides(config: StudioConfig): Partial<ParticleOption
   }
   if (Math.abs((full.textInterval ?? 0) - base.textInterval) > 0.05) {
     diff.textInterval = full.textInterval;
+  }
+  if (full.shapeTarget !== base.shapeTarget) diff.shapeTarget = full.shapeTarget;
+  if ((full.shapePath ?? '') !== base.shapePath) diff.shapePath = full.shapePath;
+  if (full.shapeMode !== base.shapeMode) diff.shapeMode = full.shapeMode;
+  if (Math.abs((full.textDepth ?? 0) - base.textDepth) > 0.01) {
+    diff.textDepth = full.textDepth;
+  }
+  if (Math.abs((full.tiltX ?? 0) - base.tiltX) > 0.01) {
+    diff.tiltX = full.tiltX;
+  }
+  if (JSON.stringify(config.morphSequence) !== JSON.stringify(base.morphSequence)) {
+    diff.morphSequence = [...config.morphSequence];
+  }
+  if (full.morphProgress !== base.morphProgress) {
+    diff.morphProgress = full.morphProgress;
   }
 
   return diff;
@@ -594,6 +667,13 @@ export function decodeConfigFromHash(hash: string): StudioConfig | null {
       textMode: norm.textMode,
       textSpring: norm.textSpring,
       textInterval: norm.textInterval,
+      shapeTarget: norm.shapeTarget,
+      shapePath: norm.shapePath,
+      shapeMode: norm.shapeMode,
+      textDepth: norm.textDepth,
+      tiltX: norm.tiltX,
+      morphSequence: [...norm.morphSequence],
+      morphProgress: norm.morphProgress,
     };
   } catch {
     return null;

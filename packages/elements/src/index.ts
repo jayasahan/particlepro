@@ -2,12 +2,14 @@ import type {
   AttachLayer,
   AttachTrigger,
   BlendMode,
+  BuiltinShapeTarget,
   DesignStyle,
   InteractionMode,
   ParticleOptions,
   ParticleShape,
   PatternName,
   RendererKind,
+  ShapeMode,
   TextMode,
 } from '@particlepro/core';
 import {
@@ -65,6 +67,13 @@ export interface ParticleProJSXAttributes {
   'text-mode'?: TextMode;
   'text-spring'?: number | string;
   'text-interval'?: number | string;
+  'shape-target'?: BuiltinShapeTarget;
+  'shape-path'?: string;
+  'shape-mode'?: ShapeMode;
+  'text-depth'?: number | string;
+  'tilt-x'?: number | string;
+  'morph-sequence'?: string;
+  'morph-progress'?: number | string;
   seed?: number | string;
   paused?: boolean | string;
   'respect-reduced-motion'?: boolean | string;

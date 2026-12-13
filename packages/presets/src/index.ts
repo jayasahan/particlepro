@@ -16,6 +16,7 @@ export {
 } from './genome.js';
 
 import { designLanguagesPresets } from './categories/design-languages.js';
+import { shapes3dPresets } from './categories/shapes-3d.js';
 import { typographyTextPresets } from './categories/typography-text.js';
 import { donghuaXianxiaPresets } from './categories/donghua-xianxia.js';
 import { matrixCodePresets } from './categories/matrix-code.js';
@@ -31,6 +32,7 @@ import type { PresetCategoryMeta } from './genome.js';
 
 export {
   designLanguagesPresets,
+  shapes3dPresets,
   typographyTextPresets,
   donghuaXianxiaPresets,
   matrixCodePresets,
@@ -46,6 +48,7 @@ export {
 
 export const allPresets: readonly PresetDefinition[] = [
   ...designLanguagesPresets,
+  ...shapes3dPresets,
   ...typographyTextPresets,
   ...donghuaXianxiaPresets,
   ...matrixCodePresets,
@@ -65,6 +68,12 @@ export const presetCategories: readonly PresetCategoryMeta[] = [
     label: 'Design Languages',
     description: 'Curated Modern Fluid, Editorial Pastel, Swiss Brutalist, Liquid Glass, Plushy 3D, Pencil Sketch, Ink Blueprint, Duotone, and Halftone systems.',
     count: designLanguagesPresets.length,
+  },
+  {
+    id: 'shapes-3d',
+    label: '3D Shapes, SVG & Morphs',
+    description: '3D extruded typography, parametric 3D sculptures (torus knot, Möbius, icosahedron, astrolabe), custom 2D SVG silhouettes, and choreographed shape-to-word morphs.',
+    count: shapes3dPresets.length,
   },
   {
     id: 'typography-text',
@@ -152,6 +161,7 @@ export const presetOptionsMap: Record<string, ParticleOptions> = /*#__PURE__*/ (
 
 const presetsByCategoryMap: Record<PresetCategory, readonly PresetDefinition[]> = {
   'design-languages': designLanguagesPresets,
+  'shapes-3d': shapes3dPresets,
   'typography-text': typographyTextPresets,
   'donghua-xianxia': donghuaXianxiaPresets,
   'matrix-code': matrixCodePresets,
@@ -224,7 +234,9 @@ export function searchPresets(
         preset.options.pattern ?? '',
         preset.options.style ?? '',
         preset.options.shape ?? '',
+        preset.options.shapeTarget ?? '',
         preset.options.interactionMode ?? '',
+        ...(preset.options.morphSequence ?? []),
         ...preset.tags,
       ]
         .join(' ')

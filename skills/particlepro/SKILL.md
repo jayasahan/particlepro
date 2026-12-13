@@ -1,11 +1,11 @@
 ---
 name: particlepro
-description: Add, customize, or audit UI particle effects on any web element, layer, or stack using ParticlePro (`particlepro`). Activate when the user asks for hero backgrounds (light or dark), Particle Typography & Text Fireworks (`text`, `text-fireworks`, `text-morph`, `text-wave`, `Particles.burstText()`, `useParticleTextBurst()`), Design Language particle aesthetics (Swiss Brutalist, Liquid Glass, Plushy 3D, Pencil Sketch, Ink Blueprint, Halftone, Editorial Pastel, Modern Fluid, Duotone, Ink Wash / Shuimo), Chinese Donghua Xianxia effects (flying swords / Wan Jian Gui Zong, spirit arrows, Bagua sword array, Hanzi talisman calligraphy), Matrix binary & cyber code rain, fluid rings, hover/click sparkles, confetti bursts, 3D starfields/galaxies, weather overlays, card border glows, WebGL2 particle scenes, or pastes a ParticlePro Studio "Copy for AI Agent" JSON payload into React, Next.js, Vue, Nuxt, Svelte, SvelteKit, Astro, plain HTML, Django, Laravel, Rails, or WordPress.
+description: Add, customize, or audit UI particle effects on any web element, layer, or stack using ParticlePro (`particlepro`). Activate when the user asks for hero backgrounds (light or dark), 2D/3D Custom Shapes, SVG Paths, 3D Extruded Letters & scroll-scrubbable shape morphing (`text-3d`, `svg-shape`, `shape-3d`, `shape-morph`, `shapePath`, `shapeTarget`, `morphSequence`, `morphProgress`), Particle Typography & Text Fireworks (`text`, `text-fireworks`, `text-morph`, `text-wave`, `Particles.burstText()`, `useParticleTextBurst()`), Design Language particle aesthetics (Swiss Brutalist, Liquid Glass, Plushy 3D, Pencil Sketch, Ink Blueprint, Halftone, Editorial Pastel, Modern Fluid, Duotone, Ink Wash / Shuimo), Chinese Donghua Xianxia effects (flying swords / Wan Jian Gui Zong, spirit arrows, Bagua sword array, Hanzi talisman calligraphy), Matrix binary & cyber code rain, fluid rings, hover/click sparkles, confetti bursts, 3D starfields/galaxies, weather overlays, card border glows, WebGL2 particle scenes, or pastes a ParticlePro Studio "Copy for AI Agent" JSON payload into React, Next.js, Vue, Nuxt, Svelte, SvelteKit, Astro, plain HTML, Django, Laravel, Rails, or WordPress.
 ---
 
 # ParticlePro (`particlepro`) — AI Coding Agent Skill
 
-ParticlePro is a zero-dependency, SSR-safe UI particle effects engine that attaches to **any DOM element** on **any stacking layer** across **any web stack** (Canvas 2D + opt-in WebGL2, **41 motion kernels**, **11 Design Languages**, **16 shapes**, **264 presets across 12 categories**).
+ParticlePro is a zero-dependency, SSR-safe UI particle effects engine that attaches to **any DOM element** on **any stacking layer** across **any web stack** (Canvas 2D + opt-in WebGL2, **45 motion kernels**, **11 Design Languages**, **16 shapes**, **288 presets across 13 categories**).
 
 For full copy-paste recipes (Next.js App Router, React, Vue 3, Svelte 4/5, Astro, Plain HTML, Django, Laravel, Rails, WordPress, WebGL2), read [references/integration-recipes.md](references/integration-recipes.md).
 
@@ -20,7 +20,7 @@ Match the host project's stack — do not introduce a bundler into a plain HTML 
 | JS/TS bundler (Vite, Next, Nuxt, SvelteKit, Astro) | `npm install particlepro` | `particlepro`, `particlepro/presets`, `particlepro/react`, `particlepro/vue`, `particlepro/svelte`, `particlepro/webgl`, `particlepro/elements` |
 | Plain HTML / Django / Laravel / Rails / WordPress | 1-line CDN `<script>` (pin major/exact version) | `https://cdn.jsdelivr.net/npm/particlepro@1/dist/browser.global.js` (or `https://unpkg.com/particlepro@1/dist/browser.global.js`) |
 
-The browser bundle (`particlepro/browser` / `browser.global.js`) auto-registers all 264 presets, WebGL2 support, `<particle-pro>`, and `data-particles` on `DOMContentLoaded`.
+The browser bundle (`particlepro/browser` / `browser.global.js`) auto-registers all 288 presets, WebGL2 support, `<particle-pro>`, and `data-particles` on `DOMContentLoaded`.
 
 ---
 
@@ -44,7 +44,11 @@ ParticlePro's `style` option (`DesignStyle`) switches the particle renderer betw
 | `'halftone'` | Vintage print Ben-Day dot screen shading | Creative agencies, posters & zine layouts |
 | `'ink-wash'` | Traditional *Shuimo* (水墨画) sumi-ink wash & calligraphic diffusion | Light rice-paper art sites, Donghua/Xianxia & poetic editorial themes |
 
-### Motion Kernels for Modern UI, Particle Typography, Donghua Xianxia & Matrix Code
+### Motion Kernels for Modern UI, 2D/3D Custom Shapes, Particle Typography, Donghua Xianxia & Matrix Code
+- **`pattern: 'text-3d'`**: Depth-extruded rotating 3D particle letters (`textDepth`, `tiltX`, `rotation`) with perspective camera projection across all 11 Design Languages.
+- **`pattern: 'svg-shape'`**: Zero-DOM pure-math SVG `<path d="...">` and 2D silhouette sampler (SSR/Node-safe). Renders any of the 8 built-in 2D vector targets (`shapeTarget`) or an arbitrary inline SVG path (`shapePath`) in `'outline'` or `'fill'` mode (`shapeMode`).
+- **`pattern: 'shape-3d'`**: Rotating 3D parametric geometric sculptures (`torus-knot`, `mobius`, `icosahedron`, `octahedron`, `pyramid`, `astrolabe`, `hyperboloid`, `fibonacci-shell`) with configurable spin (`rotation`) and X-axis pitch tilt (`tiltX`).
+- **`pattern: 'shape-morph'`**: Smooth spring-interpolated morphing across an ordered `morphSequence` mixing 2D shapes, 3D sculptures, custom SVG paths, and `text:...` targets — cycling automatically on `textInterval` or scrubbed directly with scroll/UI via `morphProgress` (`0..1`).
 - **`pattern: 'text'`**: Interactive particle typography sampled via ParticlePro's zero-dep offscreen font sampler (with SSR/Node bitmap fallback and `document.fonts.ready` webfont refresh), featuring pointer scatter and spring-return-to-text physics (`textSpring`).
 - **`pattern: 'text-fireworks'`**: Ballistic rockets launch, explode in mid-air, dynamically spell custom words/phrases, and cascade with gravity and fade.
 - **`pattern: 'text-morph'`**: Smooth spring-interpolated word-to-word morphing cycling through an array or pipe-delimited sequence of words on `textInterval`.
@@ -77,7 +81,13 @@ ParticlePro's `style` option (`DesignStyle`) switches the particle renderer betw
   Particles.registerPresets(presetOptionsMap);
   ```
 - Discover presets programmatically with `searchPresets(query)`, `getPresetsByCategory(category)`, or `getPreset(id)` from `particlepro/presets`.
-- Preset categories (`PresetCategory`, 12 total): `design-languages`, `typography-text`, `donghua-xianxia`, `matrix-code`, `ambient`, `cosmic-3d`, `weather`, `ui-bursts`, `geometric-cyber`, `organic-fluid`, `festive`, `cursor-scroll`.
+- Preset categories (`PresetCategory`, 13 total): `design-languages`, `shapes-3d`, `typography-text`, `donghua-xianxia`, `matrix-code`, `ambient`, `cosmic-3d`, `weather`, `ui-bursts`, `geometric-cyber`, `organic-fluid`, `festive`, `cursor-scroll`.
+- **High-signal 2D/3D Custom Shapes, SVG Paths & Morphing starter presets** (`shapes-3d` — 24 presets):
+  - 3D Extruded Typography: `text3d-swiss-monolith` (`text-3d` + `swiss-brutalist`)
+  - 3D Parametric Sculpture: `sculpture-torus-knot` (`shape-3d` + `torus-knot`)
+  - 2D Vector Silhouette & Ink Wash: `svg-lotus-inkwash` (`svg-shape` + `lotus` + `ink-wash`)
+  - Multi-Stage Brand Morph: `morph-brand-story` (`shape-morph` across shapes & brand text)
+  - Discover all 24 shape/SVG/3D presets programmatically via `getPresetsByCategory('shapes-3d')` or `searchPresets('morph')`.
 - **High-signal Particle Typography & Text Fireworks starter presets** (`typography-text` — 24 presets):
   - Mid-Air Text Fireworks: `text-fireworks-celebration`
   - Hero Multi-Word Morph: `text-morph-hero`
@@ -165,7 +175,7 @@ Particles.attach(ctaButton, {
 
 ---
 
-## 5. One-Shot Bursts & Particle Typography (`Particles.burst`, `Particles.burstText`)
+## 5. One-Shot Bursts, Particle Typography & 2D/3D Custom Shapes (`Particles.burst`, `Particles.burstText`, SVG/3D/Morph)
 
 ### One-Shot Click & Celebration Bursts (`Particles.burst`)
 
@@ -254,6 +264,84 @@ In **Zero-JS HTML / Web Components**:
   data-particles-text="PARTICLEPRO"
   data-particles-text-mode="outline"
 ></section>
+```
+
+### 2D/3D Custom Shapes, SVG Paths, 3D Extruded Letters & Scroll-Scrubbable Morphing
+
+All 4 dimensional kernels (`text-3d`, `svg-shape`, `shape-3d`, `shape-morph`) work with all 11 Design Languages, require zero browser SVG DOM (100% SSR/Node-safe pure-math SVG `<path>` parsing), and accept **7 dedicated options**:
+
+| Option | Type | Default / Range | Purpose |
+| --- | --- | --- | --- |
+| `shapeTarget` | `BuiltinShapeTarget` | 16 built-in names | Built-in 2D vector silhouette (`svg-shape`) or 3D parametric sculpture (`shape-3d`) |
+| `shapePath` | `string` | SVG `<path d="...">` | Arbitrary inline SVG path string parsed in pure math for `svg-shape` or `shape-morph` |
+| `shapeMode` | `'fill' \| 'outline'` | `'outline'` / `'fill'` | Sample perimeter contour (`'outline'`) or filled interior (`'fill'`) for 2D/SVG shapes |
+| `textDepth` | `number` | `0.05..1.5` | Z-axis extrusion thickness for `text-3d` |
+| `tiltX` | `number` | `-1.5..1.5` (radians) | 3D camera X-axis pitch tilt for `text-3d`, `shape-3d`, and `shape-morph` |
+| `morphSequence` | `readonly string[]` | e.g. `['torus-knot', 'icosahedron', 'text:PRO']` | Ordered list of `BuiltinShapeTarget` names, SVG paths, or `text:<word>` states for `shape-morph` |
+| `morphProgress` | `number \| null` | `0..1` or `null` | Manual/scroll-driven morph scrub in `[0, 1]` (`null` = automatic cycle on `textInterval`) |
+
+**16 Built-In Shape Targets (`BuiltinShapeTarget`)**:
+- **8 2D Vector Silhouettes**: `infinity`, `lotus`, `lightning`, `crown`, `shield`, `rocket`, `heart-vector`, `star-burst`
+- **8 3D Parametric Sculptures**: `torus-knot`, `mobius`, `icosahedron`, `octahedron`, `pyramid`, `astrolabe`, `hyperboloid`, `fibonacci-shell`
+
+```ts
+// 1. 3D Extruded Rotating Letters
+Particles.attach('#hero-3d', {
+  pattern: 'text-3d',
+  text: 'PARTICLEPRO',
+  textDepth: 0.45,
+  tiltX: 0.25,
+  rotation: 0.35,
+  style: 'swiss-brutalist',
+  layer: 'background',
+  trigger: 'visible',
+});
+
+// 2. Arbitrary SVG <path d="..."> Silhouette (zero-DOM pure-math parser)
+Particles.attach('#logo-particles', {
+  pattern: 'svg-shape',
+  shapePath: 'M 50 10 L 90 90 L 10 90 Z',
+  shapeMode: 'outline',
+  style: 'ink-wash',
+  layer: 'background',
+  trigger: 'visible',
+});
+
+// 3. Scroll-Scrubbable Shape-to-Word Morph
+const morph = Particles.attach('#story', {
+  pattern: 'shape-morph',
+  morphSequence: ['torus-knot', 'icosahedron', 'lotus', 'text:PRO'],
+  morphProgress: 0, // update on scroll via morph.configure({ morphProgress: t })
+  tiltX: 0.3,
+  layer: 'background',
+  trigger: 'visible',
+});
+```
+
+In **Zero-JS HTML / Web Components** (`shape-target`, `shape-path`, `shape-mode`, `text-depth`, `tilt-x`, `morph-sequence`, `morph-progress`):
+
+```html
+<particle-pro
+  pattern="shape-3d"
+  shape-target="torus-knot"
+  tilt-x="0.35"
+  layer="background"
+></particle-pro>
+
+<particle-pro
+  pattern="svg-shape"
+  shape-path="M 50 10 L 90 90 L 10 90 Z"
+  shape-mode="outline"
+  design-style="ink-wash"
+  layer="background"
+></particle-pro>
+
+<particle-pro
+  pattern="shape-morph"
+  morph-sequence="torus-knot | icosahedron | text:PRO"
+  morph-progress="0.5"
+  layer="background"
+></particle-pro>
 ```
 
 ---
@@ -375,15 +463,17 @@ Follow this exact workflow when you receive a Studio JSON payload:
 
 ## 10. Complete Options Quick Reference (`ParticleOptions`)
 
-- **41 Patterns**:
+- **45 Patterns**:
   - 2D Ambient/Weather (11): `snow`, `rain`, `fireflies`, `confetti`, `dust`, `bubbles`, `petals`, `embers`, `aurora`, `fog`, `pastel-orbs`
   - 2D Dynamic/Geometric (10): `wave`, `vortex`, `fountain`, `constellation`, `flowfield`, `matrix`, `matrix-rain`, `ripples`, `border-orbit`, `fluid-ring`
   - Chinese Donghua & Xianxia (4): `flying-swords`, `spirit-arrows`, `bagua-array`, `hanzi-stream`
   - Perspective 3D (8): `stars`, `galaxy`, `sphere`, `helix`, `tunnel`, `torus`, `cube`, `dna`
   - Event/Burst (4): `burst`, `fireworks`, `sparkle-pop`, `shockwave`
   - Particle Typography & Text Fireworks (4): `text`, `text-fireworks`, `text-morph`, `text-wave`
+  - 2D/3D Custom Shapes, SVG Paths & 3D Extruded Letters (4): `text-3d`, `svg-shape`, `shape-3d`, `shape-morph`
+- **16 Built-In Shape Targets (`BuiltinShapeTarget`)**: `infinity`, `lotus`, `lightning`, `crown`, `shield`, `rocket`, `heart-vector`, `star-burst` (2D vectors); `torus-knot`, `mobius`, `icosahedron`, `octahedron`, `pyramid`, `astrolabe`, `hyperboloid`, `fibonacci-shell` (3D parametric sculptures)
 - **11 Design Languages (`style`)**: `default`, `modern-fluid`, `swiss-brutalist`, `editorial-pastel`, `duotone`, `liquid-glass`, `plushy`, `pencil-sketch`, `ink-blueprint`, `halftone`, `ink-wash`
 - **16 Shapes**: `circle`, `glow`, `ring`, `star`, `diamond`, `square`, `triangle`, `hex`, `streak`, `confetti`, `spark`, `heart`, `sword`, `arrow`, `hanzi`, `symbol`
 - **9 Interaction Modes**: `none`, `repel`, `attract`, `connect`, `vortex`, `orbit`, `bubble`, `pulse`, `scatter`
 - **4 Blend Modes**: `source-over`, `lighter`, `screen`, `multiply`
-- **Key Controls**: `preset`, `pattern`, `style`, `shape`, `count` (`0..50000`), `speed` (`0..20`), `size` (`0.1..100`), `sizeVariation` (`0..1`), `opacity` (`0..1`), `colors`, `background`, `glow` (`0..30`), `trail` (`0..0.95`), `links` (`boolean | { enabled, distance, opacity, width }`), `gravity` (`-2..2`), `turbulence` (`0..3`), `spread` (`0.1..5`), `rotation` (`-10..10`), `perspective` (`100..5000`), `interaction` (`0..500`), `interactionStrength` (`0..5`), `pixelRatio` (`0.5..4`), `seed` (`number | null`), `respectReducedMotion`, `autoPauseOffscreen`, `adaptiveFps`, `maxFps` (`15..240`), `renderer` (`'canvas2d' | 'webgl' | 'auto'`), `text` (`string | string[]`), `textFont`, `textWeight`, `textMode` (`'fill' | 'outline'`), `textSpring` (`0.02..0.5`), `textInterval` (`1..20`), `autoStart`.
+- **Key Controls**: `preset`, `pattern`, `style`, `shape`, `count` (`0..50000`), `speed` (`0..20`), `size` (`0.1..100`), `sizeVariation` (`0..1`), `opacity` (`0..1`), `colors`, `background`, `glow` (`0..30`), `trail` (`0..0.95`), `links` (`boolean | { enabled, distance, opacity, width }`), `gravity` (`-2..2`), `turbulence` (`0..3`), `spread` (`0.1..5`), `rotation` (`-10..10`), `perspective` (`100..5000`), `interaction` (`0..500`), `interactionStrength` (`0..5`), `pixelRatio` (`0.5..4`), `seed` (`number | null`), `respectReducedMotion`, `autoPauseOffscreen`, `adaptiveFps`, `maxFps` (`15..240`), `renderer` (`'canvas2d' | 'webgl' | 'auto'`), `text` (`string | string[]`), `textFont`, `textWeight`, `textMode` (`'fill' | 'outline'`), `textSpring` (`0.02..0.5`), `textInterval` (`1..20`), `shapeTarget` (`BuiltinShapeTarget`), `shapePath` (`string`), `shapeMode` (`'fill' | 'outline'`), `textDepth` (`0.05..1.5`), `tiltX` (`-1.5..1.5`), `morphSequence` (`readonly string[]`), `morphProgress` (`number | null` in `0..1`), `autoStart`.

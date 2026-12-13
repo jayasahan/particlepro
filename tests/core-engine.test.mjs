@@ -9,6 +9,8 @@ import {
   blendModes,
   renderers,
   textModes,
+  builtinShapeTargets,
+  shapeModes,
   defaults,
   normalizeOptions,
   position,
@@ -17,6 +19,12 @@ import {
   createRng,
   sampleTextPoints,
   clearTextSampleCache,
+  parseSvgPathToPolylines,
+  sampleSvgPathPoints,
+  sampleShapeTargetPoints,
+  sampleText3DPoints,
+  sampleMorphTarget,
+  clearShapeSampleCache,
 } from 'particlepro';
 
 /**
@@ -495,8 +503,8 @@ describe('ParticlePro Core Engine', () => {
     p3.destroy();
   });
 
-  it('evaluates all 41 built-in patterns (including v1.2.0 Donghua/Matrix and v1.3.0 Typography kernels) to strictly finite [x, y, z] across extreme times and boundary seeds', () => {
-    assert.equal(patterns.length, 41, 'expected exactly 41 built-in patterns');
+  it('evaluates all 45 built-in patterns (including v1.2.0 Donghua/Matrix, v1.3.0 Typography, and v1.4.0 2D/3D Shapes, SVG & Morphing kernels) to strictly finite [x, y, z] across extreme times and boundary seeds', () => {
+    assert.equal(patterns.length, 45, 'expected exactly 45 built-in patterns');
     assert.ok(patterns.includes('fluid-ring'), 'patterns must include fluid-ring');
     assert.ok(patterns.includes('pastel-orbs'), 'patterns must include pastel-orbs');
     for (const v12Pattern of [
@@ -511,6 +519,16 @@ describe('ParticlePro Core Engine', () => {
     for (const v13Pattern of ['text', 'text-fireworks', 'text-morph', 'text-wave']) {
       assert.ok(patterns.includes(v13Pattern), `patterns must include ${v13Pattern}`);
     }
+    for (const v14Pattern of ['text-3d', 'svg-shape', 'shape-3d', 'shape-morph']) {
+      assert.ok(patterns.includes(v14Pattern), `patterns must include ${v14Pattern}`);
+    }
+    assert.equal(is3dPattern('text-3d'), true, 'text-3d must be classified as 3D');
+    assert.equal(is3dPattern('shape-3d'), true, 'shape-3d must be classified as 3D');
+    assert.equal(is3dPattern('shape-morph'), true, 'shape-morph must be classified as 3D');
+    assert.equal(is3dPattern('svg-shape'), false, 'svg-shape must be classified as 2D');
+
+    assert.equal(builtinShapeTargets.length, 16, 'expected exactly 16 built-in shape targets');
+    assert.deepEqual([...shapeModes], ['fill', 'outline'], 'shapeModes must equal ["fill", "outline"]');
 
     const times = [0, 0.5, 1, 100, 10000];
     const boundaryVals = [0, 0.5, 1];
@@ -566,6 +584,8 @@ describe('ParticlePro Core Engine', () => {
 
     // Invalid enums
     assert.deepEqual([...textModes], ['fill', 'outline']);
+    assert.deepEqual([...shapeModes], ['fill', 'outline']);
+    assert.equal(builtinShapeTargets.length, 16);
     assert.throws(() => normalizeOptions({ pattern: 'not-a-pattern' }), TypeError);
     assert.throws(() => normalizeOptions({ style: 'invalid-style' }), TypeError);
     assert.throws(() => normalizeOptions({ shape: 'octagon' }), TypeError);
@@ -574,6 +594,19 @@ describe('ParticlePro Core Engine', () => {
     assert.throws(() => normalizeOptions({ renderer: 'webgpu' }), TypeError);
     assert.throws(() => normalizeOptions({ textMode: 'stroke' }), TypeError);
     assert.throws(() => normalizeOptions({ textMode: 123 }), TypeError);
+
+    // Invalid v1.4.0 shape/SVG/3D/morph options
+    assert.throws(() => normalizeOptions({ shapeTarget: 'dodecahedron' }), TypeError);
+    assert.throws(() => normalizeOptions({ shapeTarget: 123 }), TypeError);
+    assert.throws(() => normalizeOptions({ shapePath: 123 }), TypeError);
+    assert.throws(() => normalizeOptions({ shapePath: null }), TypeError);
+    assert.throws(() => normalizeOptions({ shapePath: ['M 0 0 L 10 10'] }), TypeError);
+    assert.throws(() => normalizeOptions({ shapeMode: 'stroke' }), TypeError);
+    assert.throws(() => normalizeOptions({ shapeMode: 42 }), TypeError);
+    assert.throws(() => normalizeOptions({ morphSequence: [] }), TypeError);
+    assert.throws(() => normalizeOptions({ morphSequence: ['torus-knot', '   '] }), TypeError);
+    assert.throws(() => normalizeOptions({ morphSequence: [123] }), TypeError);
+    assert.throws(() => normalizeOptions({ morphSequence: 'torus-knot' }), TypeError);
 
     // Invalid typography options: text, textFont, textWeight
     assert.throws(() => normalizeOptions({ text: '' }), TypeError);
@@ -638,6 +671,17 @@ describe('ParticlePro Core Engine', () => {
       { textInterval: 0.9 },
       { textInterval: 20.1 },
       { textInterval: Number.POSITIVE_INFINITY },
+      { textDepth: 0.04 },
+      { textDepth: 1.51 },
+      { textDepth: Number.NaN },
+      { tiltX: -1.51 },
+      { tiltX: 1.51 },
+      { tiltX: Number.POSITIVE_INFINITY },
+      { morphProgress: -0.01 },
+      { morphProgress: 1.01 },
+      { morphProgress: Number.NaN },
+      { morphProgress: Number.NEGATIVE_INFINITY },
+      { morphProgress: '0.5' },
     ];
     for (const bad of outOfRangeCases) {
       assert.throws(
@@ -658,9 +702,10 @@ describe('ParticlePro Core Engine', () => {
     assert.throws(() => normalizeOptions({ colors: [123] }), TypeError);
     assert.throws(() => normalizeOptions({ colors: '#ffffff' }), TypeError);
 
-    // Color array, text array & links isolation from external mutation
+    // Color array, text array, morphSequence array & links isolation from external mutation
     const inputColors = ['#ff0000', '#00ff00'];
     const inputText = ['HELLO', 'WORLD'];
+    const inputMorphSeq = ['  torus-knot ', 'icosahedron', ' text:PRO '];
     const inputLinks = { enabled: true, distance: 140 };
     const normalized = normalizeOptions({
       colors: inputColors,
@@ -670,6 +715,13 @@ describe('ParticlePro Core Engine', () => {
       textMode: 'outline',
       textSpring: 0.2,
       textInterval: 4.5,
+      shapeTarget: 'mobius',
+      shapePath: 'M 0 0 L 10 0 L 5 10 Z',
+      shapeMode: 'fill',
+      textDepth: 0.65,
+      tiltX: -0.4,
+      morphSequence: inputMorphSeq,
+      morphProgress: 0.5,
       links: inputLinks,
     });
 
@@ -677,6 +729,8 @@ describe('ParticlePro Core Engine', () => {
     inputColors[0] = '#111111';
     inputText.push('MUTATED');
     inputText[0] = 'CHANGED';
+    inputMorphSeq.push('MUTATED_TARGET');
+    inputMorphSeq[0] = 'CHANGED_TARGET';
     inputLinks.distance = 999;
 
     assert.deepEqual(normalized.colors, ['#ff0000', '#00ff00']);
@@ -686,7 +740,20 @@ describe('ParticlePro Core Engine', () => {
     assert.equal(normalized.textMode, 'outline');
     assert.equal(normalized.textSpring, 0.2);
     assert.equal(normalized.textInterval, 4.5);
+    assert.equal(normalized.shapeTarget, 'mobius');
+    assert.equal(normalized.shapePath, 'M 0 0 L 10 0 L 5 10 Z');
+    assert.equal(normalized.shapeMode, 'fill');
+    assert.equal(normalized.textDepth, 0.65);
+    assert.equal(normalized.tiltX, -0.4);
+    assert.deepEqual(normalized.morphSequence, ['torus-knot', 'icosahedron', 'text:PRO']);
+    assert.equal(normalized.morphProgress, 0.5);
     assert.equal(normalized.links.distance, 140);
+
+    // morphProgress boundary values (null, 0, 1) and empty shapePath are valid
+    assert.equal(normalizeOptions({ morphProgress: null }).morphProgress, null);
+    assert.equal(normalizeOptions({ morphProgress: 0 }).morphProgress, 0);
+    assert.equal(normalizeOptions({ morphProgress: 1 }).morphProgress, 1);
+    assert.equal(normalizeOptions({ shapePath: '' }).shapePath, '');
 
     // Single string text normalizes into a single-element trimmed array
     const singleTextNorm = normalizeOptions({ text: '  LAUNCH  ', textWeight: 'bold' });
@@ -697,8 +764,10 @@ describe('ParticlePro Core Engine', () => {
     const defaultNorm = normalizeOptions();
     defaultNorm.colors.push('#deadbeef');
     defaultNorm.text.push('EXTRA');
+    defaultNorm.morphSequence.push('EXTRA_SHAPE');
     assert.equal(defaults.colors.includes('#deadbeef'), false);
     assert.equal(defaults.text.includes('EXTRA'), false);
+    assert.equal(defaults.morphSequence.includes('EXTRA_SHAPE'), false);
   });
 
   it('survives 50 consecutive mount + configure + render + destroy cycles with zero listener, observer, or scheduler leaks and throws post-destroy', () => {
@@ -1853,5 +1922,384 @@ describe('ParticlePro Core Engine', () => {
       );
       p.destroy();
     }
+  });
+
+  it('v1.4.0 SVG Path Parser, 3D Sculptures, 3D Extruded Letters & Morphing: parses all SVG commands, samples all 16 shapes + 3D text + morph specs, and renders all 4 kernels cleanly', () => {
+    clearShapeSampleCache();
+
+    // 1. parseSvgPathToPolylines handles M/L/H/V/C/S/Q/T/A/Z (plus relative commands)
+    const fullCmdPath =
+      'M 10 10 L 40 10 H 60 V 30 ' +
+      'C 70 30 80 40 80 50 S 70 70 60 70 ' +
+      'Q 50 85 40 70 T 20 70 ' +
+      'A 12 12 0 0 1 10 58 ' +
+      'l 0 -20 h 5 v -10 c 2 -4 6 -4 8 0 s 4 4 6 0 q 4 -6 8 0 t 8 0 a 5 5 0 1 0 5 5 Z';
+    const polylines = parseSvgPathToPolylines(fullCmdPath);
+    assert.ok(Array.isArray(polylines) && polylines.length >= 1, 'must parse at least 1 subpath');
+    let totalVertices = 0;
+    for (const poly of polylines) {
+      assert.ok(poly.length >= 2, 'each subpath must have >= 2 vertices');
+      for (const pt of poly) {
+        totalVertices += 1;
+        assert.equal(pt.length, 2, 'each vertex must be a 2D [x, y] pair');
+        assert.ok(
+          Number.isFinite(pt[0]) && Number.isFinite(pt[1]),
+          `parsed SVG vertex must be strictly finite, got ${JSON.stringify(pt)}`
+        );
+      }
+    }
+    assert.ok(totalVertices > 40, `expected curve/arc subdivision (> 40 vertices), got ${totalVertices}`);
+
+    // Graceful degradation on empty / malformed paths without throwing or NaN
+    const malformedPaths = [
+      '',
+      '   ',
+      'not-a-valid-path!!!',
+      'M 10',
+      'M 0 0 C 10 10',
+      'M 0 0 A 10 10 0 9 9 20 20',
+      'M 0 0 A 0 0 0 0 1 10 10',
+      'Z Z Z',
+      'M 1e999 2e999 L 10 20',
+    ];
+    for (const badPath of malformedPaths) {
+      const parsed = parseSvgPathToPolylines(badPath);
+      assert.ok(Array.isArray(parsed), `malformed path "${badPath}" must return an array`);
+      for (const poly of parsed) {
+        for (const [x, y] of poly) {
+          assert.ok(
+            Number.isFinite(x) && Number.isFinite(y),
+            `malformed path "${badPath}" emitted non-finite vertex [${x}, ${y}]`
+          );
+        }
+      }
+      // sampleSvgPathPoints must also fall back gracefully with strictly finite Float32Array
+      const fallbackPts = sampleSvgPathPoints(badPath, 24, 'outline', 42);
+      assert.ok(fallbackPts instanceof Float32Array);
+      assert.equal(fallbackPts.length, 72);
+      assert.ok(
+        fallbackPts.every((v) => Number.isFinite(v)),
+        `sampleSvgPathPoints fallback for "${badPath}" must be strictly finite`
+      );
+    }
+
+    // 2. sampleSvgPathPoints returns finite Float32Array in both 'outline' and 'fill' modes and is deterministic for same seed
+    const diamondPath = 'M 50 5 L 95 50 L 50 95 L 5 50 Z';
+    for (const mode of shapeModes) {
+      clearShapeSampleCache();
+      const a = sampleSvgPathPoints(diamondPath, 96, mode, 42);
+      const b = sampleSvgPathPoints(diamondPath, 96, mode, 42);
+      assert.ok(a instanceof Float32Array, `svg mode=${mode}: must return Float32Array`);
+      assert.equal(a.length, 96 * 3, `svg mode=${mode}: expected packed stride-3 length 288`);
+      assert.ok(a.every((v) => Number.isFinite(v)), `svg mode=${mode}: all coords must be finite`);
+      assert.deepEqual(
+        Array.from(a),
+        Array.from(b),
+        `svg mode=${mode}: same seed must return byte-identical samples`
+      );
+
+      clearShapeSampleCache();
+      const afterClear = sampleSvgPathPoints(diamondPath, 96, mode, 42);
+      assert.notEqual(afterClear, a, `clearShapeSampleCache() must evict cached Float32Array`);
+      assert.deepEqual(
+        Array.from(afterClear),
+        Array.from(a),
+        `svg mode=${mode}: post-clear re-sample with same seed must remain byte-identical`
+      );
+    }
+    const fillSeed42 = sampleSvgPathPoints(diamondPath, 96, 'fill', 42);
+    const fillSeed99 = sampleSvgPathPoints(diamondPath, 96, 'fill', 99);
+    assert.notDeepEqual(
+      Array.from(fillSeed42),
+      Array.from(fillSeed99),
+      'svg fill mode must vary deterministically across different seeds'
+    );
+
+    // 3. sampleShapeTargetPoints returns strictly finite [x, y, z] across all 16 built-in targets
+    assert.equal(builtinShapeTargets.length, 16);
+    const targets3d = new Set([
+      'torus-knot',
+      'mobius',
+      'icosahedron',
+      'octahedron',
+      'pyramid',
+      'astrolabe',
+      'hyperboloid',
+      'fibonacci-shell',
+    ]);
+    for (const target of builtinShapeTargets) {
+      for (const mode of shapeModes) {
+        const pts = sampleShapeTargetPoints(target, 90, mode, 42);
+        assert.ok(pts instanceof Float32Array, `target=${target} (${mode}) must return Float32Array`);
+        assert.equal(pts.length, 270, `target=${target} (${mode}) expected length 270`);
+        let minZ = Infinity;
+        let maxZ = -Infinity;
+        for (let i = 0; i < pts.length; i += 3) {
+          const x = pts[i];
+          const y = pts[i + 1];
+          const z = pts[i + 2];
+          assert.ok(
+            Number.isFinite(x) && Number.isFinite(y) && Number.isFinite(z),
+            `target=${target} (${mode}) produced non-finite [${x}, ${y}, ${z}]`
+          );
+          if (z < minZ) minZ = z;
+          if (z > maxZ) maxZ = z;
+        }
+        if (targets3d.has(target)) {
+          assert.ok(
+            maxZ - minZ > 0.2,
+            `3D target=${target} (${mode}) must have non-trivial Z depth spread, got ${maxZ - minZ}`
+          );
+        }
+      }
+    }
+
+    // 4. sampleText3DPoints generates volumetric front/side/back Z-depth spread matching depth
+    const expectedDepth = 0.6;
+    const text3dPts = sampleText3DPoints('PRO', 200, {
+      mode: 'fill',
+      depth: expectedDepth,
+      seed: 42,
+    });
+    assert.ok(text3dPts instanceof Float32Array);
+    assert.equal(text3dPts.length, 200 * 3);
+    let minTextZ = Infinity;
+    let maxTextZ = -Infinity;
+    let frontFaceCount = 0;
+    let backFaceCount = 0;
+    let sideWallCount = 0;
+    const halfDepth = expectedDepth * 0.5;
+    for (let i = 0; i < text3dPts.length; i += 3) {
+      const x = text3dPts[i];
+      const y = text3dPts[i + 1];
+      const z = text3dPts[i + 2];
+      assert.ok(
+        Number.isFinite(x) && Number.isFinite(y) && Number.isFinite(z),
+        `sampleText3DPoints produced non-finite [${x}, ${y}, ${z}]`
+      );
+      if (z < minTextZ) minTextZ = z;
+      if (z > maxTextZ) maxTextZ = z;
+      if (Math.abs(z - halfDepth) < 1e-5) frontFaceCount += 1;
+      else if (Math.abs(z + halfDepth) < 1e-5) backFaceCount += 1;
+      else if (z > -halfDepth && z < halfDepth) sideWallCount += 1;
+    }
+    assert.ok(
+      Math.abs(maxTextZ - minTextZ - expectedDepth) < 1e-4,
+      `sampleText3DPoints Z-depth spread (${maxTextZ - minTextZ}) must match depth (${expectedDepth})`
+    );
+    assert.ok(frontFaceCount > 0, 'sampleText3DPoints must populate front face');
+    assert.ok(sideWallCount > 0, 'sampleText3DPoints must populate side extrusion walls');
+    assert.ok(backFaceCount > 0, 'sampleText3DPoints must populate back face');
+
+    // 5. sampleMorphTarget resolves 'text:PRO', 'text3d:3D', 'svg:M 0 0 L 10 0 L 5 10 Z', and 'torus-knot'
+    const morphSpecs = [
+      { spec: 'text:PRO', expect3d: false },
+      { spec: 'text3d:3D', expect3d: true },
+      { spec: 'svg:M 0 0 L 10 0 L 5 10 Z', expect3d: false },
+      { spec: 'torus-knot', expect3d: true },
+    ];
+    for (const { spec, expect3d } of morphSpecs) {
+      const cloud = sampleMorphTarget(spec, 96, {
+        textDepth: 0.5,
+        shapeMode: 'outline',
+        seed: 42,
+      });
+      assert.ok(cloud instanceof Float32Array, `sampleMorphTarget("${spec}") must return Float32Array`);
+      assert.equal(cloud.length, 96 * 3, `sampleMorphTarget("${spec}") expected length 288`);
+      let minZ = Infinity;
+      let maxZ = -Infinity;
+      for (let i = 0; i < cloud.length; i += 3) {
+        const x = cloud[i];
+        const y = cloud[i + 1];
+        const z = cloud[i + 2];
+        assert.ok(
+          Number.isFinite(x) && Number.isFinite(y) && Number.isFinite(z),
+          `sampleMorphTarget("${spec}") produced non-finite [${x}, ${y}, ${z}]`
+        );
+        if (z < minZ) minZ = z;
+        if (z > maxZ) maxZ = z;
+      }
+      if (expect3d) {
+        assert.ok(
+          maxZ - minZ > 0.2,
+          `sampleMorphTarget("${spec}") must preserve 3D Z-depth spread, got ${maxZ - minZ}`
+        );
+      } else {
+        assert.ok(
+          Math.abs(minZ) < 1e-6 && Math.abs(maxZ) < 1e-6,
+          `sampleMorphTarget("${spec}") should lie on the z=0 plane`
+        );
+      }
+    }
+
+    // 6. Rendering 'text-3d', 'svg-shape', 'shape-3d', and 'shape-morph' (auto-cycle, scroll-scrubbed 0/0.5/1, and reduced motion)
+    const kernel3dConfigs = [
+      {
+        label: 'text-3d',
+        options: {
+          pattern: 'text-3d',
+          text: 'PRO',
+          textDepth: 0.45,
+          tiltX: 0.25,
+          rotation: 0.45,
+          count: 72,
+          seed: 42,
+          autoStart: false,
+        },
+      },
+      {
+        label: 'shape-3d',
+        options: {
+          pattern: 'shape-3d',
+          shapeTarget: 'torus-knot',
+          shapeMode: 'outline',
+          tiltX: 0.3,
+          rotation: 0.5,
+          count: 72,
+          seed: 42,
+          autoStart: false,
+        },
+      },
+      {
+        label: 'shape-morph (auto-cycle)',
+        options: {
+          pattern: 'shape-morph',
+          morphSequence: ['torus-knot', 'icosahedron', 'text:PRO'],
+          morphProgress: null,
+          textInterval: 2.0,
+          tiltX: 0.25,
+          rotation: 0.35,
+          count: 72,
+          seed: 42,
+          autoStart: false,
+        },
+      },
+    ];
+
+    for (const { label, options } of kernel3dConfigs) {
+      const canvas = createCanvasMock(400, 300);
+      const p = new Particles(canvas, options);
+
+      const snapshots = [];
+      for (const t of [0.2, 2.4, 4.6]) {
+        canvas.clearLog();
+        p.seek(t);
+        assertAllDrawArgsFinite(canvas.drawLog, `${label} t=${t}`);
+        const arcs = canvas.drawLog.filter((e) => e.op === 'arc');
+        assert.equal(arcs.length, 72, `${label} must draw all 72 particles at t=${t}`);
+        snapshots.push(JSON.stringify(arcs.map((e) => [e.args[0], e.args[1]])));
+      }
+      assert.notEqual(
+        snapshots[0],
+        snapshots[1],
+        `${label} must animate cleanly across time steps`
+      );
+      p.destroy();
+    }
+
+    // 6a. 'svg-shape': custom SVG path resting frame + live rAF spring physics & pointer displacement
+    {
+      const canvas = createCanvasMock(400, 300);
+      const p = new Particles(canvas, {
+        pattern: 'svg-shape',
+        shapeTarget: 'lotus',
+        shapePath: 'M 10 50 Q 50 5 90 50 Q 50 95 10 50 Z',
+        shapeMode: 'outline',
+        turbulence: 0.25,
+        textSpring: 0.2,
+        interaction: 200,
+        interactionMode: 'repel',
+        interactionStrength: 2.0,
+        adaptiveFps: false,
+        count: 72,
+        seed: 42,
+        autoStart: true,
+      });
+
+      canvas.clearLog();
+      env.flushRaf(100);
+      assertAllDrawArgsFinite(canvas.drawLog, 'svg-shape initial rAF frame');
+      const initialArcs = canvas.drawLog.filter((e) => e.op === 'arc');
+      assert.equal(initialArcs.length, 72, 'svg-shape must draw all 72 particles');
+      const initialSnap = JSON.stringify(initialArcs.map((e) => [e.args[0], e.args[1]]));
+
+      p.setPointer([200, 150]);
+      env.flushRaf(120);
+      canvas.clearLog();
+      env.flushRaf(140);
+      assertAllDrawArgsFinite(canvas.drawLog, 'svg-shape live rAF + pointer frame');
+      const activeArcs = canvas.drawLog.filter((e) => e.op === 'arc');
+      assert.equal(activeArcs.length, 72);
+      assert.notEqual(
+        JSON.stringify(activeArcs.map((e) => [e.args[0], e.args[1]])),
+        initialSnap,
+        'svg-shape must respond cleanly to shimmer/pointer physics across live rAF frames'
+      );
+      p.destroy();
+    }
+
+    // 6b. Scroll-scrubbed 'shape-morph' with explicit morphProgress: 0, 0.5, 1
+    {
+      const canvas = createCanvasMock(400, 300);
+      const p = new Particles(canvas, {
+        pattern: 'shape-morph',
+        morphSequence: ['torus-knot', 'icosahedron', 'text:PRO'],
+        morphProgress: 0,
+        rotation: 0,
+        tiltX: 0.2,
+        count: 72,
+        seed: 42,
+        autoStart: false,
+      });
+
+      const scrubFrames = [];
+      for (const progress of [0, 0.5, 1]) {
+        p.configure({ morphProgress: progress });
+        canvas.clearLog();
+        p.seek(0.5);
+        assertAllDrawArgsFinite(canvas.drawLog, `shape-morph morphProgress=${progress}`);
+        const arcs = canvas.drawLog.filter((e) => e.op === 'arc');
+        assert.equal(arcs.length, 72, `shape-morph morphProgress=${progress} must draw 72 particles`);
+        scrubFrames.push(JSON.stringify(arcs.map((e) => [e.args[0], e.args[1]])));
+      }
+
+      assert.notEqual(scrubFrames[0], scrubFrames[1], 'morphProgress 0 and 0.5 must produce distinct frames');
+      assert.notEqual(scrubFrames[1], scrubFrames[2], 'morphProgress 0.5 and 1 must produce distinct frames');
+      assert.notEqual(scrubFrames[0], scrubFrames[2], 'morphProgress 0 and 1 must produce distinct frames');
+      p.destroy();
+    }
+
+    // 6c. Reduced-motion static frame across all 4 v1.4.0 patterns
+    env.motionMedia.matches = true;
+    for (const pat of ['text-3d', 'svg-shape', 'shape-3d', 'shape-morph']) {
+      const cReduced = createCanvasMock(400, 300);
+      const pReduced = new Particles(cReduced, {
+        pattern: pat,
+        text: 'PRO',
+        shapeTarget: pat === 'svg-shape' ? 'lotus' : 'torus-knot',
+        morphSequence: ['torus-knot', 'icosahedron', 'text:PRO'],
+        respectReducedMotion: true,
+        count: 60,
+        seed: 42,
+        autoStart: false,
+      });
+
+      cReduced.clearLog();
+      pReduced.seek(0.2);
+      assertAllDrawArgsFinite(cReduced.drawLog, `${pat} reduced-motion t=0.2`);
+      const snapA = JSON.stringify(cReduced.drawLog);
+
+      pReduced.setPointer([200, 150]);
+      cReduced.clearLog();
+      pReduced.seek(3.5);
+      assertAllDrawArgsFinite(cReduced.drawLog, `${pat} reduced-motion t=3.5`);
+      assert.equal(
+        JSON.stringify(cReduced.drawLog),
+        snapA,
+        `${pat} must hold a static finite frame under prefers-reduced-motion: reduce`
+      );
+      pReduced.destroy();
+    }
+    env.motionMedia.matches = false;
   });
 });

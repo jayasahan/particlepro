@@ -29,6 +29,13 @@ import {
   type AttachedParticles,
 } from './attach';
 import { clearTextSampleCache, sampleTextPoints } from './text-sampler';
+import {
+  clearShapeSampleCache,
+  sampleMorphTarget,
+  sampleShapeTargetPoints,
+  sampleSvgPathPoints,
+  sampleText3DPoints,
+} from './shape-sampler';
 import type { AttachOptions, PatternName } from './types';
 
 const TAU = Math.PI * 2;
@@ -55,6 +62,15 @@ function isTextPattern(pattern: PatternName): boolean {
     pattern === 'text-fireworks' ||
     pattern === 'text-morph' ||
     pattern === 'text-wave'
+  );
+}
+
+function isShapePattern(pattern: PatternName): boolean {
+  return (
+    pattern === 'svg-shape' ||
+    pattern === 'text-3d' ||
+    pattern === 'shape-3d' ||
+    pattern === 'shape-morph'
   );
 }
 
@@ -268,7 +284,13 @@ export class Particles {
       void document.fonts.ready.then(
         () => {
           clearTextSampleCache();
-          if (!this.destroyed && isTextPattern(this.options.pattern)) {
+          clearShapeSampleCache();
+          if (
+            !this.destroyed &&
+            (isTextPattern(this.options.pattern) ||
+              this.options.pattern === 'text-3d' ||
+              this.options.pattern === 'shape-morph')
+          ) {
             this.textInitialized = false;
             this.render();
           }
@@ -1329,6 +1351,410 @@ export class Particles {
     return projected;
   }
 
+  private renderShapePattern(
+    o: NormalizedParticleOptions,
+    w: number,
+    h: number,
+    drawCount: number,
+    activePointer: [number, number] | null,
+    colors: readonly string[]
+  ): ProjectedParticle[] {
+    const projected: ProjectedParticle[] = [];
+    if (drawCount <= 0 || w <= 0 || h <= 0) {
+      return projected;
+    }
+
+    const reducedMotion = this.isReducedMotion();
+    const t = reducedMotion ? 0 : this.time;
+    const colorLen = Math.max(1, colors.length);
+    const canInteract =
+      activePointer !== null &&
+      o.interaction > 0 &&
+      o.interactionStrength > 0 &&
+      o.interactionMode !== 'none' &&
+      o.interactionMode !== 'connect';
+
+    let poolIdx = 0;
+    const pushProjected = (
+      sx: number,
+      sy: number,
+      z: number,
+      radius: number,
+      alpha: number,
+      color: string,
+      rotation: number,
+      index: number
+    ): void => {
+      let item = this.projectedPool[poolIdx];
+      if (!item) {
+        item = {
+          x: sx,
+          y: sy,
+          z,
+          radius,
+          alpha,
+          color,
+          rotation,
+          index,
+        };
+        this.projectedPool[poolIdx] = item;
+      } else {
+        item.x = sx;
+        item.y = sy;
+        item.z = z;
+        item.radius = radius;
+        item.alpha = alpha;
+        item.color = color;
+        item.rotation = rotation;
+        item.index = index;
+        item.glyph = undefined;
+      }
+      poolIdx++;
+      projected.push(item);
+    };
+
+    // 1. 'svg-shape': 2D damped spring-return physics locked onto custom SVG path or built-in silhouette
+    if (o.pattern === 'svg-shape') {
+      const pathStr = o.shapePath.trim();
+      const pts = pathStr
+        ? sampleSvgPathPoints(pathStr, drawCount, o.shapeMode, o.seed)
+        : sampleShapeTargetPoints(o.shapeTarget, drawCount, o.shapeMode, o.seed);
+
+      const unit = Math.min(w, h) * 0.45 * o.spread;
+      const now = nowMs();
+      const rawDt =
+        this.lastTextFrameMs > 0 ? now - this.lastTextFrameMs : 16.67;
+      this.lastTextFrameMs = now;
+      const dtScale = Math.max(0.25, Math.min(2.0, rawDt / 16.67));
+
+      const springK = o.textSpring;
+      const damping = Math.max(0.72, 0.88 - springK * 0.22);
+      const dampStep = Math.pow(damping, dtScale);
+      const shimmerAmp = o.turbulence * 0.6 * 6;
+
+      for (let i = 0; i < drawCount; i++) {
+        const p = this.points[i];
+        if (!p) continue;
+        const tx = w * 0.5 + (pts[i * 3] ?? 0) * unit;
+        const ty = h * 0.5 + (pts[i * 3 + 1] ?? 0) * unit;
+        const phase = p.phase ?? 0;
+
+        let st = this.textState[i];
+        if (!st) {
+          st = { x: tx, y: ty, vx: 0, vy: 0 };
+          this.textState[i] = st;
+        }
+
+        const sizeMult = Math.max(
+          0.1,
+          1 + ((p.sizeFactor ?? 0.5) - 0.5) * 2 * o.sizeVariation
+        );
+        let radius = Math.min(100, Math.max(0.1, o.size * sizeMult));
+
+        if (reducedMotion || !this.textInitialized) {
+          st.x = tx;
+          st.y = ty;
+          st.vx = 0;
+          st.vy = 0;
+        } else {
+          const goalX =
+            shimmerAmp > 0 ? tx + Math.sin(t * 2.1 + phase) * shimmerAmp : tx;
+          const goalY =
+            shimmerAmp > 0
+              ? ty + Math.cos(t * 1.9 + p.c * TAU) * shimmerAmp
+              : ty;
+
+          st.vx += (goalX - st.x) * springK * dtScale;
+          st.vy += (goalY - st.y) * springK * dtScale;
+
+          if (canInteract && activePointer) {
+            const [px, py] = activePointer;
+            const dx = st.x - px;
+            const dy = st.y - py;
+            const dist = Math.hypot(dx, dy);
+            if (dist < o.interaction) {
+              const force = (1 - dist / o.interaction) * o.interactionStrength;
+              const dir = dist > 0.001 ? Math.atan2(dy, dx) : i * GOLDEN_ANGLE;
+              const ux = Math.cos(dir);
+              const uy = Math.sin(dir);
+              const impulse = (10 + o.interaction * 0.12) * force * dtScale;
+
+              switch (o.interactionMode) {
+                case 'repel':
+                  st.vx += ux * impulse;
+                  st.vy += uy * impulse;
+                  break;
+                case 'attract':
+                  st.vx -= ux * impulse * 0.75;
+                  st.vy -= uy * impulse * 0.75;
+                  break;
+                case 'vortex':
+                  st.vx += (-uy * 1.1 + ux * 0.2) * impulse;
+                  st.vy += (ux * 1.1 + uy * 0.2) * impulse;
+                  break;
+                case 'orbit': {
+                  const ring = o.interaction * 0.65;
+                  const spin = dir + t * o.interactionStrength;
+                  st.vx +=
+                    (px + Math.cos(spin) * ring - st.x) * 0.14 * force * dtScale;
+                  st.vy +=
+                    (py + Math.sin(spin) * ring - st.y) * 0.14 * force * dtScale;
+                  break;
+                }
+                case 'bubble':
+                  radius = Math.min(100, radius * (1 + force * 2.4));
+                  break;
+                case 'pulse': {
+                  const wave = Math.sin(
+                    (dist / o.interaction) * TAU * 2 - t * 4
+                  );
+                  st.vx += ux * wave * impulse * 0.9;
+                  st.vy += uy * wave * impulse * 0.9;
+                  break;
+                }
+                case 'scatter': {
+                  const sa = i * GOLDEN_ANGLE + phase * 0.25;
+                  st.vx += Math.cos(sa) * impulse * 1.25;
+                  st.vy += Math.sin(sa) * impulse * 1.25;
+                  break;
+                }
+              }
+            }
+          }
+
+          st.vx *= dampStep;
+          st.vy *= dampStep;
+          st.x += st.vx * dtScale;
+          st.y += st.vy * dtScale;
+        }
+
+        const colorIdx = p.colorIndex !== undefined ? p.colorIndex : i;
+        const color = colors[colorIdx % colorLen] ?? '#ffffff';
+        const rot = phase + t * (0.5 + (p.d ?? 0.5) * 0.8);
+        pushProjected(st.x, st.y, 0, radius, o.opacity, color, rot, i);
+      }
+
+      this.textInitialized = true;
+      return projected;
+    }
+
+    // 2. 3D Geometry Patterns: 'text-3d', 'shape-3d', 'shape-morph'
+    const scale = Math.min(w, h) * 0.42;
+    const aspect = w / Math.max(1, h);
+
+    let ptsA: Float32Array;
+    let ptsB: Float32Array | null = null;
+    let morphEase = 0;
+
+    if (o.pattern === 'text-3d') {
+      const word = o.text[0] ?? 'PARTICLEPRO';
+      ptsA = sampleText3DPoints(word, drawCount, {
+        font: o.textFont,
+        weight: o.textWeight,
+        mode: o.textMode,
+        depth: o.textDepth,
+        aspect,
+        seed: o.seed,
+      });
+    } else if (o.pattern === 'shape-3d') {
+      ptsA = sampleShapeTargetPoints(
+        o.shapeTarget,
+        drawCount,
+        o.shapeMode,
+        o.seed
+      );
+    } else {
+      // 'shape-morph'
+      const seq =
+        o.morphSequence.length > 0
+          ? o.morphSequence
+          : ['torus-knot', 'icosahedron', 'text:PRO'];
+      const morphOpts = {
+        font: o.textFont,
+        weight: o.textWeight,
+        textMode: o.textMode,
+        shapeMode: o.shapeMode,
+        textDepth: o.textDepth,
+        seed: o.seed,
+      };
+      if (seq.length === 1) {
+        ptsA = sampleMorphTarget(seq[0]!, drawCount, morphOpts);
+      } else if (o.morphProgress !== null) {
+        const clamped = Math.max(0, Math.min(1, o.morphProgress));
+        const u = clamped * (seq.length - 1);
+        const idxA = Math.min(seq.length - 1, Math.floor(u));
+        const idxB = Math.min(seq.length - 1, idxA + 1);
+        const frac = u - idxA;
+        morphEase = frac * frac * (3 - 2 * frac);
+        ptsA = sampleMorphTarget(seq[idxA]!, drawCount, morphOpts);
+        ptsB =
+          idxB !== idxA
+            ? sampleMorphTarget(seq[idxB]!, drawCount, morphOpts)
+            : null;
+      } else if (reducedMotion) {
+        ptsA = sampleMorphTarget(seq[0]!, drawCount, morphOpts);
+      } else {
+        const interval = Math.max(1, o.textInterval);
+        const rawCycle = t / interval;
+        const baseIdx = Math.floor(rawCycle);
+        const idxA = ((baseIdx % seq.length) + seq.length) % seq.length;
+        const idxB = (idxA + 1) % seq.length;
+        const phaseU = ((rawCycle % 1) + 1) % 1;
+        const frac = phaseU > 0.6 ? (phaseU - 0.6) / 0.4 : 0;
+        morphEase = frac * frac * (3 - 2 * frac);
+        ptsA = sampleMorphTarget(seq[idxA]!, drawCount, morphOpts);
+        ptsB =
+          morphEase > 0
+            ? sampleMorphTarget(seq[idxB]!, drawCount, morphOpts)
+            : null;
+      }
+    }
+
+    // Dual-axis 3D rotation (Y yaw + X pitch tilt) + subtle pointer 3D parallax
+    let parallaxY = 0;
+    let parallaxX = 0;
+    if (
+      !reducedMotion &&
+      activePointer !== null &&
+      o.interaction > 0 &&
+      o.interactionMode !== 'none'
+    ) {
+      const nx = Math.max(-1, Math.min(1, (activePointer[0] / w - 0.5) * 2));
+      const ny = Math.max(-1, Math.min(1, (activePointer[1] / h - 0.5) * 2));
+      parallaxY = nx * 0.28;
+      parallaxX = -ny * 0.24;
+    }
+
+    const angleY = t * o.rotation + parallaxY;
+    const angleX = o.tiltX + parallaxX;
+    const cosY = Math.cos(angleY);
+    const sinY = Math.sin(angleY);
+    const cosX = Math.cos(angleX);
+    const sinX = Math.sin(angleX);
+    const turbAmp = !reducedMotion && o.turbulence > 0 ? o.turbulence * 0.035 : 0;
+    const isText3d = o.pattern === 'text-3d';
+
+    for (let i = 0; i < drawCount; i++) {
+      const p = this.points[i];
+      if (!p) continue;
+      const base = i * 3;
+      let x = ptsA[base] ?? 0;
+      let y = ptsA[base + 1] ?? 0;
+      let z = ptsA[base + 2] ?? 0;
+
+      if (ptsB && morphEase > 0) {
+        x += ((ptsB[base] ?? 0) - x) * morphEase;
+        y += ((ptsB[base + 1] ?? 0) - y) * morphEase;
+        z += ((ptsB[base + 2] ?? 0) - z) * morphEase;
+      }
+
+      x *= o.spread;
+      y *= o.spread;
+      z *= o.spread;
+
+      if (turbAmp > 0) {
+        const ph = p.phase ?? 0;
+        x += Math.sin(y * 3.1 + t * 1.4 + ph) * turbAmp;
+        y += Math.cos(x * 3.1 - t * 1.2 + (p.d ?? 0.5) * TAU) * turbAmp;
+      }
+
+      // Rotate around Y then pitch around X
+      const rx = x * cosY - z * sinY;
+      const rz1 = x * sinY + z * cosY;
+      const ry = y * cosX - rz1 * sinX;
+      const rz = y * sinX + rz1 * cosX;
+
+      // Right-handed view: +rz points toward camera -> camZ = -rz (smaller = closer)
+      const camZ = -rz;
+      const depth = o.perspective + camZ * scale;
+      if (depth <= 20) continue;
+
+      const persp = o.perspective / depth;
+      let sx = w * 0.5 + rx * scale * persp;
+      let sy = h * 0.5 + ry * scale * persp;
+
+      const sizeMult = Math.max(
+        0.1,
+        1 + ((p.sizeFactor ?? 0.5) - 0.5) * 2 * o.sizeVariation
+      );
+      let radius = Math.min(100, Math.max(0.1, o.size * sizeMult * persp));
+
+      if (canInteract && activePointer) {
+        const [px, py] = activePointer;
+        const dx = sx - px;
+        const dy = sy - py;
+        const dist = Math.hypot(dx, dy);
+        if (dist < o.interaction) {
+          const force = (1 - dist / o.interaction) * o.interactionStrength;
+          const dir = dist > 0.001 ? Math.atan2(dy, dx) : i * GOLDEN_ANGLE;
+          const ux = Math.cos(dir);
+          const uy = Math.sin(dir);
+          switch (o.interactionMode) {
+            case 'repel':
+              sx += ux * o.interaction * force * 0.75;
+              sy += uy * o.interaction * force * 0.75;
+              break;
+            case 'attract': {
+              const pull = Math.min(1, force) * 0.7;
+              sx -= dx * pull;
+              sy -= dy * pull;
+              break;
+            }
+            case 'vortex': {
+              const spin = dir + force * 1.8;
+              sx = px + Math.cos(spin) * dist;
+              sy = py + Math.sin(spin) * dist;
+              break;
+            }
+            case 'orbit': {
+              const blend = Math.min(1, force);
+              const ring = o.interaction * 0.65;
+              const spin = dir + t * o.interactionStrength;
+              sx += (px + Math.cos(spin) * ring - sx) * blend;
+              sy += (py + Math.sin(spin) * ring - sy) * blend;
+              break;
+            }
+            case 'bubble':
+              radius = Math.min(100, radius * (1 + force * 2.5));
+              break;
+            case 'pulse': {
+              const wave = Math.sin((dist / o.interaction) * TAU * 2 - t * 4);
+              sx += ux * wave * force * 18;
+              sy += uy * wave * force * 18;
+              break;
+            }
+            case 'scatter': {
+              const sa = i * GOLDEN_ANGLE;
+              sx += Math.cos(sa) * force * o.interaction * 0.85;
+              sy += Math.sin(sa) * force * o.interaction * 0.85;
+              break;
+            }
+          }
+        }
+      }
+
+      let alpha: number;
+      if (isText3d) {
+        // Front faces pop crisply over side bevels and rear face
+        const depthBoost = Math.max(0.32, Math.min(1.18, 0.72 + rz * 0.95));
+        alpha = Math.min(1, Math.max(0.18, o.opacity * depthBoost));
+      } else {
+        alpha = Math.min(1, Math.max(0.16, o.opacity * Math.min(1.22, persp)));
+      }
+
+      const colorIdx = p.colorIndex !== undefined ? p.colorIndex : i;
+      const color = colors[colorIdx % colorLen] ?? '#ffffff';
+      const rot = (p.phase ?? 0) + t * (0.5 + (p.d ?? 0.5) * 0.9);
+      pushProjected(sx, sy, camZ, radius, alpha, color, rot, i);
+    }
+
+    if (projected.length > 1) {
+      projected.sort((a, b) => b.z - a.z);
+    }
+
+    return projected;
+  }
+
   render(): this {
     this.assertAlive();
     const o = this.options;
@@ -1381,6 +1807,28 @@ export class Particles {
       );
       this.renderer.render(
         textProjected,
+        o,
+        w,
+        h,
+        activePointer,
+        colors,
+        this.resolvedBackground,
+        this.time
+      );
+      return this;
+    }
+
+    if (isShapePattern(o.pattern)) {
+      const shapeProjected = this.renderShapePattern(
+        o,
+        w,
+        h,
+        drawCount,
+        activePointer,
+        colors
+      );
+      this.renderer.render(
+        shapeProjected,
         o,
         w,
         h,

@@ -169,6 +169,13 @@ export const Particles = forwardRef<ParticlesHandle, ParticlesProps>(
       textMode,
       textSpring,
       textInterval,
+      shapeTarget,
+      shapePath,
+      shapeMode,
+      textDepth,
+      tiltX,
+      morphSequence,
+      morphProgress,
       autoStart,
     } = props;
 
@@ -234,6 +241,13 @@ export const Particles = forwardRef<ParticlesHandle, ParticlesProps>(
       if (textMode !== undefined) overrides.textMode = textMode;
       if (textSpring !== undefined) overrides.textSpring = textSpring;
       if (textInterval !== undefined) overrides.textInterval = textInterval;
+      if (shapeTarget !== undefined) overrides.shapeTarget = shapeTarget;
+      if (shapePath !== undefined) overrides.shapePath = shapePath;
+      if (shapeMode !== undefined) overrides.shapeMode = shapeMode;
+      if (textDepth !== undefined) overrides.textDepth = textDepth;
+      if (tiltX !== undefined) overrides.tiltX = tiltX;
+      if (morphSequence !== undefined) overrides.morphSequence = morphSequence;
+      if (morphProgress !== undefined) overrides.morphProgress = morphProgress;
       if (autoStart !== undefined) overrides.autoStart = autoStart;
 
       return { ...base, ...overrides };
@@ -275,6 +289,13 @@ export const Particles = forwardRef<ParticlesHandle, ParticlesProps>(
       textMode,
       textSpring,
       textInterval,
+      shapeTarget,
+      shapePath,
+      shapeMode,
+      textDepth,
+      tiltX,
+      morphSequence,
+      morphProgress,
       autoStart,
     ]);
 

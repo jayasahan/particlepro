@@ -1,6 +1,6 @@
 {
   "name": "@particlepro/web",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "private": true,
   "type": "module",
   "description": "Official ParticlePro Interactive Studio, Live WebGL2 Benchmark, Documentation & AI-Agent Ready Site",
