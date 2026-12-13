@@ -373,6 +373,57 @@ describe('ParticlePro Attach, Burst, WebGL, Elements, SSR & TypeScript Consumer 
     assert.equal(scheduler.size, 0);
   });
 
+  it('triggers Particles.burstText() anchored to an element and to { x, y } coordinates and cleans up overlay canvas', async () => {
+    const btn = document.createElement('button');
+    document.body.appendChild(btn);
+
+    // 1. Anchored to an element — advances across all phases to completion
+    const tb1 = Particles.burstText(btn, 'SHIPPED!', {
+      count: 60,
+      duration: 250,
+      seed: 42,
+    });
+    const overlay1 = document.querySelector('canvas[data-particlepro-burst-overlay="true"]');
+    assert.ok(overlay1, 'burstText should mount shared fixed overlay canvas');
+    assert.equal(overlay1.getAttribute('aria-hidden'), 'true');
+    assert.equal(scheduler.size, 1);
+
+    flushRaf(100);
+    flushRaf(140); // launch phase
+    flushRaf(190); // expand phase
+    flushRaf(260); // hold phase
+    flushRaf(320); // cascade phase
+    flushRaf(380); // completion
+    await tb1.promise;
+
+    assert.equal(
+      document.querySelector('canvas[data-particlepro-burst-overlay="true"]'),
+      null,
+      'overlay canvas removed after burstText finishes'
+    );
+    assert.equal(scheduler.size, 0);
+
+    // 2. Anchored to { x, y } coordinates — manually stopped early with clean teardown
+    const tb2 = Particles.burstText(
+      { x: 220, y: 180 },
+      'LAUNCH',
+      { count: 60, duration: 900, textMode: 'outline', seed: 43 }
+    );
+    assert.ok(document.querySelector('canvas[data-particlepro-burst-overlay="true"]'));
+    assert.equal(scheduler.size, 1);
+    flushRaf(450);
+    flushRaf(520);
+    tb2.stop();
+    await tb2.promise;
+
+    assert.equal(
+      document.querySelector('canvas[data-particlepro-burst-overlay="true"]'),
+      null,
+      'overlay canvas removed immediately on burstText stop()'
+    );
+    assert.equal(scheduler.size, 0);
+  });
+
   it('shares renderer singleton in particlepro/webgl and falls back to Canvas 2D when WebGL2 is unavailable', () => {
     registerWebGLRenderer();
     assert.equal(
@@ -515,7 +566,33 @@ describe('ParticlePro Attach, Burst, WebGL, Elements, SSR & TypeScript Consumer 
     assert.equal(xianxiaEl.instance, null);
     assert.equal(scheduler.size, 0);
 
-    // 2. Declarative [data-particles] parsing + WeakMap idempotency + data-particles-style
+    // 1d. v1.3.0 <particle-pro pattern="text-morph" text="HELLO | WORLD" text-mode="outline" text-spring="0.16">
+    const textEl = document.createElement('particle-pro');
+    textEl.setAttribute('pattern', 'text-morph');
+    textEl.setAttribute('text', 'HELLO | WORLD');
+    textEl.setAttribute('text-mode', 'outline');
+    textEl.setAttribute('text-spring', '0.16');
+    textEl.setAttribute('count', '48');
+    document.body.appendChild(textEl);
+
+    assert.ok(textEl.instance, 'v1.3.0 <particle-pro> typography element must mount');
+    assert.equal(textEl.options.pattern, 'text-morph');
+    assert.deepEqual(
+      textEl.options.text,
+      ['HELLO', 'WORLD'],
+      'pipe-separated text attribute must parse into word array ["HELLO", "WORLD"]'
+    );
+    assert.equal(textEl.options.textMode, 'outline');
+    assert.equal(textEl.options.textSpring, 0.16);
+    assert.deepEqual(textEl.instance.options.text, ['HELLO', 'WORLD']);
+    assert.equal(textEl.instance.options.textMode, 'outline');
+    assert.equal(textEl.instance.options.textSpring, 0.16);
+
+    textEl.remove();
+    assert.equal(textEl.instance, null);
+    assert.equal(scheduler.size, 0);
+
+    // 2. Declarative [data-particles] parsing + WeakMap idempotency + data-particles-style + data-particles-text
     const container = document.createElement('section');
     const d1 = document.createElement('div');
     d1.setAttribute('data-particles', allPresets[1].id);
@@ -532,12 +609,20 @@ describe('ParticlePro Attach, Burst, WebGL, Elements, SSR & TypeScript Consumer 
     d2.setAttribute('data-particles-trigger', 'hover');
     d2.setAttribute('data-particles-overflow', 'bleed');
 
+    const d3 = document.createElement('div');
+    d3.setAttribute('data-particles', 'true');
+    d3.setAttribute('data-particles-pattern', 'text');
+    d3.setAttribute('data-particles-text', 'LAUNCH');
+    d3.setAttribute('data-particles-text-mode', 'outline');
+    d3.setAttribute('data-particles-count', '36');
+
     container.appendChild(d1);
     container.appendChild(d2);
+    container.appendChild(d3);
     document.body.appendChild(container);
 
     const firstPass = initDeclarativeParticles(container);
-    assert.equal(firstPass.length, 2, 'first initDeclarativeParticles() mounts 2 elements');
+    assert.equal(firstPass.length, 3, 'first initDeclarativeParticles() mounts 3 elements');
 
     const secondPass = initDeclarativeParticles(container);
     assert.equal(
@@ -548,7 +633,8 @@ describe('ParticlePro Attach, Burst, WebGL, Elements, SSR & TypeScript Consumer 
 
     const h1 = getAttachedParticles(d1);
     const h2 = getAttachedParticles(d2);
-    assert.ok(h1 && h2);
+    const h3 = getAttachedParticles(d3);
+    assert.ok(h1 && h2 && h3);
     assert.equal(h1.instance.options.count, 18);
     assert.equal(h1.instance.options.preset, allPresets[1].id);
     assert.equal(
@@ -560,10 +646,18 @@ describe('ParticlePro Attach, Burst, WebGL, Elements, SSR & TypeScript Consumer 
     assert.equal(h2.instance.options.links.enabled, true);
     assert.deepEqual(h2.instance.options.colors, ['rgba(255, 0, 128, 0.8)', '#00f5ff']);
     assert.equal(h2.instance.running, false, 'hover trigger starts paused');
+    assert.equal(h3.instance.options.pattern, 'text');
+    assert.deepEqual(
+      h3.instance.options.text,
+      ['LAUNCH'],
+      'data-particles-text="LAUNCH" must configure options.text'
+    );
+    assert.equal(h3.instance.options.textMode, 'outline');
 
     destroyDeclarativeParticles(container);
     assert.equal(getAttachedParticles(d1), undefined);
     assert.equal(getAttachedParticles(d2), undefined);
+    assert.equal(getAttachedParticles(d3), undefined);
     assert.equal(scheduler.size, 0);
   });
 
@@ -585,16 +679,21 @@ describe('ParticlePro Attach, Burst, WebGL, Elements, SSR & TypeScript Consumer 
       const svelteAdapter = await import('particlepro/svelte');
 
       assert.equal(typeof core.Particles, 'function');
-      assert.equal(presets.allPresets.length, 240);
+      assert.equal(typeof core.Particles.burstText, 'function');
+      assert.equal(typeof core.sampleTextPoints, 'function');
+      assert.equal(typeof core.clearTextSampleCache, 'function');
+      assert.equal(presets.allPresets.length, 264);
       assert.equal(webgl.isWebGL2Supported(), false);
       assert.equal(elements.defineParticleElement(), false);
       assert.deepEqual(elements.initDeclarativeParticles(), []);
       assert.equal(typeof reactAdapter.Particles, 'object');
       assert.equal(typeof reactAdapter.useParticles, 'function');
       assert.equal(typeof reactAdapter.useParticleBurst, 'function');
+      assert.equal(typeof reactAdapter.useParticleTextBurst, 'function');
       assert.equal(typeof vueAdapter.ParticlePro, 'object');
       assert.equal(typeof vueAdapter.useParticles, 'function');
       assert.equal(typeof vueAdapter.useParticleBurst, 'function');
+      assert.equal(typeof vueAdapter.useParticleTextBurst, 'function');
       assert.equal(typeof svelteAdapter.particles, 'function');
       assert.equal(typeof svelteAdapter.particleBurst, 'function');
 
@@ -603,7 +702,7 @@ describe('ParticlePro Attach, Burst, WebGL, Elements, SSR & TypeScript Consumer 
       const coreCjs = require('particlepro');
       const presetsCjs = require('particlepro/presets');
       assert.equal(typeof coreCjs.Particles, 'function');
-      assert.equal(presetsCjs.allPresets.length, 240);
+      assert.equal(presetsCjs.allPresets.length, 264);
       console.log('SSR_OK');
     `;
 
@@ -625,11 +724,17 @@ import {
   patterns,
   designStyles,
   shapes,
+  textModes,
+  sampleTextPoints,
+  clearTextSampleCache,
   type DesignStyle,
   type ParticleOptions,
   type AttachOptions,
   type ParticleMetrics,
   type PresetDefinition,
+  type TextMode,
+  type TextBurstOptions,
+  type BurstHandle,
 } from 'particlepro';
 import {
   allPresets,
@@ -658,6 +763,7 @@ import {
   ParticlePro as ReactParticlePro,
   useParticles as useReactParticles,
   useParticleBurst as useReactParticleBurst,
+  useParticleTextBurst as useReactParticleTextBurst,
   type ParticlesProps,
   type ParticlesHandle,
 } from 'particlepro/react';
@@ -665,6 +771,7 @@ import {
   ParticlePro as VueParticlePro,
   useParticles as useVueParticles,
   useParticleBurst as useVueParticleBurst,
+  useParticleTextBurst as useVueParticleTextBurst,
 } from 'particlepro/vue';
 import {
   particles as svelteParticles,
@@ -694,6 +801,37 @@ const reactPlushyCheck = <Particles designStyle="plushy" style={{ height: 400 }}
 const reactInkWashCheck = (
   <Particles designStyle="ink-wash" pattern="bagua-array" shape="hanzi" style={{ height: 400 }} />
 );
+const chosenTextMode: TextMode = textModes[0]!;
+const textBurstOpts: TextBurstOptions = {
+  count: 80,
+  duration: 1200,
+  textMode: chosenTextMode,
+  textWeight: 900,
+};
+const sampledCloud: Float32Array = sampleTextPoints('HELLO', 60, { mode: chosenTextMode, seed: 42 });
+clearTextSampleCache();
+const burstTextFn: (
+  target: string | HTMLElement | { x: number; y: number },
+  text: string,
+  options?: TextBurstOptions
+) => BurstHandle = ParticleEngine.burstText;
+const reactTextCheck = (
+  <Particles
+    pattern="text-morph"
+    text={['HELLO', 'WORLD']}
+    textMode="outline"
+    textSpring={0.16}
+    style={{ height: 320 }}
+  />
+);
+const reactTextBurstHookCheck = () => {
+  const fire = useReactParticleTextBurst('SHIPPED!', textBurstOpts);
+  return fire({ x: 120, y: 120 }, 'LAUNCHED!', { count: 90 });
+};
+const vueTextBurstHookCheck = () => {
+  const fire = useVueParticleTextBurst('SHIPPED!', textBurstOpts);
+  return fire({ x: 120, y: 120 }, 'LAUNCHED!', { count: 90 });
+};
 
 const _typeEvidence: unknown[] = [
   attachOpts,
@@ -704,6 +842,11 @@ const _typeEvidence: unknown[] = [
   merged,
   reactPlushyCheck,
   reactInkWashCheck,
+  sampledCloud,
+  burstTextFn,
+  reactTextCheck,
+  reactTextBurstHookCheck,
+  vueTextBurstHookCheck,
   createWebGL2Renderer,
   isWebGL2Supported(),
   ParticleProElement,
@@ -713,9 +856,11 @@ const _typeEvidence: unknown[] = [
   ReactParticlePro,
   useReactParticles,
   useReactParticleBurst,
+  useReactParticleTextBurst,
   VueParticlePro,
   useVueParticles,
   useVueParticleBurst,
+  useVueParticleTextBurst,
   svelteParticles,
   svelteParticleBurst,
 ];

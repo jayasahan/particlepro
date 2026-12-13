@@ -4,6 +4,28 @@ All notable changes to **ParticlePro** (`particlepro`) are documented in this fi
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.0] - 2026-12-13
+
+Introduces **Particle Typography & Text Fireworks** — adding a zero-dependency offscreen font sampler (with SSR/Node bitmap fallback and `document.fonts.ready` refresh), **4 new typography motion kernels** (`text`, `text-fireworks`, `text-morph`, `text-wave` for **41 built-in patterns**), one-shot **`Particles.burstText()`** and React **`useParticleTextBurst`** celebrations, **6 new typography options**, **24 new curated typography presets** (**264 total across 12 categories**), and a live text input bar in ParticlePro Studio.
+
+### Added
+
+- **Zero-Dependency Offscreen Font Sampler**: Samples arbitrary text strings (including multiline `\n` text and word arrays) from system fonts, Google Fonts, or custom loaded webfonts into crisp filled or outlined particle point clouds, with deterministic **SSR/Node bitmap fallback** and automatic **`document.fonts.ready` refresh**.
+- **4 Particle Typography & Text Fireworks Motion Kernels (41 built-in patterns)**:
+  - `text`: Interactive particle typography with hover scatter and spring-return-to-text physics.
+  - `text-fireworks`: Ballistic firework rockets that launch, burst in mid-air to spell custom words, and cascade with gravity and fade.
+  - `text-morph`: Smooth spring-interpolated morphing between sequences of words on a configurable interval.
+  - `text-wave`: Flowing sinusoidal wave motion rippling across sampled letterforms.
+- **One-Shot Text Fireworks API (`Particles.burstText()` & `useParticleTextBurst`)**: Launch self-cleaning mid-air text fireworks anchored to any DOM element or `{ x, y }` viewport coordinate via `Particles.burstText()` in core (`TextBurstOptions`) and `useParticleTextBurst()` in `particlepro/react`.
+- **6 New Typography Options (`ParticleOptions`)**: Added `text` (`string | readonly string[]`), `textFont` (`string`), `textWeight` (`number | string`), `textMode` (`'fill' | 'outline'`), `textSpring` (`0.02..0.5`), and `textInterval` (`1..20` seconds).
+- **Declarative HTML & Web Component Typography Attributes**: Added `text`, `text-font`, `text-weight`, `text-mode`, `text-spring`, and `text-interval` attributes on `<particle-pro>` (supporting pipe-delimited word lists such as `text="ANY ELEMENT | ANY LAYER | ANY STYLE"`) and `data-particles-text*` attributes for zero-JS HTML integration.
+- **24 New Typography Presets (`typography-text` — 264 total across 12 categories)**: Added the `typography-text` preset category (`PresetCategory`) combining typography kernels with all 11 Design Languages — including `text-fireworks-celebration`, `text-swiss-stipple`, `text-liquid-glass`, `text-pencil-sketch`, `text-ink-wash-calligraphy`, `text-morph-hero`, `text-matrix-binary`, and `text-xianxia-swords`.
+- **ParticlePro Studio Live Text Input Bar**: Added a live text editor bar in ParticlePro Studio ([particlepro.vercel.app](https://particlepro.vercel.app)) for instant interactive particle typography previewing and code/AI-agent export.
+
+### Changed
+
+- **Updated Documentation, Roadmap & AI Agent Skill (`SKILL.md`)**: Documented the v1.3.0 Particle Typography & Text Fireworks kernels, 6 text options, `Particles.burstText()`, `useParticleTextBurst()`, declarative text attributes, and 264 curated presets across 12 categories.
+
 ## [1.2.0] - 2026-12-13
 
 Introduces the **Chinese Donghua Xianxia & Matrix Code Edition** — adding **5 new motion kernels** (`flying-swords`, `spirit-arrows`, `bagua-array`, `hanzi-stream`, `matrix-rain` for **37 built-in patterns**), the **`ink-wash` (*Shuimo* 水墨画)** Design Language (**11 total**), **4 new particle shapes** (`sword`, `arrow`, `hanzi`, `symbol` for **16 total**), **30 new curated presets** across 2 new categories (**240 total across 11 categories**), and ParticlePro Studio refinements.
@@ -79,6 +101,7 @@ Initial prototype released as Ukussa Particles:
 - Live `configure()`, automatic `ResizeObserver` sizing, `prefers-reduced-motion` support, and deterministic `destroy()` cleanup.
 - Interactive demo playground, Node tests, and initial publishing guide.
 
+[1.3.0]: https://github.com/jayasahan/particlepro/releases/tag/v1.3.0
 [1.2.0]: https://github.com/jayasahan/particlepro/releases/tag/v1.2.0
 [1.1.0]: https://github.com/jayasahan/particlepro/releases/tag/v1.1.0
 [1.0.0]: https://github.com/jayasahan/particlepro/releases/tag/v1.0.0

@@ -14,7 +14,7 @@
   "$defs": {
     "PatternName": {
       "type": "string",
-      "description": "Built-in motion kernel name (37 kernels across 2D ambient, dynamic/geometric, Chinese Donghua & Xianxia, 3D perspective, and event bursts).",
+      "description": "Built-in motion kernel name (41 kernels across 2D ambient, dynamic/geometric, Chinese Donghua & Xianxia, 3D perspective, event bursts, and particle typography/text fireworks).",
       "enum": [
         "snow",
         "rain",
@@ -52,7 +52,11 @@
         "burst",
         "fireworks",
         "sparkle-pop",
-        "shockwave"
+        "shockwave",
+        "text",
+        "text-fireworks",
+        "text-morph",
+        "text-wave"
       ]
     },
     "DesignStyle": {
@@ -128,6 +132,14 @@
         "auto"
       ]
     },
+    "TextMode": {
+      "type": "string",
+      "description": "Whether particle typography samples filled letter interiors ('fill') or crisp hollow contours ('outline').",
+      "enum": [
+        "fill",
+        "outline"
+      ]
+    },
     "AttachLayer": {
       "type": "string",
       "description": "Stacking layer relative to an attached host element.",
@@ -160,9 +172,10 @@
     },
     "PresetCategory": {
       "type": "string",
-      "description": "Curated ParticlePro preset gallery category (11 categories).",
+      "description": "Curated ParticlePro preset gallery category (12 categories).",
       "enum": [
         "design-languages",
+        "typography-text",
         "donghua-xianxia",
         "matrix-code",
         "ambient",
@@ -368,6 +381,57 @@
         },
         "renderer": {
           "$ref": "#/$defs/RendererKind"
+        },
+        "text": {
+          "description": "Text string (supports '\\n' multiline) or non-empty array of words for text / text-fireworks / text-morph / text-wave.",
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          ]
+        },
+        "textFont": {
+          "type": "string",
+          "minLength": 1,
+          "description": "CSS font family used by the offscreen text sampler."
+        },
+        "textWeight": {
+          "description": "CSS font weight (100..900 or non-empty keyword like 'bold') used by the text sampler.",
+          "oneOf": [
+            {
+              "type": "number",
+              "minimum": 100,
+              "maximum": 900
+            },
+            {
+              "type": "string",
+              "minLength": 1
+            }
+          ]
+        },
+        "textMode": {
+          "$ref": "#/$defs/TextMode"
+        },
+        "textSpring": {
+          "type": "number",
+          "minimum": 0.02,
+          "maximum": 0.5,
+          "description": "Spring stiffness (0.02..0.5) controlling return-to-text & morph speed."
+        },
+        "textInterval": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 20,
+          "description": "Hold/cycle interval in seconds (1..20) for text-morph and text-fireworks sequences."
         },
         "autoStart": {
           "type": "boolean",

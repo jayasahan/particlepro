@@ -8,12 +8,15 @@ import {
   interactions,
   blendModes,
   renderers,
+  textModes,
   defaults,
   normalizeOptions,
   position,
   scheduler,
   is3dPattern,
   createRng,
+  sampleTextPoints,
+  clearTextSampleCache,
 } from 'particlepro';
 
 /**
@@ -492,8 +495,8 @@ describe('ParticlePro Core Engine', () => {
     p3.destroy();
   });
 
-  it('evaluates all 37 built-in patterns (including v1.2.0 Donghua Xianxia & Matrix Code kernels) to strictly finite [x, y, z] across extreme times and boundary seeds', () => {
-    assert.equal(patterns.length, 37, 'expected exactly 37 built-in patterns');
+  it('evaluates all 41 built-in patterns (including v1.2.0 Donghua/Matrix and v1.3.0 Typography kernels) to strictly finite [x, y, z] across extreme times and boundary seeds', () => {
+    assert.equal(patterns.length, 41, 'expected exactly 41 built-in patterns');
     assert.ok(patterns.includes('fluid-ring'), 'patterns must include fluid-ring');
     assert.ok(patterns.includes('pastel-orbs'), 'patterns must include pastel-orbs');
     for (const v12Pattern of [
@@ -504,6 +507,9 @@ describe('ParticlePro Core Engine', () => {
       'matrix-rain',
     ]) {
       assert.ok(patterns.includes(v12Pattern), `patterns must include ${v12Pattern}`);
+    }
+    for (const v13Pattern of ['text', 'text-fireworks', 'text-morph', 'text-wave']) {
+      assert.ok(patterns.includes(v13Pattern), `patterns must include ${v13Pattern}`);
     }
 
     const times = [0, 0.5, 1, 100, 10000];
@@ -559,12 +565,32 @@ describe('ParticlePro Core Engine', () => {
     assert.throws(() => normalizeOptions([]), TypeError);
 
     // Invalid enums
+    assert.deepEqual([...textModes], ['fill', 'outline']);
     assert.throws(() => normalizeOptions({ pattern: 'not-a-pattern' }), TypeError);
     assert.throws(() => normalizeOptions({ style: 'invalid-style' }), TypeError);
     assert.throws(() => normalizeOptions({ shape: 'octagon' }), TypeError);
     assert.throws(() => normalizeOptions({ interactionMode: 'explode' }), TypeError);
     assert.throws(() => normalizeOptions({ blendMode: 'overlay' }), TypeError);
     assert.throws(() => normalizeOptions({ renderer: 'webgpu' }), TypeError);
+    assert.throws(() => normalizeOptions({ textMode: 'stroke' }), TypeError);
+    assert.throws(() => normalizeOptions({ textMode: 123 }), TypeError);
+
+    // Invalid typography options: text, textFont, textWeight
+    assert.throws(() => normalizeOptions({ text: '' }), TypeError);
+    assert.throws(() => normalizeOptions({ text: '   ' }), TypeError);
+    assert.throws(() => normalizeOptions({ text: [] }), TypeError);
+    assert.throws(() => normalizeOptions({ text: ['OK', '   '] }), TypeError);
+    assert.throws(() => normalizeOptions({ text: [42] }), TypeError);
+    assert.throws(() => normalizeOptions({ text: 42 }), TypeError);
+    assert.throws(() => normalizeOptions({ textFont: '' }), TypeError);
+    assert.throws(() => normalizeOptions({ textFont: '   ' }), TypeError);
+    assert.throws(() => normalizeOptions({ textFont: 123 }), TypeError);
+    assert.throws(() => normalizeOptions({ textWeight: '' }), TypeError);
+    assert.throws(() => normalizeOptions({ textWeight: '   ' }), TypeError);
+    assert.throws(() => normalizeOptions({ textWeight: true }), TypeError);
+    assert.throws(() => normalizeOptions({ textWeight: 99 }), RangeError);
+    assert.throws(() => normalizeOptions({ textWeight: 901 }), RangeError);
+    assert.throws(() => normalizeOptions({ textWeight: Number.NaN }), RangeError);
 
     // NaN / Infinity / -Infinity
     assert.throws(() => normalizeOptions({ speed: Number.NaN }), RangeError);
@@ -606,6 +632,12 @@ describe('ParticlePro Core Engine', () => {
       { pixelRatio: 4.5 },
       { maxFps: 10 },
       { maxFps: 241 },
+      { textSpring: 0.01 },
+      { textSpring: 0.51 },
+      { textSpring: Number.NaN },
+      { textInterval: 0.9 },
+      { textInterval: 20.1 },
+      { textInterval: Number.POSITIVE_INFINITY },
     ];
     for (const bad of outOfRangeCases) {
       assert.throws(
@@ -626,22 +658,47 @@ describe('ParticlePro Core Engine', () => {
     assert.throws(() => normalizeOptions({ colors: [123] }), TypeError);
     assert.throws(() => normalizeOptions({ colors: '#ffffff' }), TypeError);
 
-    // Color array & links isolation from external mutation
+    // Color array, text array & links isolation from external mutation
     const inputColors = ['#ff0000', '#00ff00'];
+    const inputText = ['HELLO', 'WORLD'];
     const inputLinks = { enabled: true, distance: 140 };
-    const normalized = normalizeOptions({ colors: inputColors, links: inputLinks });
+    const normalized = normalizeOptions({
+      colors: inputColors,
+      text: inputText,
+      textFont: '  Inter, sans-serif  ',
+      textWeight: 700,
+      textMode: 'outline',
+      textSpring: 0.2,
+      textInterval: 4.5,
+      links: inputLinks,
+    });
 
     inputColors.push('#0000ff');
     inputColors[0] = '#111111';
+    inputText.push('MUTATED');
+    inputText[0] = 'CHANGED';
     inputLinks.distance = 999;
 
     assert.deepEqual(normalized.colors, ['#ff0000', '#00ff00']);
+    assert.deepEqual(normalized.text, ['HELLO', 'WORLD']);
+    assert.equal(normalized.textFont, 'Inter, sans-serif');
+    assert.equal(normalized.textWeight, '700');
+    assert.equal(normalized.textMode, 'outline');
+    assert.equal(normalized.textSpring, 0.2);
+    assert.equal(normalized.textInterval, 4.5);
     assert.equal(normalized.links.distance, 140);
+
+    // Single string text normalizes into a single-element trimmed array
+    const singleTextNorm = normalizeOptions({ text: '  LAUNCH  ', textWeight: 'bold' });
+    assert.deepEqual(singleTextNorm.text, ['LAUNCH']);
+    assert.equal(singleTextNorm.textWeight, 'bold');
 
     // Defaults remain unmutated
     const defaultNorm = normalizeOptions();
     defaultNorm.colors.push('#deadbeef');
+    defaultNorm.text.push('EXTRA');
     assert.equal(defaults.colors.includes('#deadbeef'), false);
+    assert.equal(defaults.text.includes('EXTRA'), false);
   });
 
   it('survives 50 consecutive mount + configure + render + destroy cycles with zero listener, observer, or scheduler leaks and throws post-destroy', () => {
@@ -1474,6 +1531,327 @@ describe('ParticlePro Core Engine', () => {
       assertAllDrawArgsFinite(fallbackCanvas.drawLog, 'matrix-rain fallback (no fillText)');
       assert.ok(fallbackCanvas.drawLog.some((entry) => entry.op === 'fill'));
       pFallback.destroy();
+    }
+  });
+
+  it('samples deterministic text point clouds via sampleTextPoints() & clearTextSampleCache() and renders all 4 v1.3.0 Typography Kernels cleanly', () => {
+    // 1. sampleTextPoints() in 'fill' and 'outline' modes, multi-line, Unicode, determinism & cache clear
+    clearTextSampleCache();
+
+    for (const mode of textModes) {
+      const ptsA = sampleTextPoints('HELLO', 120, {
+        mode,
+        aspect: 1.6,
+        seed: 42,
+      });
+      const ptsB = sampleTextPoints('HELLO', 120, {
+        mode,
+        aspect: 1.6,
+        seed: 42,
+      });
+      const ptsOtherSeed = sampleTextPoints('HELLO', 120, {
+        mode,
+        aspect: 1.6,
+        seed: 99,
+      });
+
+      assert.ok(ptsA instanceof Float32Array, `mode=${mode}: must return Float32Array`);
+      assert.equal(ptsA.length, 240, `mode=${mode}: expected length 240 (120 * 2)`);
+      for (let i = 0; i < ptsA.length; i++) {
+        assert.ok(
+          Number.isFinite(ptsA[i]),
+          `mode=${mode}: coordinate[${i}] must be finite, got ${ptsA[i]}`
+        );
+      }
+      assert.deepEqual(
+        Array.from(ptsA),
+        Array.from(ptsB),
+        `mode=${mode}: same seed must return byte-identical samples`
+      );
+      assert.notDeepEqual(
+        Array.from(ptsA),
+        Array.from(ptsOtherSeed),
+        `mode=${mode}: different seeds must produce different samples`
+      );
+
+      // Clear cache and confirm re-sampling produces byte-identical output
+      clearTextSampleCache();
+      const ptsAfterClear = sampleTextPoints('HELLO', 120, {
+        mode,
+        aspect: 1.6,
+        seed: 42,
+      });
+      assert.notEqual(
+        ptsAfterClear,
+        ptsA,
+        `mode=${mode}: clearTextSampleCache() must evict cached Float32Array instance`
+      );
+      assert.deepEqual(
+        Array.from(ptsAfterClear),
+        Array.from(ptsA),
+        `mode=${mode}: post-clear re-sample with same seed must remain byte-identical`
+      );
+    }
+
+    // Multi-line and Unicode inputs
+    const multiLine = sampleTextPoints('HELLO\nWORLD', 120, {
+      mode: 'fill',
+      aspect: 1.5,
+      seed: 42,
+    });
+    assert.ok(multiLine instanceof Float32Array);
+    assert.equal(multiLine.length, 240);
+    assert.ok(multiLine.every((v) => Number.isFinite(v)), 'multi-line samples must be strictly finite');
+
+    const unicodePts = sampleTextPoints('剑阵', 120, {
+      mode: 'outline',
+      aspect: 1.5,
+      seed: 42,
+    });
+    assert.ok(unicodePts instanceof Float32Array);
+    assert.equal(unicodePts.length, 240);
+    assert.ok(unicodePts.every((v) => Number.isFinite(v)), 'Unicode samples must be strictly finite');
+
+    // 2. 'text' kernel: damped spring-return physics, pointer scatter without NaN, and reduced-motion snap
+    {
+      const canvas = createCanvasMock(400, 300);
+      const p = new Particles(canvas, {
+        pattern: 'text',
+        text: 'HELLO',
+        textMode: 'fill',
+        textSpring: 0.16,
+        count: 80,
+        size: 3,
+        interaction: 220,
+        interactionMode: 'scatter',
+        interactionStrength: 2.5,
+        adaptiveFps: false,
+        seed: 42,
+        autoStart: true,
+      });
+
+      // Baseline resting frame (no pointer)
+      canvas.clearLog();
+      env.flushRaf(100);
+      assertAllDrawArgsFinite(canvas.drawLog, 'text baseline');
+      const baselineArcs = canvas.drawLog.filter((e) => e.op === 'arc');
+      assert.equal(baselineArcs.length, 80, 'text must render all 80 particles');
+      const baselineSnapshot = JSON.stringify(baselineArcs.map((e) => [e.args[0], e.args[1]]));
+
+      // Apply pointer scatter at canvas center across several live rAF ticks
+      p.setPointer([200, 150]);
+      let ts = 120;
+      for (let step = 0; step < 5; step++) {
+        canvas.clearLog();
+        env.flushRaf(ts);
+        assertAllDrawArgsFinite(canvas.drawLog, `text scatter step=${step}`);
+        ts += 20;
+      }
+      const scatteredArcs = canvas.drawLog.filter((e) => e.op === 'arc');
+      const scatteredSnapshot = JSON.stringify(scatteredArcs.map((e) => [e.args[0], e.args[1]]));
+      assert.notEqual(
+        scatteredSnapshot,
+        baselineSnapshot,
+        'pointer scatter must displace text particles from resting targets'
+      );
+
+      // Compute average distance from resting target right after scatter
+      const avgDist = (arcs) => {
+        let sum = 0;
+        for (let i = 0; i < Math.min(arcs.length, baselineArcs.length); i++) {
+          sum += Math.hypot(
+            arcs[i].args[0] - baselineArcs[i].args[0],
+            arcs[i].args[1] - baselineArcs[i].args[1]
+          );
+        }
+        return sum / Math.max(1, baselineArcs.length);
+      };
+      const distScattered = avgDist(scatteredArcs);
+      assert.ok(distScattered > 1, `expected measurable scatter displacement, got ${distScattered}`);
+
+      // Release pointer and step spring-return physics -> particles must spring back toward resting text
+      p.setPointer(null);
+      for (let step = 1; step <= 60; step++) {
+        canvas.clearLog();
+        env.flushRaf(ts);
+        assertAllDrawArgsFinite(canvas.drawLog, `text spring-return step=${step}`);
+        ts += 20;
+      }
+      const returnedArcs = canvas.drawLog.filter((e) => e.op === 'arc');
+      const distReturned = avgDist(returnedArcs);
+      assert.ok(
+        distReturned < distScattered * 0.35,
+        `spring-return must pull particles back toward text (scattered=${distScattered.toFixed(2)}, returned=${distReturned.toFixed(2)})`
+      );
+      p.destroy();
+
+      // Reduced motion: 'text' snaps cleanly to static text and ignores pointer scatter
+      env.motionMedia.matches = true;
+      const cReduced = createCanvasMock(400, 300);
+      const pReduced = new Particles(cReduced, {
+        pattern: 'text',
+        text: 'HELLO',
+        count: 80,
+        size: 3,
+        interaction: 220,
+        interactionMode: 'scatter',
+        interactionStrength: 3,
+        respectReducedMotion: true,
+        seed: 42,
+        autoStart: false,
+      });
+
+      cReduced.clearLog();
+      pReduced.seek(0.2);
+      assertAllDrawArgsFinite(cReduced.drawLog, 'text reduced-motion baseline');
+      const reducedSnapA = JSON.stringify(cReduced.drawLog);
+
+      pReduced.setPointer([200, 150]);
+      cReduced.clearLog();
+      pReduced.seek(1.5);
+      assertAllDrawArgsFinite(cReduced.drawLog, 'text reduced-motion with pointer');
+      assert.equal(
+        JSON.stringify(cReduced.drawLog),
+        reducedSnapA,
+        'text pattern must snap statically and suppress pointer scatter under reduced motion'
+      );
+      pReduced.destroy();
+      env.motionMedia.matches = false;
+    }
+
+    // 3. 'text-fireworks': all 4 choreographed phases + static spelled text under reduced motion
+    {
+      const textInterval = 4.0;
+      const period = Math.max(2.0, textInterval * 1.15);
+      const canvas = createCanvasMock(400, 300);
+      const p = new Particles(canvas, {
+        pattern: 'text-fireworks',
+        text: ['PARTICLEPRO', 'SHIPPED!'],
+        textInterval,
+        count: 80,
+        size: 3,
+        gravity: 0.2,
+        seed: 42,
+        autoStart: false,
+      });
+
+      const phases = [
+        { name: 'launch', u: 0.1 },
+        { name: 'explosion', u: 0.32 },
+        { name: 'sparkling-hold', u: 0.55 },
+        { name: 'gravity-cascade', u: 0.85 },
+      ];
+      const phaseSnapshots = {};
+
+      for (const phase of phases) {
+        canvas.clearLog();
+        p.seek(phase.u * period);
+        assertAllDrawArgsFinite(canvas.drawLog, `text-fireworks ${phase.name} (u=${phase.u})`);
+        const arcs = canvas.drawLog.filter((e) => e.op === 'arc');
+        assert.ok(arcs.length > 0, `text-fireworks ${phase.name} must emit particle draws`);
+        phaseSnapshots[phase.name] = arcs;
+      }
+
+      // Phase 1 (launch) uses ballistic rocket + sparkling tail (<= 36 particles),
+      // while Phase 2 & 3 expand and hold the full word cloud (80 particles).
+      assert.ok(
+        phaseSnapshots.launch.length <= 36,
+        `launch phase should draw compact rocket tail (<= 36), got ${phaseSnapshots.launch.length}`
+      );
+      assert.equal(
+        phaseSnapshots.explosion.length,
+        80,
+        'explosion phase must project all 80 letter particles'
+      );
+      assert.equal(
+        phaseSnapshots['sparkling-hold'].length,
+        80,
+        'sparkling-hold phase must hold all 80 letter particles'
+      );
+
+      // Phase 4 (gravity cascade) falls downward relative to Phase 3 (higher screen y)
+      const meanY = (arcs) =>
+        arcs.reduce((acc, e) => acc + e.args[1], 0) / Math.max(1, arcs.length);
+      assert.ok(
+        meanY(phaseSnapshots['gravity-cascade']) > meanY(phaseSnapshots['sparkling-hold']),
+        'gravity-cascade phase must fall below sparkling-hold vertical centroid'
+      );
+      p.destroy();
+
+      // Reduced motion renders static spelled text (all 80 particles even at u = 0.1 launch time)
+      env.motionMedia.matches = true;
+      const cReduced = createCanvasMock(400, 300);
+      const pReduced = new Particles(cReduced, {
+        pattern: 'text-fireworks',
+        text: ['PARTICLEPRO', 'SHIPPED!'],
+        textInterval,
+        count: 80,
+        size: 3,
+        respectReducedMotion: true,
+        seed: 42,
+        autoStart: false,
+      });
+
+      cReduced.clearLog();
+      pReduced.seek(0.1 * period);
+      assertAllDrawArgsFinite(cReduced.drawLog, 'text-fireworks reduced-motion u=0.1');
+      const reducedLaunchArcs = cReduced.drawLog.filter((e) => e.op === 'arc');
+      assert.equal(
+        reducedLaunchArcs.length,
+        80,
+        'text-fireworks under reduced motion must render full static spelled text instead of rocket launch'
+      );
+      const snap1 = JSON.stringify(reducedLaunchArcs);
+
+      cReduced.clearLog();
+      pReduced.seek(0.55 * period);
+      assertAllDrawArgsFinite(cReduced.drawLog, 'text-fireworks reduced-motion u=0.55');
+      const reducedHoldArcs = cReduced.drawLog.filter((e) => e.op === 'arc');
+      assert.equal(
+        JSON.stringify(reducedHoldArcs),
+        snap1,
+        'text-fireworks under reduced motion must stay statically spelled within the cycle'
+      );
+      pReduced.destroy();
+      env.motionMedia.matches = false;
+    }
+
+    // 4. 'text-morph' and 'text-wave' render finite geometry cleanly across multiple cycle intervals
+    for (const pattern of ['text-morph', 'text-wave']) {
+      const canvas = createCanvasMock(400, 300);
+      const p = new Particles(canvas, {
+        pattern,
+        text: ['HELLO', 'WORLD', 'PARTICLEPRO'],
+        textMode: pattern === 'text-morph' ? 'fill' : 'outline',
+        textInterval: 2.0,
+        textSpring: 0.18,
+        count: 64,
+        size: 3,
+        seed: 42,
+        autoStart: false,
+      });
+
+      const cycleFrames = [];
+      for (const t of [0.2, 2.4, 4.6, 6.8]) {
+        canvas.clearLog();
+        p.seek(t);
+        assertAllDrawArgsFinite(canvas.drawLog, `${pattern} t=${t}`);
+        const arcs = canvas.drawLog.filter((e) => e.op === 'arc');
+        assert.equal(arcs.length, 64, `${pattern} must render all 64 particles at t=${t}`);
+        cycleFrames.push(JSON.stringify(arcs.map((e) => [e.args[0], e.args[1]])));
+      }
+
+      assert.notEqual(
+        cycleFrames[0],
+        cycleFrames[1],
+        `${pattern} must transition geometry across cycle intervals`
+      );
+      assert.notEqual(
+        cycleFrames[1],
+        cycleFrames[2],
+        `${pattern} must continue cycling across subsequent words`
+      );
+      p.destroy();
     }
   });
 });

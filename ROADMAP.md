@@ -14,9 +14,9 @@ This roadmap outlines the shipped foundation and upcoming product vision for **P
 | --- | --- | --- | --- |
 | **v1.0.0** | Shipped | Universal Zero-Dep Engine | Core engine, 30 patterns, 168 presets, WebGL2 GPU renderer, element attachment + bleed, Web Component, React/Vue/Svelte, AI Agent Skill |
 | **v1.1.0** | Shipped | Design Languages & Fluid Studio | 10 Design Language renderers, `fluid-ring` & `pastel-orbs` kernels, 210 total presets, Swiss Brutalist × iOS Fluid Light/Dark Studio |
-| **v1.2.0** | Current Release | Donghua Xianxia & Matrix Code | `flying-swords`, `spirit-arrows`, `bagua-array`, `hanzi-stream` & `matrix-rain` kernels (37 total), `ink-wash` (*Shuimo* 水墨画) design language (11 total), 16 shapes, 240 total presets across 11 categories, Studio polish |
-| **v1.3.0** | Planned | Particle Typography & Text Fireworks | Offscreen font/text point-cloud sampling, typography particle styles, mid-air **Text Fireworks**, hover scatter & spring-return physics |
-| **v1.4.0** | Planned | 2D/3D Custom Shapes, SVG Paths & 3D Extruded Letters | Arbitrary SVG `<path>` & polygon targets, extruded 3D geometric sculptures, rotating 3D particle letters, smooth shape/word morphing |
+| **v1.2.0** | Shipped | Donghua Xianxia & Matrix Code | `flying-swords`, `spirit-arrows`, `bagua-array`, `hanzi-stream` & `matrix-rain` kernels (37 total), `ink-wash` (*Shuimo* 水墨画) design language (11 total), 16 shapes, 240 total presets across 11 categories, Studio polish |
+| **v1.3.0** | Current Release | Particle Typography & Text Fireworks | Zero-dep offscreen font sampler (SSR/Node bitmap fallback & `document.fonts.ready` refresh), 4 typography kernels (`text`, `text-fireworks`, `text-morph`, `text-wave` — 41 total), `Particles.burstText()`, `useParticleTextBurst`, 6 text options, 24 typography presets (264 total across 12 categories), Studio live text input bar |
+| **v1.4.0** | Next | 2D/3D Custom Shapes, SVG Paths & 3D Extruded Letters | Arbitrary SVG `<path>` & polygon targets, extruded 3D geometric sculptures, rotating 3D particle letters, smooth shape/word morphing |
 | **v1.5.0** | Planned | Custom Emoji, Image/Logo Particles & Community Packs | Native emoji/Unicode glyph particles, color-sampled image/logo particle clouds, expanded community preset packs |
 
 ---
@@ -59,7 +59,7 @@ Most particle libraries look stuck in dark-mode 2016 neon dots. **v1.1.0** makes
 
 ---
 
-### v1.2.0 — Chinese Donghua Xianxia & Matrix Code *(Current Release)*
+### v1.2.0 — Chinese Donghua Xianxia & Matrix Code *(Shipped)*
 
 Brings cinematic **Chinese Donghua / Xianxia** sword arrays, talisman calligraphy, and *Shuimo* ink-wash aesthetics alongside crisp **Matrix & Cyber Code** streams — built for both dark midnight canvases and light rice-paper / Swiss terminal surfaces:
 
@@ -82,20 +82,26 @@ Brings cinematic **Chinese Donghua / Xianxia** sword arrays, talisman calligraph
 
 ---
 
-## Upcoming Milestones
+### v1.3.0 — Particle Typography & Text Fireworks *(Current Release)*
 
-### v1.3.0 — Particle Typography & Text Fireworks *(Planned)*
+Brings headlines, brand wordmarks, interactive hero statements, and celebratory announcements to life with real particle typography and mid-air text fireworks — across all **11 Design Languages** with zero runtime dependencies:
 
-Bring headlines, brand wordmarks, and celebratory announcements to life with real particle typography:
-
-- **Offscreen Font & Text Point-Cloud Sampling (`pattern: 'text'`)**: Render any string using system fonts, Google Fonts, or custom loaded webfonts into crisp, responsive particle formations with automatic resize re-sampling.
-- **Typography Particle Styles**: Composable typographic aesthetics — from crisp Swiss stipple and glowing plasma letters to hand-sketched graphite typography and liquid glass droplets.
-- **Text Fireworks**: Ballistic firework rockets that launch from any origin, burst in mid-air, and dynamically spell custom text strings (e.g., `"LAUNCHED"`, `"2027"`, `"THANK YOU"`) before cascading gracefully with gravity and fade.
-- **Hover Scatter & Spring-Return-to-Text Physics**: Sweep the pointer across particle headlines to scatter letters organically, then watch individual particles spring back into razor-sharp readability.
+- **Zero-Dependency Offscreen Font Sampler**: Samples any string (including multiline `\n` text and word sequences) using system fonts, Google Fonts, or custom webfonts into responsive particle point clouds, with automatic **SSR/Node bitmap fallback** and **`document.fonts.ready` refresh** once webfonts finish loading.
+- **4 New Particle Typography & Text Fireworks Kernels (41 Built-In Patterns)**:
+  - `text` — Crisp interactive particle typography with hover scatter and spring-return-to-text physics.
+  - `text-fireworks` — Ballistic firework rockets that launch, burst in mid-air to spell custom words or phrases, and cascade with gravity and fade.
+  - `text-morph` — Smooth spring-interpolated word-to-word morphing cycling through multi-word sequences on a configurable interval.
+  - `text-wave` — Flowing wave modulation rippling across sampled particle letterforms.
+- **One-Shot Text Firework Bursts (`Particles.burstText()` & `useParticleTextBurst`)**: Fire self-cleaning celebratory text fireworks from any DOM element or viewport `{ x, y }` coordinate in vanilla JS/TS or React (`particlepro/react`).
+- **6 New Typography Options (`ParticleOptions`)**: `text` (`string | readonly string[]`), `textFont`, `textWeight`, `textMode` (`'fill' | 'outline'`), `textSpring` (`0.02..0.5`), and `textInterval` (`1..20`s), alongside declarative attributes on `<particle-pro>` (`text`, `text-mode`, etc.) and `data-particles-text`.
+- **24 New Curated Typography Presets (`typography-text` — 264 Total Across 12 Categories)**: Ready-to-drop light and dark typography compositions across every Design Language — including `text-fireworks-celebration`, `text-swiss-stipple`, `text-liquid-glass`, `text-pencil-sketch`, `text-ink-wash-calligraphy`, `text-morph-hero`, `text-matrix-binary`, and `text-xianxia-swords`.
+- **Live Text Input Bar in ParticlePro Studio ([particlepro.vercel.app](https://particlepro.vercel.app))**: Type any custom headline, tagline, or pipe-separated morph sequence directly in Studio to preview and export for code or AI agents in real time.
 
 ---
 
-### v1.4.0 — 2D/3D Custom Shapes, SVG Paths & 3D Extruded Letters *(Planned)*
+## Upcoming Milestones
+
+### v1.4.0 — 2D/3D Custom Shapes, SVG Paths & 3D Extruded Letters *(Next)*
 
 Unlock arbitrary brand geometry and cinematic dimensional motion without shipping Three.js:
 

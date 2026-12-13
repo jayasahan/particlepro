@@ -4,6 +4,7 @@ import {
   interactions,
   renderers,
   shapes,
+  textModes,
   type AttachLayer,
   type AttachOptions,
   type AttachTrigger,
@@ -16,6 +17,7 @@ import {
   type ParticleShape,
   type PatternName,
   type RendererKind,
+  type TextMode,
 } from '@particlepro/core';
 
 const VALID_DESIGN_STYLES: ReadonlySet<DesignStyle> = new Set(designStyles);
@@ -27,6 +29,8 @@ const VALID_INTERACTION_MODES: ReadonlySet<InteractionMode> = new Set(interactio
 const VALID_BLEND_MODES: ReadonlySet<BlendMode> = new Set(blendModes);
 
 const VALID_RENDERERS: ReadonlySet<RendererKind> = new Set(renderers);
+
+const VALID_TEXT_MODES: ReadonlySet<TextMode> = new Set(textModes);
 
 const VALID_LAYERS: ReadonlySet<AttachLayer> = new Set([
   'background',
@@ -212,6 +216,26 @@ export function parseOverflow(value: string | null): OverflowMode | undefined {
   return VALID_OVERFLOWS.has(normalized) ? normalized : undefined;
 }
 
+export function parseText(value: string | null): string | string[] | undefined {
+  if (value === null) return undefined;
+  const trimmed = value.trim();
+  if (trimmed === '') return undefined;
+  if (trimmed.includes('|')) {
+    const parts = trimmed
+      .split('|')
+      .map((s) => s.trim())
+      .filter((s) => s.length > 0);
+    return parts.length > 0 ? parts : undefined;
+  }
+  return trimmed;
+}
+
+export function parseTextMode(value: string | null): TextMode | undefined {
+  if (value === null) return undefined;
+  const normalized = value.trim().toLowerCase() as TextMode;
+  return VALID_TEXT_MODES.has(normalized) ? normalized : undefined;
+}
+
 export function parseElementAttributes(el: Element): ParticleOptions & {
   paused?: boolean;
   layer?: AttachLayer;
@@ -285,6 +309,24 @@ export function parseElementAttributes(el: Element): ParticleOptions & {
 
   const renderer = parseRenderer(el.getAttribute('renderer'));
   if (renderer !== undefined) opts.renderer = renderer;
+
+  const text = parseText(el.getAttribute('text'));
+  if (text !== undefined) opts.text = text;
+
+  const textFont = el.getAttribute('text-font')?.trim();
+  if (textFont) opts.textFont = textFont;
+
+  const textWeight = el.getAttribute('text-weight')?.trim();
+  if (textWeight) opts.textWeight = textWeight;
+
+  const textMode = parseTextMode(el.getAttribute('text-mode'));
+  if (textMode !== undefined) opts.textMode = textMode;
+
+  const textSpring = parseNumber(el.getAttribute('text-spring'));
+  if (textSpring !== undefined) opts.textSpring = textSpring;
+
+  const textInterval = parseNumber(el.getAttribute('text-interval'));
+  if (textInterval !== undefined) opts.textInterval = textInterval;
 
   const seed = parseSeed(el.getAttribute('seed'));
   if (seed !== undefined) opts.seed = seed;
@@ -398,6 +440,24 @@ export function parseDeclarativeAttributes(el: Element): AttachOptions {
 
   const renderer = parseRenderer(el.getAttribute('data-particles-renderer'));
   if (renderer !== undefined) opts.renderer = renderer;
+
+  const text = parseText(el.getAttribute('data-particles-text'));
+  if (text !== undefined) opts.text = text;
+
+  const textFont = el.getAttribute('data-particles-text-font')?.trim();
+  if (textFont) opts.textFont = textFont;
+
+  const textWeight = el.getAttribute('data-particles-text-weight')?.trim();
+  if (textWeight) opts.textWeight = textWeight;
+
+  const textMode = parseTextMode(el.getAttribute('data-particles-text-mode'));
+  if (textMode !== undefined) opts.textMode = textMode;
+
+  const textSpring = parseNumber(el.getAttribute('data-particles-text-spring'));
+  if (textSpring !== undefined) opts.textSpring = textSpring;
+
+  const textInterval = parseNumber(el.getAttribute('data-particles-text-interval'));
+  if (textInterval !== undefined) opts.textInterval = textInterval;
 
   const seed = parseSeed(el.getAttribute('data-particles-seed'));
   if (seed !== undefined) opts.seed = seed;

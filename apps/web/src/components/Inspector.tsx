@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   blendModes,
   designStyles,
@@ -17,7 +17,12 @@ import {
   type PatternName,
   type RendererKind,
 } from 'particlepro';
-import { DESIGN_STYLE_LABELS, QUICK_PALETTES, type StudioConfig } from '../state';
+import {
+  DESIGN_STYLE_LABELS,
+  QUICK_PALETTES,
+  isTextPattern,
+  type StudioConfig,
+} from '../state';
 
 interface InspectorProps {
   config: StudioConfig;
@@ -28,6 +33,16 @@ interface InspectorProps {
 const LAYERS: readonly AttachLayer[] = ['background', 'foreground', 'overlay', 'border'];
 const TRIGGERS: readonly AttachTrigger[] = ['always', 'hover', 'click', 'visible', 'focus', 'scroll'];
 const OVERFLOWS: readonly OverflowMode[] = ['clip', 'bleed'];
+
+const TEXT_FONTS: readonly { label: string; value: string }[] = [
+  { label: 'Space Grotesk', value: 'Space Grotesk, Inter, system-ui, sans-serif' },
+  { label: 'Inter', value: 'Inter, system-ui, sans-serif' },
+  { label: 'JetBrains Mono', value: 'JetBrains Mono, ui-monospace, monospace' },
+  { label: 'Georgia Serif', value: 'Georgia, "Times New Roman", serif' },
+  { label: 'Noto Serif SC', value: 'Songti SC, Noto Serif SC, Georgia, serif' },
+];
+
+const TEXT_WEIGHTS: readonly string[] = ['400', '600', '700', '800', '900'];
 
 const SURFACE_SWATCHES: readonly { label: string; value: string }[] = [
   { label: 'Pure White', value: '#ffffff' },
@@ -89,7 +104,34 @@ const SliderRow: React.FC<SliderRowProps> = ({
 
 export const Inspector: React.FC<InspectorProps> = ({ config, onChange, onReset }) => {
   const active3d = is3dPattern(config.pattern);
+  const activeText = isTextPattern(config.pattern);
   const isTransparent = config.background === 'transparent';
+
+  const canonicalText = config.text.join(' | ');
+  const [textDraft, setTextDraft] = useState(canonicalText);
+  const lastCommittedTextRef = useRef(canonicalText);
+
+  useEffect(() => {
+    if (canonicalText !== lastCommittedTextRef.current) {
+      lastCommittedTextRef.current = canonicalText;
+      setTextDraft(canonicalText);
+    }
+  }, [canonicalText]);
+
+  const handleTextChange = (raw: string) => {
+    setTextDraft(raw);
+    const words = raw
+      .split('|')
+      .map((w) => w.trim())
+      .filter((w) => w.length > 0);
+    if (words.length > 0) {
+      lastCommittedTextRef.current = words.join(' | ');
+      onChange({ text: words });
+    }
+  };
+
+  const hasPresetFontOption = TEXT_FONTS.some((f) => f.value === config.textFont);
+  const hasPresetWeightOption = TEXT_WEIGHTS.includes(String(config.textWeight));
 
   const handleColorEdit = (index: number, hex: string) => {
     const next = [...config.colors];
@@ -148,7 +190,7 @@ export const Inspector: React.FC<InspectorProps> = ({ config, onChange, onReset 
           <div className="ctrl-grid-2">
             <div className="field">
               <label htmlFor="ctrl-pattern" className="ctrl-label">
-                Pattern ({patterns.length})
+                Pattern (41)
               </label>
               <select
                 id="ctrl-pattern"
@@ -159,7 +201,7 @@ export const Inspector: React.FC<InspectorProps> = ({ config, onChange, onReset 
                 {patterns.map((p) => (
                   <option key={p} value={p}>
                     {p}
-                    {is3dPattern(p) ? ' (3D)' : ''}
+                    {is3dPattern(p) ? ' (3D)' : isTextPattern(p) ? ' (Text)' : ''}
                   </option>
                 ))}
               </select>
@@ -222,6 +264,121 @@ export const Inspector: React.FC<InspectorProps> = ({ config, onChange, onReset 
             </div>
           </div>
         </section>
+
+        {/* Typography (always visible when a text pattern is active) */}
+        {activeText ? (
+          <section className="ctrl-section is-highlighted" aria-label="Particle typography settings">
+            <div className="ctrl-heading-row">
+              <h3 className="ctrl-heading">Typography</h3>
+              <span className="pill-text mono">TEXT ACTIVE</span>
+            </div>
+
+            <div className="field">
+              <label htmlFor="ctrl-text" className="ctrl-label">
+                Text (use <code>|</code> to cycle words)
+              </label>
+              <input
+                id="ctrl-text"
+                type="text"
+                value={textDraft}
+                onChange={(e) => handleTextChange(e.target.value)}
+                placeholder="PARTICLEPRO or WORD1 | WORD2"
+                className="ctrl-input mono"
+                spellCheck={false}
+              />
+            </div>
+
+            <div className="ctrl-grid-2">
+              <div className="field">
+                <label htmlFor="ctrl-text-font" className="ctrl-label">
+                  Font Family
+                </label>
+                <select
+                  id="ctrl-text-font"
+                  className="ctrl-select"
+                  value={config.textFont}
+                  onChange={(e) => onChange({ textFont: e.target.value })}
+                >
+                  {!hasPresetFontOption ? (
+                    <option value={config.textFont}>
+                      {config.textFont.split(',')[0]?.replace(/["']/g, '') || config.textFont}
+                    </option>
+                  ) : null}
+                  {TEXT_FONTS.map((f) => (
+                    <option key={f.label} value={f.value}>
+                      {f.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="field">
+                <label htmlFor="ctrl-text-weight" className="ctrl-label">
+                  Weight
+                </label>
+                <select
+                  id="ctrl-text-weight"
+                  className="ctrl-select"
+                  value={String(config.textWeight)}
+                  onChange={(e) => onChange({ textWeight: e.target.value })}
+                >
+                  {!hasPresetWeightOption ? (
+                    <option value={String(config.textWeight)}>{String(config.textWeight)}</option>
+                  ) : null}
+                  {TEXT_WEIGHTS.map((w) => (
+                    <option key={w} value={w}>
+                      {w}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div className="field">
+              <span className="ctrl-label">Mode</span>
+              <div className="inspector-segmented" role="group" aria-label="Typography fill mode">
+                <button
+                  type="button"
+                  aria-pressed={config.textMode === 'fill'}
+                  className={`inspector-seg-btn${config.textMode === 'fill' ? ' is-active' : ''}`}
+                  onClick={() => onChange({ textMode: 'fill' })}
+                >
+                  Fill
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={config.textMode === 'outline'}
+                  className={`inspector-seg-btn${config.textMode === 'outline' ? ' is-active' : ''}`}
+                  onClick={() => onChange({ textMode: 'outline' })}
+                >
+                  Outline
+                </button>
+              </div>
+            </div>
+
+            <SliderRow
+              id="sl-text-spring"
+              label="Spring Stiffness"
+              value={config.textSpring}
+              min={0.02}
+              max={0.5}
+              step={0.01}
+              decimals={2}
+              onChange={(textSpring) => onChange({ textSpring })}
+            />
+            <SliderRow
+              id="sl-text-interval"
+              label="Cycle Interval"
+              value={config.textInterval}
+              min={1}
+              max={12}
+              step={0.2}
+              suffix="s"
+              decimals={1}
+              onChange={(textInterval) => onChange({ textInterval })}
+            />
+          </section>
+        ) : null}
 
         {/* Motion & Optics */}
         <section className="ctrl-section">

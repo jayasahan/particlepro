@@ -1,11 +1,11 @@
 ---
 name: particlepro
-description: Add, customize, or audit UI particle effects on any web element, layer, or stack using ParticlePro (`particlepro`). Activate when the user asks for hero backgrounds (light or dark), Design Language particle aesthetics (Swiss Brutalist, Liquid Glass, Plushy 3D, Pencil Sketch, Ink Blueprint, Halftone, Editorial Pastel, Modern Fluid, Duotone, Ink Wash / Shuimo), Chinese Donghua Xianxia effects (flying swords / Wan Jian Gui Zong, spirit arrows, Bagua sword array, Hanzi talisman calligraphy), Matrix binary & cyber code rain, fluid rings, hover/click sparkles, confetti bursts, 3D starfields/galaxies, weather overlays, card border glows, WebGL2 particle scenes, or pastes a ParticlePro Studio "Copy for AI Agent" JSON payload into React, Next.js, Vue, Nuxt, Svelte, SvelteKit, Astro, plain HTML, Django, Laravel, Rails, or WordPress.
+description: Add, customize, or audit UI particle effects on any web element, layer, or stack using ParticlePro (`particlepro`). Activate when the user asks for hero backgrounds (light or dark), Particle Typography & Text Fireworks (`text`, `text-fireworks`, `text-morph`, `text-wave`, `Particles.burstText()`, `useParticleTextBurst()`), Design Language particle aesthetics (Swiss Brutalist, Liquid Glass, Plushy 3D, Pencil Sketch, Ink Blueprint, Halftone, Editorial Pastel, Modern Fluid, Duotone, Ink Wash / Shuimo), Chinese Donghua Xianxia effects (flying swords / Wan Jian Gui Zong, spirit arrows, Bagua sword array, Hanzi talisman calligraphy), Matrix binary & cyber code rain, fluid rings, hover/click sparkles, confetti bursts, 3D starfields/galaxies, weather overlays, card border glows, WebGL2 particle scenes, or pastes a ParticlePro Studio "Copy for AI Agent" JSON payload into React, Next.js, Vue, Nuxt, Svelte, SvelteKit, Astro, plain HTML, Django, Laravel, Rails, or WordPress.
 ---
 
 # ParticlePro (`particlepro`) — AI Coding Agent Skill
 
-ParticlePro is a zero-dependency, SSR-safe UI particle effects engine that attaches to **any DOM element** on **any stacking layer** across **any web stack** (Canvas 2D + opt-in WebGL2, **37 motion kernels**, **11 Design Languages**, **16 shapes**, **240 presets**).
+ParticlePro is a zero-dependency, SSR-safe UI particle effects engine that attaches to **any DOM element** on **any stacking layer** across **any web stack** (Canvas 2D + opt-in WebGL2, **41 motion kernels**, **11 Design Languages**, **16 shapes**, **264 presets across 12 categories**).
 
 For full copy-paste recipes (Next.js App Router, React, Vue 3, Svelte 4/5, Astro, Plain HTML, Django, Laravel, Rails, WordPress, WebGL2), read [references/integration-recipes.md](references/integration-recipes.md).
 
@@ -20,7 +20,7 @@ Match the host project's stack — do not introduce a bundler into a plain HTML 
 | JS/TS bundler (Vite, Next, Nuxt, SvelteKit, Astro) | `npm install particlepro` | `particlepro`, `particlepro/presets`, `particlepro/react`, `particlepro/vue`, `particlepro/svelte`, `particlepro/webgl`, `particlepro/elements` |
 | Plain HTML / Django / Laravel / Rails / WordPress | 1-line CDN `<script>` (pin major/exact version) | `https://cdn.jsdelivr.net/npm/particlepro@1/dist/browser.global.js` (or `https://unpkg.com/particlepro@1/dist/browser.global.js`) |
 
-The browser bundle (`particlepro/browser` / `browser.global.js`) auto-registers all 240 presets, WebGL2 support, `<particle-pro>`, and `data-particles` on `DOMContentLoaded`.
+The browser bundle (`particlepro/browser` / `browser.global.js`) auto-registers all 264 presets, WebGL2 support, `<particle-pro>`, and `data-particles` on `DOMContentLoaded`.
 
 ---
 
@@ -44,7 +44,11 @@ ParticlePro's `style` option (`DesignStyle`) switches the particle renderer betw
 | `'halftone'` | Vintage print Ben-Day dot screen shading | Creative agencies, posters & zine layouts |
 | `'ink-wash'` | Traditional *Shuimo* (水墨画) sumi-ink wash & calligraphic diffusion | Light rice-paper art sites, Donghua/Xianxia & poetic editorial themes |
 
-### Motion Kernels for Modern UI, Donghua Xianxia & Matrix Code
+### Motion Kernels for Modern UI, Particle Typography, Donghua Xianxia & Matrix Code
+- **`pattern: 'text'`**: Interactive particle typography sampled via ParticlePro's zero-dep offscreen font sampler (with SSR/Node bitmap fallback and `document.fonts.ready` webfont refresh), featuring pointer scatter and spring-return-to-text physics (`textSpring`).
+- **`pattern: 'text-fireworks'`**: Ballistic rockets launch, explode in mid-air, dynamically spell custom words/phrases, and cascade with gravity and fade.
+- **`pattern: 'text-morph'`**: Smooth spring-interpolated word-to-word morphing cycling through an array or pipe-delimited sequence of words on `textInterval`.
+- **`pattern: 'text-wave'`**: Flowing sinusoidal wave modulation across sampled particle letterforms.
 - **`pattern: 'fluid-ring'`**: Spring-tracked hollow undulating radial dash field that smoothly follows the pointer and emits ripples/pulses on click. Pairs natively with `style: 'modern-fluid'`.
 - **`pattern: 'pastel-orbs'`**: Soft, buoyant atmospheric spheres engineered for clean light and editorial hero backgrounds. Pairs natively with `style: 'editorial-pastel'`, `'liquid-glass'`, or `'plushy'`.
 - **`pattern: 'flying-swords'`** (*Wan Jian Gui Zong*): Soaring formations of luminous spirit swords sweeping in unison. Pairs naturally with `shape: 'sword'` and `'default'` or `'ink-wash'` style.
@@ -73,7 +77,13 @@ ParticlePro's `style` option (`DesignStyle`) switches the particle renderer betw
   Particles.registerPresets(presetOptionsMap);
   ```
 - Discover presets programmatically with `searchPresets(query)`, `getPresetsByCategory(category)`, or `getPreset(id)` from `particlepro/presets`.
-- Preset categories (`PresetCategory`, 11 total): `design-languages`, `donghua-xianxia`, `matrix-code`, `ambient`, `cosmic-3d`, `weather`, `ui-bursts`, `geometric-cyber`, `organic-fluid`, `festive`, `cursor-scroll`.
+- Preset categories (`PresetCategory`, 12 total): `design-languages`, `typography-text`, `donghua-xianxia`, `matrix-code`, `ambient`, `cosmic-3d`, `weather`, `ui-bursts`, `geometric-cyber`, `organic-fluid`, `festive`, `cursor-scroll`.
+- **High-signal Particle Typography & Text Fireworks starter presets** (`typography-text` — 24 presets):
+  - Mid-Air Text Fireworks: `text-fireworks-celebration`
+  - Hero Multi-Word Morph: `text-morph-hero`
+  - Light & Editorial Design Languages: `text-swiss-stipple` (`swiss-brutalist`), `text-liquid-glass` (`liquid-glass`), `text-pencil-sketch` (`pencil-sketch`), `text-ink-wash-calligraphy` (`ink-wash`)
+  - Cyber & Xianxia Typography: `text-matrix-binary` (`matrix` binary glyph text), `text-xianxia-swords` (flying spirit sword letterforms)
+  - Discover all 24 typography presets programmatically via `getPresetsByCategory('typography-text')` or `searchPresets('text')`.
 - **High-signal Light-Theme & Design-Language starter presets** (category: `design-languages`):
   - Modern Fluid Hero (Light or Dark): `antigravity-fluid-ring` (`fluid-ring` + `modern-fluid`)
   - Warm Editorial / Cream Light Hero: `editorial-pastel-orbs` (`pastel-orbs` + `editorial-pastel`)
@@ -155,7 +165,9 @@ Particles.attach(ctaButton, {
 
 ---
 
-## 5. One-Shot Click & Celebration Bursts (`Particles.burst`)
+## 5. One-Shot Bursts & Particle Typography (`Particles.burst`, `Particles.burstText`)
+
+### One-Shot Click & Celebration Bursts (`Particles.burst`)
 
 Use `Particles.burst()` for button clicks, checkout confirmations, likes, form submissions, and achievements. It spawns an ephemeral overlay burst and cleans itself up automatically.
 
@@ -181,6 +193,69 @@ Particles.burst({ x: 420, y: 260 }, {
 });
 ```
 
+### Particle Typography & One-Shot Text Fireworks (`Particles.burstText` & `useParticleTextBurst`)
+
+All 4 typography kernels (`text`, `text-fireworks`, `text-morph`, `text-wave`) work with any of the 11 Design Languages and accept 6 dedicated options:
+
+| Option | Type | Default / Range | Purpose |
+| --- | --- | --- | --- |
+| `text` | `string \| readonly string[]` | supports `\n` multiline or word array | Text or word sequence to sample (`"A \| B \| C"` in HTML attributes) |
+| `textFont` | `string` | CSS font family | System font, Google Font, or custom webfont (`document.fonts.ready` auto-refreshes) |
+| `textWeight` | `number \| string` | `400..900` or `'bold'` | Font weight used by the offscreen sampler |
+| `textMode` | `'fill' \| 'outline'` | `'fill'` | Filled letter interiors or crisp hollow contours |
+| `textSpring` | `number` | `0.02..0.5` | Spring stiffness for scatter-return & word morphing |
+| `textInterval` | `number` | `1..20` (seconds) | Hold/cycle interval for `text-morph` and `text-fireworks` |
+
+```ts
+// Attach a continuous particle headline or text fireworks banner
+Particles.attach('#hero-headline', {
+  pattern: 'text-fireworks',
+  text: ['LAUNCHED', 'PARTICLEPRO'],
+  textMode: 'fill',
+  textSpring: 0.14,
+  textInterval: 3.5,
+  layer: 'background',
+  trigger: 'visible',
+});
+
+// Fire a self-cleaning one-shot Text Firework burst from any element or { x, y } point
+Particles.burstText('#deploy-btn', 'SHIPPED!', {
+  colors: ['#6366f1', '#22d3ee', '#f59e0b', '#ec4899'],
+  count: 260,
+  duration: 2400,
+});
+```
+
+In **React** (`particlepro/react`), use `useParticleTextBurst()` for click celebrations:
+
+```tsx
+'use client';
+import { useParticleTextBurst } from 'particlepro/react';
+
+export function CelebrateButton() {
+  const burstText = useParticleTextBurst({ colors: ['#6366f1', '#22d3ee', '#f59e0b'] });
+  return <button onClick={(e) => burstText(e.currentTarget, 'SHIPPED!')}>Ship It</button>;
+}
+```
+
+In **Zero-JS HTML / Web Components**:
+
+```html
+<particle-pro
+  pattern="text-morph"
+  text="ANY ELEMENT | ANY LAYER | ANY STYLE"
+  text-mode="outline"
+  design-style="swiss-brutalist"
+  layer="background"
+></particle-pro>
+
+<section
+  data-particles="text-swiss-stipple"
+  data-particles-text="PARTICLEPRO"
+  data-particles-text-mode="outline"
+></section>
+```
+
 ---
 
 ## 6. Framework & Zero-JS Integrations
@@ -191,7 +266,7 @@ Particles.burst({ x: 420, y: 260 }, {
 - Initialize inside mount effects (`useEffect`, `onMounted`, Svelte action) and **always** call `destroy()` in the cleanup callback so React 18/19 StrictMode double-mounts and SPA route transitions never leak canvases or RAF loops.
 
 ### React (`particlepro/react`)
-Import React components/hooks from `particlepro/react` (or wrap `Particles.attach()` in `useEffect` with cleanup). Mark client components with `'use client'`. Remember to pass custom `DesignStyle` via `options={{ style: 'modern-fluid' }}` (or via a named `preset`) since top-level `style` is React inline `CSSProperties`.
+Import React components/hooks (`ParticlePro`, `useParticles`, `useParticleBurst`, `useParticleTextBurst`) from `particlepro/react` (or wrap `Particles.attach()` in `useEffect` with cleanup). Mark client components with `'use client'`. Remember to pass custom `DesignStyle` via `options={{ style: 'modern-fluid' }}` (or `designStyle="modern-fluid"`, or via a named `preset`) since top-level `style` is React inline `CSSProperties`.
 
 ### Vue 3 (`particlepro/vue`)
 Import Vue 3 component/composable from `particlepro/vue` (or call `Particles.attach()` inside `onMounted` and `destroy()` in `onBeforeUnmount`).
@@ -300,14 +375,15 @@ Follow this exact workflow when you receive a Studio JSON payload:
 
 ## 10. Complete Options Quick Reference (`ParticleOptions`)
 
-- **37 Patterns**:
+- **41 Patterns**:
   - 2D Ambient/Weather (11): `snow`, `rain`, `fireflies`, `confetti`, `dust`, `bubbles`, `petals`, `embers`, `aurora`, `fog`, `pastel-orbs`
   - 2D Dynamic/Geometric (10): `wave`, `vortex`, `fountain`, `constellation`, `flowfield`, `matrix`, `matrix-rain`, `ripples`, `border-orbit`, `fluid-ring`
   - Chinese Donghua & Xianxia (4): `flying-swords`, `spirit-arrows`, `bagua-array`, `hanzi-stream`
   - Perspective 3D (8): `stars`, `galaxy`, `sphere`, `helix`, `tunnel`, `torus`, `cube`, `dna`
   - Event/Burst (4): `burst`, `fireworks`, `sparkle-pop`, `shockwave`
+  - Particle Typography & Text Fireworks (4): `text`, `text-fireworks`, `text-morph`, `text-wave`
 - **11 Design Languages (`style`)**: `default`, `modern-fluid`, `swiss-brutalist`, `editorial-pastel`, `duotone`, `liquid-glass`, `plushy`, `pencil-sketch`, `ink-blueprint`, `halftone`, `ink-wash`
 - **16 Shapes**: `circle`, `glow`, `ring`, `star`, `diamond`, `square`, `triangle`, `hex`, `streak`, `confetti`, `spark`, `heart`, `sword`, `arrow`, `hanzi`, `symbol`
 - **9 Interaction Modes**: `none`, `repel`, `attract`, `connect`, `vortex`, `orbit`, `bubble`, `pulse`, `scatter`
 - **4 Blend Modes**: `source-over`, `lighter`, `screen`, `multiply`
-- **Key Controls**: `preset`, `pattern`, `style`, `shape`, `count` (`0..50000`), `speed` (`0..20`), `size` (`0.1..100`), `sizeVariation` (`0..1`), `opacity` (`0..1`), `colors`, `background`, `glow` (`0..30`), `trail` (`0..0.95`), `links` (`boolean | { enabled, distance, opacity, width }`), `gravity` (`-2..2`), `turbulence` (`0..3`), `spread` (`0.1..5`), `rotation` (`-10..10`), `perspective` (`100..5000`), `interaction` (`0..500`), `interactionStrength` (`0..5`), `pixelRatio` (`0.5..4`), `seed` (`number | null`), `respectReducedMotion`, `autoPauseOffscreen`, `adaptiveFps`, `maxFps` (`15..240`), `renderer` (`'canvas2d' | 'webgl' | 'auto'`), `autoStart`.
+- **Key Controls**: `preset`, `pattern`, `style`, `shape`, `count` (`0..50000`), `speed` (`0..20`), `size` (`0.1..100`), `sizeVariation` (`0..1`), `opacity` (`0..1`), `colors`, `background`, `glow` (`0..30`), `trail` (`0..0.95`), `links` (`boolean | { enabled, distance, opacity, width }`), `gravity` (`-2..2`), `turbulence` (`0..3`), `spread` (`0.1..5`), `rotation` (`-10..10`), `perspective` (`100..5000`), `interaction` (`0..500`), `interactionStrength` (`0..5`), `pixelRatio` (`0.5..4`), `seed` (`number | null`), `respectReducedMotion`, `autoPauseOffscreen`, `adaptiveFps`, `maxFps` (`15..240`), `renderer` (`'canvas2d' | 'webgl' | 'auto'`), `text` (`string | string[]`), `textFont`, `textWeight`, `textMode` (`'fill' | 'outline'`), `textSpring` (`0.02..0.5`), `textInterval` (`1..20`), `autoStart`.

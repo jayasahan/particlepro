@@ -13,9 +13,9 @@ interface BundleMetricRow {
 const BUNDLE_ROWS: readonly BundleMetricRow[] = [
   {
     subpath: 'particlepro',
-    contents: 'Core engine, attach(), burst(), 37 patterns, 11 Design Languages, 16 shapes, Canvas 2D',
-    rawKb: '57.37',
-    gzKb: '17.60',
+    contents: 'Core engine, attach(), burst(), burstText(), 41 patterns, 11 Design Languages, 16 shapes, Canvas 2D',
+    rawKb: '75.56',
+    gzKb: '23.52',
     note: 'Core ESM · 0 deps',
   },
   {
@@ -27,16 +27,16 @@ const BUNDLE_ROWS: readonly BundleMetricRow[] = [
   },
   {
     subpath: 'particlepro/react',
-    contents: 'React 18/19 SSR & StrictMode-safe <ParticlePro designStyle=...> + hooks',
-    rawKb: '6.94',
-    gzKb: '2.42',
+    contents: 'React 18/19 SSR & StrictMode-safe <ParticlePro designStyle=...> + useParticleTextBurst hooks',
+    rawKb: '7.52',
+    gzKb: '2.59',
     note: 'React 18/19',
   },
   {
     subpath: 'particlepro/vue',
     contents: 'Vue 3 / Nuxt <ParticlePro> component + composables',
-    rawKb: '3.87',
-    gzKb: '1.41',
+    rawKb: '4.13',
+    gzKb: '1.50',
     note: 'Vue 3 / Nuxt',
   },
   {
@@ -48,23 +48,23 @@ const BUNDLE_ROWS: readonly BundleMetricRow[] = [
   },
   {
     subpath: 'particlepro/elements',
-    contents: 'Native <particle-pro design-style=...> Web Component & data-particles-* auto-boot',
-    rawKb: '15.83',
-    gzKb: '4.14',
+    contents: 'Native <particle-pro design-style=... text=...> Web Component & data-particles-* auto-boot',
+    rawKb: '17.27',
+    gzKb: '4.45',
     note: 'Framework-free',
   },
   {
     subpath: 'particlepro/presets',
-    contents: 'All 240 curated presets (11 categories: 42 Design Language, 18 Donghua, 12 Matrix), 58 palettes',
-    rawKb: '137.49',
-    gzKb: '30.15',
-    note: '240 presets',
+    contents: 'All 264 curated presets (12 categories: 42 Design Language, 24 Typography & Text, 18 Donghua, 12 Matrix), 58 palettes',
+    rawKb: '155.05',
+    gzKb: '33.39',
+    note: '264 presets',
   },
   {
     subpath: 'particlepro/browser',
-    contents: 'All-in-one CDN browser.global.js (Core + 240 presets + 11 Design Languages + WebGL2 + WC)',
-    rawKb: '221.97',
-    gzKb: '55.24',
+    contents: 'All-in-one CDN browser.global.js (Core + 264 presets + 11 Design Languages + Typography + WebGL2 + WC)',
+    rawKb: '259.27',
+    gzKb: '64.91',
     note: 'Zero-build CDN',
   },
 ];
@@ -87,7 +87,7 @@ const INSTALL_CARDS: readonly {
     id: 'cdn',
     title: 'jsDelivr CDN (1-Line Zero Build)',
     tag: 'Plain HTML',
-    description: `Pin to @${PACKAGE_VERSION}. Auto-registers 240 presets, 11 Design Languages, WebGL2 & Web Components.`,
+    description: `Pin to @${PACKAGE_VERSION}. Auto-registers 264 presets, 11 Design Languages, Particle Typography, WebGL2 & Web Components.`,
     code: `<script src="https://cdn.jsdelivr.net/npm/particlepro@${PACKAGE_VERSION}/dist/browser.global.js" defer></script>\n\n<!-- Trigger a celebratory burst anywhere -->\n<button onclick="ParticlePro.Particles.burst(this, { preset: 'swiss-click-stamp' })">\n  Celebrate\n</button>`,
   },
   {
@@ -139,19 +139,19 @@ const ROADMAP_ITEMS: readonly {
   },
   {
     version: 'v1.3.0',
-    status: 'NEXT',
-    title: 'Text Fireworks & Morphing Typography',
+    status: 'SHIPPED',
+    title: 'Particle Typography & Text Fireworks',
     summary:
-      'Sample any headline, countdown number, or SVG logo path into kinetic particle lettering that assembles, reacts to the pointer, and explodes on cue.',
+      'Sample any headline, countdown sequence, or celebratory announcement into kinetic particle lettering that assembles with spring physics, morphs between words, and bursts as mid-air text fireworks.',
     highlights: [
-      'Deterministic offscreen glyph & SVG path sampler with kerning and responsive scaling',
-      'New text-fireworks & morph-type kernels with smooth spring targets between strings',
-      'Zero external font parsers — works natively with loaded web fonts & CSS font families',
+      '4 new typography motion kernels: text, text-fireworks, text-morph, and text-wave (41 patterns total) with Fill & Outline sampling',
+      'One-shot Particles.burstText() & React useParticleTextBurst() launching mid-air text fireworks from any button or coordinate',
+      '24 new Typography & Text presets across all 11 Design Languages — 264 curated presets across 12 categories',
     ],
   },
   {
     version: 'v1.4.0',
-    status: 'PLANNED',
+    status: 'NEXT',
     title: '3D Shapes & Volumetric Letters',
     summary:
       'Perspective-projected 3D polyhedra, extruded geometric primitives, and volumetric 3D particle letters accelerated in both WebGL2 and Canvas 2D.',
@@ -233,7 +233,7 @@ const COMPARISON_ROWS: readonly {
   },
   {
     feature: 'Built-In 2D & 3D Presets',
-    particlepro: '37 patterns · 240 presets',
+    particlepro: '41 patterns · 264 presets',
     tsparticles: 'Separate npm presets',
     particlesjs: '1 network pattern',
     confetti: 'Confetti bursts only',
@@ -281,9 +281,9 @@ export const DocsView: React.FC<{ onOpenAgentHub: () => void }> = ({ onOpenAgent
         <h1>Drop into any web stack in 30 seconds.</h1>
         <p>
           Zero dependencies, strict TypeScript, <strong>11 Design Languages</strong>,{' '}
-          <strong>37 motion kernels</strong>, <strong>16 shapes</strong>,{' '}
-          <strong>240 curated presets</strong>, SSR &amp; React 19 StrictMode safe, and
-          tree-shakeable down to <strong>17.60 KB gzip</strong>.
+          <strong>41 motion kernels</strong>, <strong>16 shapes</strong>,{' '}
+          <strong>264 curated presets</strong> across <strong>12 categories</strong>, SSR &amp;
+          React 19 StrictMode safe, and tree-shakeable down to <strong>23.52 KB gzip</strong>.
         </p>
       </header>
 
@@ -353,7 +353,7 @@ export const DocsView: React.FC<{ onOpenAgentHub: () => void }> = ({ onOpenAgent
             <tbody>
               {BUNDLE_ROWS.map((row) => {
                 const gz = parseFloat(row.gzKb);
-                const pct = Math.min(100, Math.round((gz / 56) * 100));
+                const pct = Math.min(100, Math.round((gz / 66) * 100));
                 return (
                   <tr key={row.subpath}>
                     <td className="mono accent-text">{row.subpath}</td>

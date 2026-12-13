@@ -12,6 +12,7 @@ import {
   type PatternName,
   type PresetDefinition,
   type RendererKind,
+  type TextMode,
 } from 'particlepro';
 import { getPreset, palettes, type PaletteName } from 'particlepro/presets';
 
@@ -58,6 +59,21 @@ export interface StudioConfig {
   overflow: OverflowMode;
   seed: number | null;
   respectReducedMotion: boolean;
+  text: string[];
+  textFont: string;
+  textWeight: string;
+  textMode: TextMode;
+  textSpring: number;
+  textInterval: number;
+}
+
+export function isTextPattern(pattern: PatternName): boolean {
+  return (
+    pattern === 'text' ||
+    pattern === 'text-fireworks' ||
+    pattern === 'text-morph' ||
+    pattern === 'text-wave'
+  );
 }
 
 export interface DesignLanguageItem {
@@ -66,6 +82,7 @@ export interface DesignLanguageItem {
   shortLabel: string;
   presetId: string;
   darkPresetId?: string;
+  matchByPreset?: boolean;
   accent: string;
   swatch: readonly string[];
 }
@@ -155,9 +172,28 @@ export const DESIGN_LANGUAGE_SHOWCASE: readonly DesignLanguageItem[] = [
   },
   {
     style: 'default',
+    label: 'Text Fireworks',
+    shortLabel: 'Text Fireworks',
+    presetId: 'text-fireworks-celebration',
+    matchByPreset: true,
+    accent: '#ff3b6b',
+    swatch: ['#ff3b6b', '#fbbf24', '#38bdf8'],
+  },
+  {
+    style: 'swiss-brutalist',
+    label: 'Particle Text',
+    shortLabel: 'Particle Text',
+    presetId: 'text-swiss-stipple',
+    matchByPreset: true,
+    accent: '#ff3b30',
+    swatch: ['#111111', '#ff3b30', '#1a73e8'],
+  },
+  {
+    style: 'default',
     label: 'Flying Swords',
     shortLabel: 'Flying Swords',
     presetId: 'wan-jian-gui-zong',
+    matchByPreset: true,
     accent: '#38bdf8',
     swatch: ['#38bdf8', '#7dd3fc', '#60a5fa'],
   },
@@ -166,6 +202,7 @@ export const DESIGN_LANGUAGE_SHOWCASE: readonly DesignLanguageItem[] = [
     label: 'Matrix 1010',
     shortLabel: 'Matrix 1010',
     presetId: 'matrix-binary-rain',
+    matchByPreset: true,
     accent: '#00ff66',
     swatch: ['#00ff66', '#22c55e', '#86efac'],
   },
@@ -174,6 +211,7 @@ export const DESIGN_LANGUAGE_SHOWCASE: readonly DesignLanguageItem[] = [
     label: 'Classic / 3D',
     shortLabel: 'Classic / 3D',
     presetId: 'spiral-galaxy-core',
+    matchByPreset: true,
     accent: '#6366f1',
     swatch: ['#34d399', '#22d3ee', '#818cf8'],
   },
@@ -308,6 +346,12 @@ export function studioConfigFromPreset(preset: PresetDefinition): StudioConfig {
         : 'clip',
     seed: norm.seed,
     respectReducedMotion: norm.respectReducedMotion,
+    text: [...norm.text],
+    textFont: norm.textFont,
+    textWeight: norm.textWeight,
+    textMode: norm.textMode,
+    textSpring: norm.textSpring,
+    textInterval: norm.textInterval,
   };
 }
 
@@ -357,6 +401,12 @@ export function createDefaultConfig(initialTheme: ThemeMode = 'light'): StudioCo
     overflow: 'clip',
     seed: null,
     respectReducedMotion: true,
+    text: [...(base?.text ?? defaults.text)],
+    textFont: base?.textFont ?? defaults.textFont,
+    textWeight: base?.textWeight ?? defaults.textWeight,
+    textMode: base?.textMode ?? defaults.textMode,
+    textSpring: base?.textSpring ?? defaults.textSpring,
+    textInterval: base?.textInterval ?? defaults.textInterval,
   };
 }
 
@@ -395,6 +445,12 @@ export function toParticleOptions(config: StudioConfig): ParticleOptions {
     background: config.background,
     seed: config.seed,
     respectReducedMotion: config.respectReducedMotion,
+    text: [...config.text],
+    textFont: config.textFont,
+    textWeight: config.textWeight,
+    textMode: config.textMode,
+    textSpring: Number(config.textSpring.toFixed(2)),
+    textInterval: Number(config.textInterval.toFixed(1)),
     autoPauseOffscreen: true,
     adaptiveFps: true,
   };
@@ -444,6 +500,18 @@ export function getPresetOverrides(config: StudioConfig): Partial<ParticleOption
   if (full.seed !== base.seed) diff.seed = full.seed;
   if (full.respectReducedMotion !== base.respectReducedMotion) {
     diff.respectReducedMotion = full.respectReducedMotion;
+  }
+  if (JSON.stringify(config.text) !== JSON.stringify(base.text)) {
+    diff.text = config.text.length === 1 ? config.text[0] : [...config.text];
+  }
+  if (full.textFont !== base.textFont) diff.textFont = full.textFont;
+  if (String(full.textWeight) !== String(base.textWeight)) diff.textWeight = full.textWeight;
+  if (full.textMode !== base.textMode) diff.textMode = full.textMode;
+  if (Math.abs((full.textSpring ?? 0) - base.textSpring) > 0.005) {
+    diff.textSpring = full.textSpring;
+  }
+  if (Math.abs((full.textInterval ?? 0) - base.textInterval) > 0.05) {
+    diff.textInterval = full.textInterval;
   }
 
   return diff;
@@ -520,6 +588,12 @@ export function decodeConfigFromHash(hash: string): StudioConfig | null {
       overflow: parsed.f ?? 'clip',
       seed: norm.seed,
       respectReducedMotion: norm.respectReducedMotion,
+      text: [...norm.text],
+      textFont: norm.textFont,
+      textWeight: norm.textWeight,
+      textMode: norm.textMode,
+      textSpring: norm.textSpring,
+      textInterval: norm.textInterval,
     };
   } catch {
     return null;

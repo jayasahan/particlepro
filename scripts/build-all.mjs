@@ -285,14 +285,14 @@ async function main() {
   // 4. Print measured bundle sizes & enforce budgets
   console.log('\n4/4 Measured `particlepro` bundle sizes (minified + gzip):');
   const targets = [
-    { label: 'particlepro (core ESM)', file: 'index.js', maxGzKb: 19 },
-    { label: 'particlepro/presets (240 presets)', file: 'presets.js', maxGzKb: 32 },
+    { label: 'particlepro (core ESM)', file: 'index.js', maxGzKb: 25 },
+    { label: 'particlepro/presets (264 presets)', file: 'presets.js', maxGzKb: 36 },
     { label: 'particlepro/webgl (WebGL2 GPU)', file: 'webgl.js', maxGzKb: 6 },
     { label: 'particlepro/elements (WC + data-*)', file: 'elements.js', maxGzKb: 6 },
     { label: 'particlepro/react (React adapter)', file: 'react.js', maxGzKb: 4 },
     { label: 'particlepro/vue (Vue adapter)', file: 'vue.js', maxGzKb: 3 },
     { label: 'particlepro/svelte (Svelte action)', file: 'svelte.js', maxGzKb: 2 },
-    { label: 'CDN browser.global.js (all-in-one)', file: 'browser.global.js', maxGzKb: 58 },
+    { label: 'CDN browser.global.js (all-in-one)', file: 'browser.global.js', maxGzKb: 68 },
   ];
 
   const report = [];

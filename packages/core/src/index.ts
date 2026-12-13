@@ -21,6 +21,8 @@ export type {
   ProjectedParticle,
   RendererFactory,
   RendererKind,
+  TextBurstOptions,
+  TextMode,
 } from './types';
 
 export { createRng, type Rng } from './prng';
@@ -40,6 +42,7 @@ export {
   interactions,
   blendModes,
   renderers,
+  textModes,
   defaults,
   is3dPattern,
   registerPreset,
@@ -56,7 +59,13 @@ export {
   getRendererFactory,
 } from './engine';
 export {
+  sampleTextPoints,
+  clearTextSampleCache,
+  type TextSampleOptions,
+} from './text-sampler';
+export {
   triggerBurst,
+  triggerTextBurst,
   type AttachedParticles,
   type BurstHandle,
 } from './attach';

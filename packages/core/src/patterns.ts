@@ -4,6 +4,7 @@ import type {
   PatternKernel,
   PatternName,
 } from './types';
+import { sampleTextPoints } from './text-sampler';
 
 const TAU = Math.PI * 2;
 const wrap = (n: number): number => ((n % 1) + 1) % 1;
@@ -15,13 +16,37 @@ interface RegisteredPattern {
 
 const customPatterns = new Map<string, RegisteredPattern>();
 
+function sampleTextCoord(
+  p: ParticleSeedPoint,
+  word: string,
+  options?: NormalizedParticleOptions
+): [number, number] {
+  const count = Math.max(64, Math.min(2048, options?.count ?? 256));
+  const pts = sampleTextPoints(word, count, {
+    font: options?.textFont,
+    weight: options?.textWeight,
+    mode: options?.textMode,
+    aspect: 2,
+    seed: options?.seed ?? 1337,
+  });
+  const total = pts.length >> 1;
+  if (total === 0) {
+    return [0, 0];
+  }
+  const idx = Math.min(total - 1, Math.floor(wrap(p.a) * total));
+  const sx = pts[idx * 2] ?? 0;
+  const sy = pts[idx * 2 + 1] ?? 0;
+  return [Number.isFinite(sx) ? sx : 0, Number.isFinite(sy) ? sy : 0];
+}
+
 function builtinPosition(
   pattern: PatternName,
   p: ParticleSeedPoint,
   time: number,
   spread: number,
   gravity: number,
-  turbulence: number
+  turbulence: number,
+  options?: NormalizedParticleOptions
 ): [number, number, number] {
   const a = p.a * TAU;
   const t = time;
@@ -472,6 +497,75 @@ function builtinPosition(
       break;
     }
 
+    // ── Particle Typography & Text Fireworks ──────────────────────
+    case 'text': {
+      const words = options?.text?.length ? options.text : ['PARTICLEPRO'];
+      const [tx, ty] = sampleTextCoord(p, words[0]!, options);
+      x = tx * spread;
+      y = ty * spread + g * 0.04;
+      break;
+    }
+    case 'text-morph': {
+      const words = options?.text?.length ? options.text : ['PARTICLEPRO'];
+      const interval = Math.max(1, options?.textInterval ?? 3.6);
+      const wIdx =
+        ((Math.floor(t / interval) % words.length) + words.length) %
+        words.length;
+      const [tx, ty] = sampleTextCoord(p, words[wIdx]!, options);
+      x = tx * spread;
+      y = ty * spread + g * 0.04;
+      break;
+    }
+    case 'text-wave': {
+      const words = options?.text?.length ? options.text : ['PARTICLEPRO'];
+      const interval = Math.max(1, options?.textInterval ?? 3.6);
+      const wIdx =
+        words.length > 1
+          ? ((Math.floor(t / interval) % words.length) + words.length) %
+            words.length
+          : 0;
+      const [tx, ty] = sampleTextCoord(p, words[wIdx]!, options);
+      x = (tx + Math.cos(ty * 3.2 + t * 1.6 + phase * 0.15) * 0.02) * spread;
+      y = (ty + Math.sin(tx * 4.5 + t * 2.2) * 0.055) * spread + g * 0.04;
+      break;
+    }
+    case 'text-fireworks': {
+      const words = options?.text?.length ? options.text : ['PARTICLEPRO'];
+      const interval = Math.max(1, options?.textInterval ?? 3.6);
+      const period = Math.max(2.0, interval * 1.15);
+      const cycleIdx =
+        ((Math.floor(t / period) % words.length) + words.length) % words.length;
+      const u = wrap(t / period);
+      const [tx, ty] = sampleTextCoord(p, words[cycleIdx]!, options);
+      const targetX = tx * spread;
+      const targetY = -0.12 + ty * 0.88 * spread;
+      const apexY = -0.12;
+
+      if (u < 0.22) {
+        const p1 = u / 0.22;
+        const climb = 1 - Math.pow(1 - p1, 2.2);
+        const tail = p.b * 0.2;
+        const tp = Math.max(0, p1 - tail);
+        const tc = 1 - Math.pow(1 - tp, 2.2);
+        x = Math.sin(phase + t * 14) * 0.02 * tail * 5;
+        y = 0.92 + (apexY - 0.92) * tc + (1 - climb) * 0.02;
+      } else if (u < 0.42) {
+        const p2 = (u - 0.22) / 0.2;
+        const ease = 1 - Math.pow(1 - p2, 3);
+        x = targetX * ease;
+        y = apexY + (targetY - apexY) * ease;
+      } else if (u < 0.72) {
+        x = targetX + Math.sin(t * 2 + phase) * 0.005;
+        y = targetY + Math.cos(t * 1.8 + d * TAU) * 0.005;
+      } else {
+        const p4 = (u - 0.72) / 0.28;
+        const outAng = Math.atan2(targetY - apexY, targetX);
+        x = targetX + Math.cos(outAng) * (0.04 + p.c * 0.08) * p4;
+        y = targetY + (0.38 + g * 0.22) * p4 * p4 * (0.75 + d * 0.5);
+      }
+      break;
+    }
+
     default: {
       x = (p.a * 2 - 1) * spread;
       y = (p.b * 2 - 1) * spread;
@@ -525,7 +619,8 @@ export function getPattern(name: PatternName): PatternKernel | undefined {
       time,
       spread,
       options?.gravity ?? 0,
-      options?.turbulence ?? 0
+      options?.turbulence ?? 0,
+      options
     );
 }
 
@@ -566,6 +661,7 @@ export function position(
     time,
     spread,
     options?.gravity ?? 0,
-    options?.turbulence ?? 0
+    options?.turbulence ?? 0,
+    options
   );
 }

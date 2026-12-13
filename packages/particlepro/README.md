@@ -2,7 +2,7 @@
 
 **Particle effects for any interface. Any element. Any layer. Any design language.**
 
-A zero-dependency, SSR-safe UI particle effects engine that attaches to **any DOM element** (heroes, cards, buttons, inputs, modals, sections) on **any stacking layer** (`background`, `foreground`, `overlay`, `border`) with **37 procedural motion kernels**, **11 Design Languages**, **16 shapes**, **240 curated presets**, **Canvas 2D + opt-in WebGL2**, native **`<particle-pro>`** Web Components, declarative **`data-particles`** HTML, first-party **React / Vue / Svelte** adapters, and a distributable **AI Agent Skill**.
+A zero-dependency, SSR-safe UI particle effects engine that attaches to **any DOM element** (heroes, cards, buttons, inputs, modals, sections) on **any stacking layer** (`background`, `foreground`, `overlay`, `border`) with **41 procedural motion kernels**, **11 Design Languages**, **16 shapes**, **264 curated presets (12 categories)**, **Particle Typography & Text Fireworks**, **Canvas 2D + opt-in WebGL2**, native **`<particle-pro>`** Web Components, declarative **`data-particles`** HTML, first-party **React / Vue / Svelte** adapters, and a distributable **AI Agent Skill**.
 
 [![Live Studio](https://img.shields.io/badge/Live%20Studio-particlepro.vercel.app-5ef2d6?style=flat&logo=vercel&logoColor=060913)](https://particlepro.vercel.app)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
@@ -22,8 +22,8 @@ A zero-dependency, SSR-safe UI particle effects engine that attaches to **any DO
 | **Attach to any element + layer (`background`/`foreground`/`overlay`/`border`)** | **Built-in (`Particles.attach`)** | Manual container CSS | Manual container CSS | Viewport only | Background only |
 | **Triggers (`always`, `hover`, `click`, `focus`, `visible`, `scroll`)** | **Built-in** | Partial | No | Click via manual call | No |
 | **Overflow bleed beyond rounded buttons/cards** | **Built-in (`overflow: 'bleed'`)** | No | No | Viewport only | No |
-| **One-shot UI bursts (`Particles.burst`)** | **Built-in** | Separate confetti plugin | No | Confetti only | No |
-| **37 built-in 2D + 3D patterns & 240 curated presets** | **Built-in (tree-shakeable)** | Separate preset bundles | 1 network pattern | Confetti bursts | ~12 WebGL shaders |
+| **One-shot UI & Text Firework bursts (`Particles.burst` & `Particles.burstText`)** | **Built-in** | Separate confetti plugin | No | Confetti only | No |
+| **41 built-in 2D + 3D + Typography patterns & 264 curated presets (12 categories)** | **Built-in (tree-shakeable)** | Separate preset bundles | 1 network pattern | Confetti bursts | ~12 WebGL shaders |
 | **Canvas 2D + opt-in WebGL2 GPU mode** | **Both (`canvas2d` / `webgl` / `auto`)** | Canvas 2D | Canvas 2D | Canvas 2D | WebGL only (Three.js) |
 | **Zero-JS `<particle-pro>` & `data-particles` HTML** | **Built-in** | No | No | No | No |
 | **React / Vue / Svelte adapters in one package** | **Subpath exports (`particlepro/*`)** | Separate npm packages | Community wrappers | Manual | Manual |
@@ -76,7 +76,81 @@ In plain HTML, use `design-style` on `<particle-pro>` (avoiding collision with i
 
 ---
 
-## Donghua Xianxia & Matrix Code (New in v1.2)
+## Particle Typography & Text Fireworks (New in v1.3)
+
+Turn any headline, brand wordmark, or celebration message into interactive particle typography — powered by a **zero-dependency offscreen font sampler** (with SSR/Node bitmap fallback and automatic `document.fonts.ready` refresh), **4 dedicated kernels** (`text`, `text-fireworks`, `text-morph`, `text-wave`), **6 text controls** (`text`, `textFont`, `textWeight`, `textMode`, `textSpring`, `textInterval`), and **24 curated typography presets** (`typography-text`) spanning all **11 Design Languages**:
+
+### Vanilla JS / TypeScript (`pattern: 'text-fireworks'` & `Particles.burstText`)
+
+```ts
+import { Particles } from 'particlepro';
+import { presetOptionsMap } from 'particlepro/presets';
+
+Particles.registerPresets(presetOptionsMap);
+
+// Continuous Text Fireworks hero banner — rockets launch and spell words in mid-air
+Particles.attach('#launch-hero', {
+  pattern: 'text-fireworks',
+  text: ['LAUNCHED', 'PARTICLEPRO', '2026'],
+  textFont: 'Inter, system-ui, sans-serif',
+  textWeight: 800,
+  textMode: 'fill', // 'fill' | 'outline'
+  textSpring: 0.14,
+  textInterval: 3.5,
+  layer: 'background',
+  trigger: 'visible',
+});
+
+// One-shot mid-air Text Firework burst from any button or { x, y } coordinate
+document.querySelector('#btn')?.addEventListener('click', () => {
+  Particles.burstText('#btn', 'SHIPPED!', {
+    colors: ['#6366f1', '#22d3ee', '#f59e0b', '#ec4899'],
+    count: 260,
+    duration: 2400,
+  });
+});
+```
+
+### Zero-JS Web Component (`<particle-pro>`)
+
+```html
+<!-- Pipe-separated words automatically morph on text-interval -->
+<particle-pro
+  pattern="text-morph"
+  text="ANY ELEMENT | ANY LAYER | ANY STYLE"
+  text-mode="outline"
+  design-style="swiss-brutalist"
+  layer="background"
+  trigger="visible"
+></particle-pro>
+```
+
+### React (`useParticleTextBurst`)
+
+```tsx
+'use client';
+
+import { useParticleTextBurst } from 'particlepro/react';
+
+export function ShipButton() {
+  const burstText = useParticleTextBurst({
+    colors: ['#6366f1', '#22d3ee', '#f59e0b'],
+  });
+
+  return (
+    <button
+      type="button"
+      onClick={(e) => burstText(e.currentTarget, 'SHIPPED!')}
+    >
+      Deploy Release
+    </button>
+  );
+}
+```
+
+---
+
+## Donghua Xianxia & Matrix Code (v1.2)
 
 ParticlePro v1.2 expands into two expressive cinematic realms — **Chinese Donghua / Xianxia** and **Matrix / Cyber Code** — engineered for both dark midnight canvases and crisp light rice-paper or Swiss terminal surfaces:
 
@@ -134,7 +208,7 @@ npm install particlepro
 import { Particles } from 'particlepro';
 import { presetOptionsMap } from 'particlepro/presets';
 
-// Register the 240 curated presets once at startup
+// Register the 264 curated presets once at startup
 Particles.registerPresets(presetOptionsMap);
 
 // Attach to any element on any layer with automatic resize, offscreen pause & reduced motion
@@ -296,11 +370,11 @@ Import only what you need — every subpath is tree-shakeable ESM + CJS with str
 
 | Subpath | Contents | Target Gzip Budget |
 | --- | --- | --- |
-| `particlepro` | Core engine (`Particles`, `attach`, `burst`, 37 patterns, 11 design languages, 16 shapes, Canvas 2D) | `< 14 KB` |
-| `particlepro/presets` | 240 presets across 11 categories, palettes, `getPreset`, `searchPresets`, `getPresetsByCategory` | `< 12 KB` (tree-shakeable) |
+| `particlepro` | Core engine (`Particles`, `attach`, `burst`, `burstText`, 41 patterns, 11 design languages, 16 shapes, Canvas 2D) | `< 14 KB` |
+| `particlepro/presets` | 264 presets across 12 categories, palettes, `getPreset`, `searchPresets`, `getPresetsByCategory` | `< 12 KB` (tree-shakeable) |
 | `particlepro/webgl` | Zero-dependency WebGL2 instanced GPU renderer plugin | `< 5 KB` |
 | `particlepro/elements` | Native `<particle-pro>` Web Component & `data-particles` auto-boot | `< 4 KB` |
-| `particlepro/react` | React 18/19 SSR-safe component & hooks | `< 3 KB` (excl. peer `react`) |
+| `particlepro/react` | React 18/19 SSR-safe component & hooks (`useParticles`, `useParticleBurst`, `useParticleTextBurst`) | `< 3 KB` (excl. peer `react`) |
 | `particlepro/vue` | Vue 3 component & composable | `< 3 KB` (excl. peer `vue`) |
 | `particlepro/svelte` | Svelte 4/5 action (`use:particles`) | `< 2 KB` (excl. peer `svelte`) |
 | `particlepro/browser` | All-in-one CDN global script (`dist/browser.global.js`) | `< 32 KB` |
@@ -311,15 +385,16 @@ Import only what you need — every subpath is tree-shakeable ESM + CJS with str
 
 ## Patterns, Design Languages, Shapes & Interactions
 
-- **37 Built-In Patterns**:
+- **41 Built-In Patterns**:
   - **2D Ambient & Weather (11)**: `snow`, `rain`, `fireflies`, `confetti`, `dust`, `bubbles`, `petals`, `embers`, `aurora`, `fog`, `pastel-orbs`
   - **2D Dynamic & Geometric (10)**: `wave`, `vortex`, `fountain`, `constellation`, `flowfield`, `matrix`, `matrix-rain`, `ripples`, `border-orbit`, `fluid-ring`
   - **Chinese Donghua & Xianxia (4)**: `flying-swords`, `spirit-arrows`, `bagua-array`, `hanzi-stream`
   - **Perspective 3D (8)**: `stars`, `galaxy`, `sphere`, `helix`, `tunnel`, `torus`, `cube`, `dna`
   - **Event & Burst Kernels (4)**: `burst`, `fireworks`, `sparkle-pop`, `shockwave`
+  - **Particle Typography & Text Fireworks (4)**: `text`, `text-fireworks`, `text-morph`, `text-wave`
   - Plus custom user-registered kernels (`Particles.registerPattern(...)`)
 - **11 Design Languages (`style`)**: `default`, `modern-fluid`, `swiss-brutalist`, `editorial-pastel`, `duotone`, `liquid-glass`, `plushy`, `pencil-sketch`, `ink-blueprint`, `halftone`, `ink-wash`
-- **240 Curated Presets** across 11 categories: `design-languages`, `donghua-xianxia`, `matrix-code`, `ambient`, `cosmic-3d`, `weather`, `ui-bursts`, `geometric-cyber`, `organic-fluid`, `festive`, `cursor-scroll`
+- **264 Curated Presets** across 12 categories: `design-languages`, `typography-text`, `donghua-xianxia`, `matrix-code`, `ambient`, `cosmic-3d`, `weather`, `ui-bursts`, `geometric-cyber`, `organic-fluid`, `festive`, `cursor-scroll`
 - **16 Shapes**: `circle`, `glow`, `ring`, `star`, `diamond`, `square`, `triangle`, `hex`, `streak`, `confetti`, `spark`, `heart`, `sword`, `arrow`, `hanzi`, `symbol`
 - **9 Pointer Interactions**: `none`, `repel`, `attract`, `connect`, `vortex`, `orbit`, `bubble`, `pulse`, `scatter`
 - **Accessibility & Performance Built In**:
@@ -343,7 +418,7 @@ ParticlePro is engineered from day one for AI coding agents (**Antigravity**, **
 
 ## Documentation & Community
 
-- [Product Roadmap](ROADMAP.md) — shipped milestones and upcoming v1.3–v1.5 features (Text Fireworks, 2D/3D SVG Shapes, Custom Emoji & Image Particles)
+- [Product Roadmap](ROADMAP.md) — shipped milestones and upcoming v1.4–v1.5 features (2D/3D SVG Shapes & Extruded Letters, Custom Emoji & Image Particles)
 - [Integration Guide](docs/INTEGRATION.md) — layouts, lifecycles, troubleshooting, and deployment
 - [Publishing & Release Guide](docs/PUBLISHING.md) — npm 2FA/provenance, jsDelivr/UNPKG verification, and Vercel deployment
 - [AI Agent Skill](skills/particlepro/SKILL.md) & [Integration Recipes](skills/particlepro/references/integration-recipes.md)

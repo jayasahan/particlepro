@@ -8,6 +8,7 @@ import type {
   ParticleShape,
   PatternName,
   RendererKind,
+  TextMode,
 } from '@particlepro/core';
 import {
   ParticleProElement,
@@ -58,6 +59,12 @@ export interface ParticleProJSXAttributes {
   'interaction-mode'?: InteractionMode;
   'interaction-strength'?: number | string;
   renderer?: RendererKind;
+  text?: string;
+  'text-font'?: string;
+  'text-weight'?: number | string;
+  'text-mode'?: TextMode;
+  'text-spring'?: number | string;
+  'text-interval'?: number | string;
   seed?: number | string;
   paused?: boolean | string;
   'respect-reduced-motion'?: boolean | string;

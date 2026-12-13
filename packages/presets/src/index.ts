@@ -16,6 +16,7 @@ export {
 } from './genome.js';
 
 import { designLanguagesPresets } from './categories/design-languages.js';
+import { typographyTextPresets } from './categories/typography-text.js';
 import { donghuaXianxiaPresets } from './categories/donghua-xianxia.js';
 import { matrixCodePresets } from './categories/matrix-code.js';
 import { ambientPresets } from './categories/ambient.js';
@@ -30,6 +31,7 @@ import type { PresetCategoryMeta } from './genome.js';
 
 export {
   designLanguagesPresets,
+  typographyTextPresets,
   donghuaXianxiaPresets,
   matrixCodePresets,
   ambientPresets,
@@ -44,6 +46,7 @@ export {
 
 export const allPresets: readonly PresetDefinition[] = [
   ...designLanguagesPresets,
+  ...typographyTextPresets,
   ...donghuaXianxiaPresets,
   ...matrixCodePresets,
   ...ambientPresets,
@@ -62,6 +65,12 @@ export const presetCategories: readonly PresetCategoryMeta[] = [
     label: 'Design Languages',
     description: 'Curated Modern Fluid, Editorial Pastel, Swiss Brutalist, Liquid Glass, Plushy 3D, Pencil Sketch, Ink Blueprint, Duotone, and Halftone systems.',
     count: designLanguagesPresets.length,
+  },
+  {
+    id: 'typography-text',
+    label: 'Typography & Text Fireworks',
+    description: 'Interactive particle typography, celebratory mid-air text fireworks, kinetic word morphs, wave lettering, and design-language type systems.',
+    count: typographyTextPresets.length,
   },
   {
     id: 'donghua-xianxia',
@@ -143,6 +152,7 @@ export const presetOptionsMap: Record<string, ParticleOptions> = /*#__PURE__*/ (
 
 const presetsByCategoryMap: Record<PresetCategory, readonly PresetDefinition[]> = {
   'design-languages': designLanguagesPresets,
+  'typography-text': typographyTextPresets,
   'donghua-xianxia': donghuaXianxiaPresets,
   'matrix-code': matrixCodePresets,
   ambient: ambientPresets,

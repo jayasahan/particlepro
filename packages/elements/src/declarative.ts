@@ -191,7 +191,15 @@ export function observeDeclarativeParticles(root?: Node): () => void {
     childList: true,
     subtree: true,
     attributes: true,
-    attributeFilter: ['data-particles'],
+    attributeFilter: [
+      'data-particles',
+      'data-particles-text',
+      'data-particles-text-font',
+      'data-particles-text-weight',
+      'data-particles-text-mode',
+      'data-particles-text-spring',
+      'data-particles-text-interval',
+    ],
   });
 
   return () => {

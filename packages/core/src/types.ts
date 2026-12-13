@@ -41,6 +41,11 @@ export type PatternName =
   | 'fireworks'
   | 'sparkle-pop'
   | 'shockwave'
+  // Particle Typography & Text Fireworks
+  | 'text'
+  | 'text-fireworks'
+  | 'text-morph'
+  | 'text-wave'
   | (string & {});
 
 export type ParticleShape =
@@ -86,6 +91,7 @@ export type DesignStyle =
   | 'halftone'
   | 'ink-wash';
 export type RendererKind = 'canvas2d' | 'webgl' | 'auto';
+export type TextMode = 'fill' | 'outline';
 export type AttachLayer = 'background' | 'foreground' | 'overlay' | 'border';
 export type AttachTrigger = 'always' | 'hover' | 'click' | 'focus' | 'visible' | 'scroll';
 export type OverflowMode = 'clip' | 'bleed';
@@ -181,6 +187,18 @@ export interface ParticleOptions {
   maxFps?: number;
   /** Rendering backend ('canvas2d' | 'webgl' | 'auto'). */
   renderer?: RendererKind;
+  /** Text string (supports '\n' multiline) or array of words for text / text-fireworks / text-morph / text-wave. */
+  text?: string | readonly string[];
+  /** CSS font family used by the offscreen text sampler. */
+  textFont?: string;
+  /** CSS font weight (400..900 or keyword like 'bold') used by the text sampler. */
+  textWeight?: number | string;
+  /** Sample filled letter interiors ('fill') or crisp hollow contours ('outline'). */
+  textMode?: TextMode;
+  /** Spring stiffness (0.02..0.5) controlling return-to-text & morph speed. */
+  textSpring?: number;
+  /** Hold/cycle interval in seconds (1..20) for text-morph and text-fireworks sequences. */
+  textInterval?: number;
   /** Start animating immediately on construction. */
   autoStart?: boolean;
 }
@@ -216,6 +234,12 @@ export interface NormalizedParticleOptions {
   adaptiveFps: boolean;
   maxFps: number;
   renderer: RendererKind;
+  text: string[];
+  textFont: string;
+  textWeight: string;
+  textMode: TextMode;
+  textSpring: number;
+  textInterval: number;
   autoStart: boolean;
 }
 
@@ -241,6 +265,11 @@ export interface BurstOptions extends ParticleOptions {
   duration?: number;
   /** Origin coordinates in viewport pixels (inferred automatically if an Element is passed). */
   origin?: { x: number; y: number };
+}
+
+export interface TextBurstOptions extends BurstOptions {
+  /** Text string to spell in mid-air after the rocket bursts. */
+  text?: string | readonly string[];
 }
 
 export interface ParticleMetrics {
@@ -281,6 +310,7 @@ export type RendererFactory = (canvas: HTMLCanvasElement) => ParticleRenderer | 
 
 export type PresetCategory =
   | 'design-languages'
+  | 'typography-text'
   | 'donghua-xianxia'
   | 'matrix-code'
   | 'ambient'

@@ -25,9 +25,11 @@ import { scheduler, type ScheduledTask } from './scheduler';
 import {
   attachParticlesWith,
   triggerBurst,
+  triggerTextBurst,
   type AttachedParticles,
 } from './attach';
-import type { AttachOptions } from './types';
+import { clearTextSampleCache, sampleTextPoints } from './text-sampler';
+import type { AttachOptions, PatternName } from './types';
 
 const TAU = Math.PI * 2;
 const GOLDEN_ANGLE = 2.399963229728653;
@@ -38,6 +40,22 @@ interface FluidPulse {
   x: number;
   y: number;
   birthTime: number;
+}
+
+interface TextParticleState {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+}
+
+function isTextPattern(pattern: PatternName): boolean {
+  return (
+    pattern === 'text' ||
+    pattern === 'text-fireworks' ||
+    pattern === 'text-morph' ||
+    pattern === 'text-wave'
+  );
 }
 
 const rendererRegistry = new Map<string, RendererFactory>();
@@ -86,6 +104,7 @@ export function attachParticles(
 export class Particles {
   static attach = attachParticles;
   static burst = triggerBurst;
+  static burstText = triggerTextBurst;
   static registerPattern = registerPattern;
   static registerRenderer = registerRenderer;
   static registerPreset = registerPreset;
@@ -122,6 +141,9 @@ export class Particles {
   private focalInitialized = false;
   private lastPointerMoveMs = 0;
   private pulses: FluidPulse[] = [];
+  private textState: TextParticleState[] = [];
+  private textInitialized = false;
+  private lastTextFrameMs = 0;
 
   private readonly motion: MediaQueryList | null;
   private readonly resizeObserver: ResizeObserver | null;
@@ -238,6 +260,25 @@ export class Particles {
     this.seed();
     this.resize();
 
+    if (
+      typeof document !== 'undefined' &&
+      document.fonts &&
+      typeof document.fonts.ready?.then === 'function'
+    ) {
+      void document.fonts.ready.then(
+        () => {
+          clearTextSampleCache();
+          if (!this.destroyed && isTextPattern(this.options.pattern)) {
+            this.textInitialized = false;
+            this.render();
+          }
+        },
+        () => {
+          // Ignore font loading rejection in restricted environments
+        }
+      );
+    }
+
     if (this.options.autoStart) {
       this.start();
     }
@@ -341,6 +382,7 @@ export class Particles {
     }
 
     this.points = next;
+    this.textInitialized = false;
   }
 
   /**
@@ -362,9 +404,19 @@ export class Particles {
 
   resize(): this {
     this.assertAlive();
+    const prevW = this.width;
+    const prevH = this.height;
     const rect = this.canvas.getBoundingClientRect();
     this.width = rect.width;
     this.height = rect.height;
+    if (
+      prevW === 0 ||
+      prevH === 0 ||
+      Math.abs(this.width - prevW) > 2 ||
+      Math.abs(this.height - prevH) > 2
+    ) {
+      this.textInitialized = false;
+    }
     const baseDpr =
       typeof window !== 'undefined' && window.devicePixelRatio
         ? window.devicePixelRatio
@@ -443,6 +495,7 @@ export class Particles {
     if (next.pattern !== prev.pattern) {
       this.focalInitialized = false;
       this.pulses.length = 0;
+      this.textInitialized = false;
     }
 
     if (reseed) {
@@ -480,6 +533,7 @@ export class Particles {
     this.time = time;
     this.focalInitialized = false;
     this.pulses.length = 0;
+    this.textInitialized = false;
     this.render();
     return this;
   }
@@ -803,6 +857,478 @@ export class Particles {
     return projected;
   }
 
+  private renderTextPattern(
+    o: NormalizedParticleOptions,
+    w: number,
+    h: number,
+    drawCount: number,
+    activePointer: [number, number] | null,
+    colors: readonly string[]
+  ): ProjectedParticle[] {
+    const projected: ProjectedParticle[] = [];
+    if (drawCount <= 0 || w <= 0 || h <= 0) {
+      return projected;
+    }
+
+    const reducedMotion = this.isReducedMotion();
+    const t = this.time;
+    const aspect = w / h;
+    const words = o.text.length > 0 ? o.text : ['PARTICLEPRO'];
+    const wordCount = words.length;
+    const colorLen = Math.max(1, colors.length);
+    const canInteract =
+      activePointer !== null &&
+      o.interaction > 0 &&
+      o.interactionStrength > 0 &&
+      o.interactionMode !== 'none' &&
+      o.interactionMode !== 'connect';
+
+    let poolIdx = 0;
+    const pushProjected = (
+      sx: number,
+      sy: number,
+      radius: number,
+      alpha: number,
+      color: string,
+      rotation: number,
+      index: number
+    ): void => {
+      let item = this.projectedPool[poolIdx];
+      if (!item) {
+        item = {
+          x: sx,
+          y: sy,
+          z: 0,
+          radius,
+          alpha,
+          color,
+          rotation,
+          index,
+        };
+        this.projectedPool[poolIdx] = item;
+      } else {
+        item.x = sx;
+        item.y = sy;
+        item.z = 0;
+        item.radius = radius;
+        item.alpha = alpha;
+        item.color = color;
+        item.rotation = rotation;
+        item.index = index;
+        item.glyph = undefined;
+      }
+      poolIdx++;
+      projected.push(item);
+    };
+
+    if (o.pattern === 'text-fireworks') {
+      const period = Math.max(2.0, o.textInterval * 1.15);
+      const rawCycle = Math.floor(t / period);
+      const cycleIdx = ((rawCycle % wordCount) + wordCount) % wordCount;
+      const activeWord = words[cycleIdx] ?? 'PARTICLEPRO';
+      const pts = sampleTextPoints(activeWord, drawCount, {
+        font: o.textFont,
+        weight: o.textWeight,
+        mode: o.textMode,
+        aspect,
+        seed: o.seed,
+      });
+
+      const apexX = w * 0.5;
+      const apexY = h * 0.44;
+      const drift = Math.sin(cycleIdx * GOLDEN_ANGLE) * Math.min(w * 0.08, 48);
+      const launchX = w * 0.5 + drift;
+      const launchY = h * 0.96;
+
+      if (reducedMotion) {
+        for (let i = 0; i < drawCount; i++) {
+          const p = this.points[i];
+          if (!p) continue;
+          const tx = w * 0.5 + (pts[i * 2] ?? 0) * (w * 0.5) * o.spread;
+          const ty = apexY + (pts[i * 2 + 1] ?? 0) * (h * 0.46) * o.spread;
+          const sizeMult = Math.max(
+            0.1,
+            1 + ((p.sizeFactor ?? 0.5) - 0.5) * 2 * o.sizeVariation
+          );
+          const radius = Math.min(100, Math.max(0.1, o.size * sizeMult));
+          const colorIdx = p.colorIndex !== undefined ? p.colorIndex : i;
+          const color = colors[colorIdx % colorLen] ?? '#ffffff';
+          pushProjected(tx, ty, radius, o.opacity, color, p.phase ?? 0, i);
+        }
+        return projected;
+      }
+
+      const u = (((t % period) + period) % period) / period;
+
+      if (u < 0.22) {
+        // Stage 1: Ballistic rocket launch with sparkling tail (~35 particles)
+        const p1 = u / 0.22;
+        const climb = 1 - Math.pow(1 - p1, 2.2);
+        const headX =
+          launchX +
+          (apexX - launchX) * p1 +
+          Math.sin(p1 * Math.PI * 3) * 4 * (1 - p1);
+        const headY = launchY + (apexY - launchY) * climb;
+        const tailCount = Math.min(36, drawCount);
+
+        for (let i = 0; i < tailCount; i++) {
+          const p = this.points[i];
+          if (!p) continue;
+          const sizeMult = Math.max(
+            0.1,
+            1 + ((p.sizeFactor ?? 0.5) - 0.5) * 2 * o.sizeVariation
+          );
+          const baseR = Math.min(100, Math.max(0.1, o.size * sizeMult));
+          const colorIdx = p.colorIndex !== undefined ? p.colorIndex : i;
+          const color = colors[colorIdx % colorLen] ?? '#ffffff';
+          const rot = (p.phase ?? 0) + t * 4;
+
+          if (i === 0) {
+            pushProjected(
+              headX,
+              headY,
+              Math.min(100, baseR * 2.1),
+              Math.min(1, o.opacity * 1.15),
+              color,
+              rot,
+              i
+            );
+          } else {
+            const tailFrac = i / Math.max(1, tailCount - 1);
+            const tp = Math.max(0, p1 - tailFrac * 0.24);
+            const tClimb = 1 - Math.pow(1 - tp, 2.2);
+            const sx =
+              launchX +
+              (apexX - launchX) * tp +
+              Math.sin((p.phase ?? 0) + t * 18) * (2 + tailFrac * 7);
+            const sy = launchY + (apexY - launchY) * tClimb + tailFrac * 10;
+            const alpha =
+              o.opacity *
+              (1 - tailFrac) *
+              (0.65 + 0.35 * Math.sin(t * 24 + (p.phase ?? 0)));
+            if (alpha > 0.01) {
+              pushProjected(
+                sx,
+                sy,
+                Math.max(0.3, baseR * (1.35 - tailFrac * 0.9)),
+                Math.min(1, alpha),
+                color,
+                rot,
+                i
+              );
+            }
+          }
+        }
+        return projected;
+      }
+
+      const gAccel = 180 + o.gravity * 120;
+      const isExpand = u < 0.42;
+      const isHold = u >= 0.42 && u < 0.72;
+      const p2 = isExpand ? (u - 0.22) / 0.2 : 1;
+      const ease2 = isExpand ? 1 - Math.pow(1 - p2, 3) : 1;
+      const flash2 = isExpand && p2 < 0.18 ? 1 - p2 / 0.18 : 0;
+      const p3 = isHold ? (u - 0.42) / 0.3 : 0;
+      const p4 = !isExpand && !isHold ? (u - 0.72) / 0.28 : 0;
+      const fallSec = p4 * period * 0.28;
+      const fade4 = !isExpand && !isHold ? Math.pow(1 - p4, 1.6) : 1;
+
+      for (let i = 0; i < drawCount; i++) {
+        const p = this.points[i];
+        if (!p) continue;
+        const tx = w * 0.5 + (pts[i * 2] ?? 0) * (w * 0.5) * o.spread;
+        const ty = apexY + (pts[i * 2 + 1] ?? 0) * (h * 0.46) * o.spread;
+
+        const sizeMult = Math.max(
+          0.1,
+          1 + ((p.sizeFactor ?? 0.5) - 0.5) * 2 * o.sizeVariation
+        );
+        const baseR = Math.min(100, Math.max(0.1, o.size * sizeMult));
+        const colorIdx = p.colorIndex !== undefined ? p.colorIndex : i;
+        const color = colors[colorIdx % colorLen] ?? '#ffffff';
+        const phase = p.phase ?? 0;
+
+        let sx: number;
+        let sy: number;
+        let radius: number;
+        let alpha: number;
+
+        if (isExpand) {
+          // Stage 2: Apex flash & cubic ease-out explosion into letters
+          sx = apexX + (tx - apexX) * ease2;
+          sy = apexY + (ty - apexY) * ease2;
+          radius = Math.min(100, baseR * (1 + flash2 * 1.4));
+          alpha = Math.min(1, o.opacity * (0.75 + 0.25 * ease2 + flash2 * 0.35));
+        } else if (isHold) {
+          // Stage 3: Crisp sparkling mid-air hold
+          sx = tx + Math.sin(t * 1.8 + phase) * 1.2;
+          sy = ty + Math.cos(t * 1.5 + p.c * TAU) * 1.2 + p3 * 4;
+          const twinkle = 0.72 + 0.28 * Math.sin(t * 9 + phase * 6);
+          radius = Math.min(100, baseR * (0.9 + 0.2 * twinkle));
+          alpha = Math.min(1, o.opacity * twinkle);
+        } else {
+          // Stage 4: Gravity willow cascade & smooth fade
+          const outAng = Math.atan2(ty - apexY, tx - apexX);
+          const driftMag = (14 + p.c * 24) * p4;
+          sx =
+            tx +
+            Math.cos(outAng) * driftMag +
+            Math.sin(t * 3 + phase) * 2.5 * p4;
+          sy =
+            ty +
+            4 +
+            Math.sin(outAng) * driftMag * 0.4 +
+            0.5 * gAccel * fallSec * fallSec * (0.75 + (p.d ?? 0.5) * 0.5);
+          const twinkle = 0.75 + 0.25 * Math.sin(t * 12 + phase * 6);
+          alpha = Math.max(0, o.opacity * fade4 * twinkle);
+          if (alpha <= 0.008) continue;
+          radius = Math.max(0.2, baseR * (1 - p4 * 0.45));
+        }
+
+        if (canInteract && activePointer) {
+          const dx = sx - activePointer[0];
+          const dy = sy - activePointer[1];
+          const dist = Math.hypot(dx, dy);
+          if (dist < o.interaction) {
+            const force = (1 - dist / o.interaction) * o.interactionStrength;
+            const dir = dist > 0.001 ? Math.atan2(dy, dx) : i * GOLDEN_ANGLE;
+            sx += Math.cos(dir) * o.interaction * force * 0.45;
+            sy += Math.sin(dir) * o.interaction * force * 0.45;
+          }
+        }
+
+        const rot = phase + t * (0.6 + (p.d ?? 0.5) * 1.2);
+        pushProjected(sx, sy, radius, alpha, color, rot, i);
+      }
+
+      return projected;
+    }
+
+    if (o.pattern === 'text-wave') {
+      const wIdx =
+        wordCount > 1
+          ? ((Math.floor(t / o.textInterval) % wordCount) + wordCount) %
+            wordCount
+          : 0;
+      const activeWord = words[wIdx] ?? 'PARTICLEPRO';
+      const pts = sampleTextPoints(activeWord, drawCount, {
+        font: o.textFont,
+        weight: o.textWeight,
+        mode: o.textMode,
+        aspect,
+        seed: o.seed,
+      });
+
+      for (let i = 0; i < drawCount; i++) {
+        const p = this.points[i];
+        if (!p) continue;
+        const tx = w * 0.5 + (pts[i * 2] ?? 0) * (w * 0.5) * o.spread;
+        const ty = h * 0.5 + (pts[i * 2 + 1] ?? 0) * (h * 0.5) * o.spread;
+        const phase = p.phase ?? 0;
+
+        let sx = reducedMotion
+          ? tx
+          : tx + Math.cos(ty * 0.014 + t * 1.6 + phase * 0.15) * 4.5 * o.spread;
+        let sy = reducedMotion
+          ? ty
+          : ty + Math.sin(tx * 0.018 + t * 2.2) * 14 * o.spread;
+
+        const sizeMult = Math.max(
+          0.1,
+          1 + ((p.sizeFactor ?? 0.5) - 0.5) * 2 * o.sizeVariation
+        );
+        let radius = Math.min(100, Math.max(0.1, o.size * sizeMult));
+
+        if (canInteract && activePointer) {
+          const [px, py] = activePointer;
+          const dx = sx - px;
+          const dy = sy - py;
+          const dist = Math.hypot(dx, dy);
+          if (dist < o.interaction) {
+            const force = (1 - dist / o.interaction) * o.interactionStrength;
+            const dir = dist > 0.001 ? Math.atan2(dy, dx) : i * GOLDEN_ANGLE;
+            const ux = Math.cos(dir);
+            const uy = Math.sin(dir);
+            switch (o.interactionMode) {
+              case 'repel':
+                sx += ux * o.interaction * force;
+                sy += uy * o.interaction * force;
+                break;
+              case 'attract': {
+                const pull = Math.min(1, force);
+                sx -= dx * pull;
+                sy -= dy * pull;
+                break;
+              }
+              case 'vortex': {
+                const spin = dir + force * 2;
+                sx = px + Math.cos(spin) * dist;
+                sy = py + Math.sin(spin) * dist;
+                break;
+              }
+              case 'orbit': {
+                const blend = Math.min(1, force);
+                const ring = o.interaction * 0.65;
+                const spin = dir + t * o.interactionStrength;
+                sx += (px + Math.cos(spin) * ring - sx) * blend;
+                sy += (py + Math.sin(spin) * ring - sy) * blend;
+                break;
+              }
+              case 'bubble':
+                radius = Math.min(100, radius * (1 + force * 3));
+                break;
+              case 'pulse': {
+                const wave = Math.sin((dist / o.interaction) * TAU * 2 - t * 4);
+                sx += ux * wave * force * 20;
+                sy += uy * wave * force * 20;
+                break;
+              }
+              case 'scatter': {
+                const sa = i * GOLDEN_ANGLE;
+                sx += Math.cos(sa) * force * o.interaction;
+                sy += Math.sin(sa) * force * o.interaction;
+                break;
+              }
+            }
+          }
+        }
+
+        const colorIdx = p.colorIndex !== undefined ? p.colorIndex : i;
+        const color = colors[colorIdx % colorLen] ?? '#ffffff';
+        const rot = phase + t * (0.6 + (p.d ?? 0.5) * 1.2);
+        pushProjected(sx, sy, radius, o.opacity, color, rot, i);
+      }
+
+      return projected;
+    }
+
+    // 'text' & 'text-morph': Real damped spring-return physics with pointer velocity impulses
+    const activeWordIdx =
+      o.pattern === 'text-morph'
+        ? ((Math.floor(t / o.textInterval) % wordCount) + wordCount) % wordCount
+        : 0;
+    const activeWord = words[activeWordIdx] ?? 'PARTICLEPRO';
+    const pts = sampleTextPoints(activeWord, drawCount, {
+      font: o.textFont,
+      weight: o.textWeight,
+      mode: o.textMode,
+      aspect,
+      seed: o.seed,
+    });
+
+    const now = nowMs();
+    const rawDt =
+      this.lastTextFrameMs > 0 ? now - this.lastTextFrameMs : 16.67;
+    this.lastTextFrameMs = now;
+    const dtScale = Math.max(0.25, Math.min(2.0, rawDt / 16.67));
+
+    const springK = o.textSpring;
+    const damping = Math.max(0.72, 0.88 - springK * 0.22);
+    const dampStep = Math.pow(damping, dtScale);
+    const shimmerAmp = o.turbulence * 0.6 * 6;
+
+    for (let i = 0; i < drawCount; i++) {
+      const p = this.points[i];
+      if (!p) continue;
+      const tx = w * 0.5 + (pts[i * 2] ?? 0) * (w * 0.5) * o.spread;
+      const ty = h * 0.5 + (pts[i * 2 + 1] ?? 0) * (h * 0.5) * o.spread;
+      const phase = p.phase ?? 0;
+
+      let st = this.textState[i];
+      if (!st) {
+        st = { x: tx, y: ty, vx: 0, vy: 0 };
+        this.textState[i] = st;
+      }
+
+      const sizeMult = Math.max(
+        0.1,
+        1 + ((p.sizeFactor ?? 0.5) - 0.5) * 2 * o.sizeVariation
+      );
+      let radius = Math.min(100, Math.max(0.1, o.size * sizeMult));
+
+      if (reducedMotion || !this.textInitialized) {
+        st.x = tx;
+        st.y = ty;
+        st.vx = 0;
+        st.vy = 0;
+      } else {
+        const goalX =
+          shimmerAmp > 0 ? tx + Math.sin(t * 2.1 + phase) * shimmerAmp : tx;
+        const goalY =
+          shimmerAmp > 0 ? ty + Math.cos(t * 1.9 + p.c * TAU) * shimmerAmp : ty;
+
+        st.vx += (goalX - st.x) * springK * dtScale;
+        st.vy += (goalY - st.y) * springK * dtScale;
+
+        if (canInteract && activePointer) {
+          const [px, py] = activePointer;
+          const dx = st.x - px;
+          const dy = st.y - py;
+          const dist = Math.hypot(dx, dy);
+          if (dist < o.interaction) {
+            const force = (1 - dist / o.interaction) * o.interactionStrength;
+            const dir = dist > 0.001 ? Math.atan2(dy, dx) : i * GOLDEN_ANGLE;
+            const ux = Math.cos(dir);
+            const uy = Math.sin(dir);
+            const impulse = (10 + o.interaction * 0.12) * force * dtScale;
+
+            switch (o.interactionMode) {
+              case 'repel':
+                st.vx += ux * impulse;
+                st.vy += uy * impulse;
+                break;
+              case 'attract':
+                st.vx -= ux * impulse * 0.75;
+                st.vy -= uy * impulse * 0.75;
+                break;
+              case 'vortex':
+                st.vx += (-uy * 1.1 + ux * 0.2) * impulse;
+                st.vy += (ux * 1.1 + uy * 0.2) * impulse;
+                break;
+              case 'orbit': {
+                const ring = o.interaction * 0.65;
+                const spin = dir + t * o.interactionStrength;
+                st.vx +=
+                  (px + Math.cos(spin) * ring - st.x) * 0.14 * force * dtScale;
+                st.vy +=
+                  (py + Math.sin(spin) * ring - st.y) * 0.14 * force * dtScale;
+                break;
+              }
+              case 'bubble':
+                radius = Math.min(100, radius * (1 + force * 2.4));
+                break;
+              case 'pulse': {
+                const wave = Math.sin((dist / o.interaction) * TAU * 2 - t * 4);
+                st.vx += ux * wave * impulse * 0.9;
+                st.vy += uy * wave * impulse * 0.9;
+                break;
+              }
+              case 'scatter': {
+                const sa = i * GOLDEN_ANGLE + phase * 0.25;
+                st.vx += Math.cos(sa) * impulse * 1.25;
+                st.vy += Math.sin(sa) * impulse * 1.25;
+                break;
+              }
+            }
+          }
+        }
+
+        st.vx *= dampStep;
+        st.vy *= dampStep;
+        st.x += st.vx * dtScale;
+        st.y += st.vy * dtScale;
+      }
+
+      const colorIdx = p.colorIndex !== undefined ? p.colorIndex : i;
+      const color = colors[colorIdx % colorLen] ?? '#ffffff';
+      const rot = phase + t * (0.5 + (p.d ?? 0.5) * 0.8);
+      pushProjected(st.x, st.y, radius, o.opacity, color, rot, i);
+    }
+
+    this.textInitialized = true;
+    return projected;
+  }
+
   render(): this {
     this.assertAlive();
     const o = this.options;
@@ -833,6 +1359,28 @@ export class Particles {
       );
       this.renderer.render(
         fluidProjected,
+        o,
+        w,
+        h,
+        activePointer,
+        colors,
+        this.resolvedBackground,
+        this.time
+      );
+      return this;
+    }
+
+    if (isTextPattern(o.pattern)) {
+      const textProjected = this.renderTextPattern(
+        o,
+        w,
+        h,
+        drawCount,
+        activePointer,
+        colors
+      );
+      this.renderer.render(
+        textProjected,
         o,
         w,
         h,
@@ -1148,6 +1696,8 @@ export class Particles {
     this.points = [];
     this.projectedPool = [];
     this.pulses = [];
+    this.textState = [];
+    this.textInitialized = false;
     this.pointer = null;
     this.destroyed = true;
   }

@@ -7,11 +7,13 @@ import type {
   ParticleMetrics,
   ParticleOptions,
   ParticleShape,
+  TextBurstOptions,
 } from './types';
 import { createRng } from './prng';
 import { normalizeOptions } from './options';
 import { resolvePalette } from './colors';
 import { drawParticleShape } from './canvas2d';
+import { sampleTextPoints } from './text-sampler';
 import { scheduler, type ScheduledTask } from './scheduler';
 import type { Particles } from './engine';
 
@@ -412,6 +414,7 @@ interface BurstParticle {
 }
 
 interface ActiveBurst {
+  kind: 'burst';
   particles: BurstParticle[];
   shape: ParticleShape;
   opacity: number;
@@ -425,12 +428,46 @@ interface ActiveBurst {
   finished: boolean;
 }
 
+interface TextBurstParticle {
+  tx: number;
+  ty: number;
+  outAngle: number;
+  driftMag: number;
+  gravScale: number;
+  radius: number;
+  color: string;
+  phase: number;
+  rotation: number;
+  vr: number;
+}
+
+interface ActiveTextBurst {
+  kind: 'text-firework';
+  particles: TextBurstParticle[];
+  launchX: number;
+  launchY: number;
+  apexX: number;
+  apexY: number;
+  shape: ParticleShape;
+  opacity: number;
+  glow: number;
+  gravity: number;
+  blendMode: GlobalCompositeOperation;
+  startTime: number | null;
+  lastTime: number | null;
+  duration: number;
+  resolve: () => void;
+  finished: boolean;
+}
+
+type ActiveOverlayEffect = ActiveBurst | ActiveTextBurst;
+
 class ViewportBurstManager {
   private canvas: HTMLCanvasElement | null = null;
   private ctx: CanvasRenderingContext2D | null = null;
   private width = 0;
   private height = 0;
-  private readonly bursts = new Set<ActiveBurst>();
+  private readonly bursts = new Set<ActiveOverlayEffect>();
 
   private readonly task: ScheduledTask = {
     tick: (now: number) => this.tick(now),
@@ -503,7 +540,7 @@ class ViewportBurstManager {
     this.ctx = null;
   }
 
-  spawn(burst: ActiveBurst): BurstHandle {
+  spawn(burst: ActiveOverlayEffect): BurstHandle {
     const ctx = this.ensureCanvas();
     if (!ctx) {
       burst.finished = true;
@@ -567,10 +604,156 @@ class ViewportBurstManager {
         continue;
       }
 
-      const fade = (1 - progress * progress) * burst.opacity;
       ctx.globalCompositeOperation = burst.blendMode;
       ctx.shadowBlur = burst.glow;
 
+      if (burst.kind === 'text-firework') {
+        const u = progress;
+        const tSec = elapsed / 1000;
+        const parts = burst.particles;
+        const count = parts.length;
+
+        if (u < 0.22) {
+          // Stage 1: Ballistic rocket launch from origin to apex with sparkling tail
+          const p1 = u / 0.22;
+          const climb = 1 - Math.pow(1 - p1, 2.2);
+          const headX =
+            burst.launchX +
+            (burst.apexX - burst.launchX) * p1 +
+            Math.sin(p1 * Math.PI * 3) * 4 * (1 - p1);
+          const headY = burst.launchY + (burst.apexY - burst.launchY) * climb;
+          const tailCount = Math.min(35, count);
+
+          for (let i = 0; i < tailCount; i++) {
+            const p = parts[i]!;
+            let px: number;
+            let py: number;
+            let r: number;
+            let a: number;
+
+            if (i === 0) {
+              px = headX;
+              py = headY;
+              r = p.radius * 2.1;
+              a = Math.min(1, burst.opacity * 1.15);
+            } else {
+              const tailFrac = i / Math.max(1, tailCount - 1);
+              const tp = Math.max(0, p1 - tailFrac * 0.24);
+              const tClimb = 1 - Math.pow(1 - tp, 2.2);
+              px =
+                burst.launchX +
+                (burst.apexX - burst.launchX) * tp +
+                Math.sin(p.phase + tSec * 18) * (1.8 + tailFrac * 6.5);
+              py =
+                burst.launchY +
+                (burst.apexY - burst.launchY) * tClimb +
+                tailFrac * 8;
+              r = Math.max(0.5, p.radius * (1.3 - tailFrac * 0.85));
+              a =
+                burst.opacity *
+                (1 - tailFrac) *
+                (0.65 + 0.35 * Math.sin(tSec * 24 + p.phase));
+            }
+
+            if (a <= 0.01) continue;
+            ctx.globalAlpha = Math.max(0, Math.min(1, a));
+            if (burst.glow > 0) ctx.shadowColor = p.color;
+            drawParticleShape(
+              ctx,
+              burst.shape,
+              px,
+              py,
+              r,
+              p.rotation + p.vr * tSec,
+              p.color
+            );
+          }
+        } else if (u < 0.42) {
+          // Stage 2: Apex flash & cubic ease-out explosion into spelled text
+          const p2 = (u - 0.22) / 0.2;
+          const ease = 1 - Math.pow(1 - p2, 3);
+          const flash = p2 < 0.18 ? 1 - p2 / 0.18 : 0;
+
+          for (let i = 0; i < count; i++) {
+            const p = parts[i]!;
+            const px = burst.apexX + (p.tx - burst.apexX) * ease;
+            const py = burst.apexY + (p.ty - burst.apexY) * ease;
+            const r = p.radius * (1 + flash * 1.35);
+            const a = Math.min(1, burst.opacity * (0.75 + 0.25 * ease + flash * 0.3));
+
+            ctx.globalAlpha = a;
+            if (burst.glow > 0) ctx.shadowColor = p.color;
+            drawParticleShape(
+              ctx,
+              burst.shape,
+              px,
+              py,
+              r,
+              p.rotation + p.vr * tSec,
+              p.color
+            );
+          }
+        } else if (u < 0.72) {
+          // Stage 3: Sparkling mid-air text hold
+          const p3 = (u - 0.42) / 0.3;
+          for (let i = 0; i < count; i++) {
+            const p = parts[i]!;
+            const px = p.tx + Math.sin(tSec * 2 + p.phase) * 1.1;
+            const py = p.ty + Math.cos(tSec * 1.7 + p.phase) * 1.1 + p3 * 4;
+            const twinkle = 0.72 + 0.28 * Math.sin(tSec * 9 + p.phase * 6);
+            const a = Math.min(1, burst.opacity * twinkle);
+
+            ctx.globalAlpha = a;
+            if (burst.glow > 0) ctx.shadowColor = p.color;
+            drawParticleShape(
+              ctx,
+              burst.shape,
+              px,
+              py,
+              p.radius * (0.9 + 0.2 * twinkle),
+              p.rotation + p.vr * tSec * 0.4,
+              p.color
+            );
+          }
+        } else {
+          // Stage 4: Gravity willow cascade & fade
+          const p4 = (u - 0.72) / 0.28;
+          const fallSec = p4 * (burst.duration / 1000) * 0.28;
+          const gAccel = 180 + burst.gravity * 120;
+          const fade = Math.pow(1 - p4, 1.6);
+
+          for (let i = 0; i < count; i++) {
+            const p = parts[i]!;
+            const px =
+              p.tx +
+              Math.cos(p.outAngle) * p.driftMag * p4 +
+              Math.sin(tSec * 3 + p.phase) * 2.2 * p4;
+            const py =
+              p.ty +
+              4 +
+              Math.sin(p.outAngle) * p.driftMag * 0.35 * p4 +
+              0.5 * gAccel * fallSec * fallSec * p.gravScale;
+            const twinkle = 0.75 + 0.25 * Math.sin(tSec * 12 + p.phase * 6);
+            const a = Math.max(0, burst.opacity * fade * twinkle);
+            if (a <= 0.01) continue;
+
+            ctx.globalAlpha = a;
+            if (burst.glow > 0) ctx.shadowColor = p.color;
+            drawParticleShape(
+              ctx,
+              burst.shape,
+              px,
+              py,
+              Math.max(0.3, p.radius * (1 - p4 * 0.45)),
+              p.rotation + p.vr * tSec,
+              p.color
+            );
+          }
+        }
+        continue;
+      }
+
+      const fade = (1 - progress * progress) * burst.opacity;
       const gravityPx = (420 + burst.gravity * 360) * dt;
       const parts = burst.particles;
 
@@ -611,6 +794,76 @@ class ViewportBurstManager {
 
 const burstManager = new ViewportBurstManager();
 
+function resolveBurstOrigin(
+  targetOrPoint: string | HTMLElement | { x: number; y: number },
+  origin?: { x: number; y: number }
+): { origin: { x: number; y: number }; styleElement: Element | null } {
+  if (origin) {
+    if (
+      typeof origin.x !== 'number' ||
+      typeof origin.y !== 'number' ||
+      !Number.isFinite(origin.x) ||
+      !Number.isFinite(origin.y)
+    ) {
+      throw new RangeError('origin.x and origin.y must be finite numbers');
+    }
+    return { origin: { x: origin.x, y: origin.y }, styleElement: null };
+  }
+
+  if (typeof targetOrPoint === 'string') {
+    const el =
+      typeof document !== 'undefined'
+        ? document.querySelector(targetOrPoint)
+        : null;
+    if (!el) {
+      throw new TypeError(`Burst target selector not found: ${targetOrPoint}`);
+    }
+    const rect = el.getBoundingClientRect();
+    return {
+      origin: {
+        x: rect.left + rect.width * 0.5,
+        y: rect.top + rect.height * 0.5,
+      },
+      styleElement: el,
+    };
+  }
+
+  if (
+    targetOrPoint &&
+    typeof (targetOrPoint as Element).getBoundingClientRect === 'function'
+  ) {
+    const el = targetOrPoint as Element;
+    const rect = el.getBoundingClientRect();
+    return {
+      origin: {
+        x: rect.left + rect.width * 0.5,
+        y: rect.top + rect.height * 0.5,
+      },
+      styleElement: el,
+    };
+  }
+
+  if (
+    targetOrPoint &&
+    typeof targetOrPoint === 'object' &&
+    'x' in targetOrPoint &&
+    'y' in targetOrPoint &&
+    typeof targetOrPoint.x === 'number' &&
+    typeof targetOrPoint.y === 'number' &&
+    Number.isFinite(targetOrPoint.x) &&
+    Number.isFinite(targetOrPoint.y)
+  ) {
+    return {
+      origin: { x: targetOrPoint.x, y: targetOrPoint.y },
+      styleElement: null,
+    };
+  }
+
+  throw new TypeError(
+    'Provide a target element, CSS selector, or { x, y } point'
+  );
+}
+
 /**
  * Triggers a one-shot celebratory or micro-interaction particle burst at an element or
  * viewport `{ x, y }` coordinate using a shared, auto-cleaning fixed overlay canvas.
@@ -629,59 +882,10 @@ export function triggerBurst(
     throw new RangeError('duration must be a positive finite number');
   }
 
-  let resolvedOrigin: { x: number; y: number };
-  let styleElement: Element | null = null;
-
-  if (origin) {
-    if (
-      typeof origin.x !== 'number' ||
-      typeof origin.y !== 'number' ||
-      !Number.isFinite(origin.x) ||
-      !Number.isFinite(origin.y)
-    ) {
-      throw new RangeError('origin.x and origin.y must be finite numbers');
-    }
-    resolvedOrigin = { x: origin.x, y: origin.y };
-  } else if (typeof targetOrPoint === 'string') {
-    const el =
-      typeof document !== 'undefined'
-        ? document.querySelector(targetOrPoint)
-        : null;
-    if (!el) {
-      throw new TypeError(`Burst target selector not found: ${targetOrPoint}`);
-    }
-    styleElement = el;
-    const rect = el.getBoundingClientRect();
-    resolvedOrigin = {
-      x: rect.left + rect.width * 0.5,
-      y: rect.top + rect.height * 0.5,
-    };
-  } else if (
-    targetOrPoint &&
-    typeof (targetOrPoint as Element).getBoundingClientRect === 'function'
-  ) {
-    styleElement = targetOrPoint as Element;
-    const rect = (targetOrPoint as Element).getBoundingClientRect();
-    resolvedOrigin = {
-      x: rect.left + rect.width * 0.5,
-      y: rect.top + rect.height * 0.5,
-    };
-  } else if (
-    targetOrPoint &&
-    typeof targetOrPoint === 'object' &&
-    'x' in targetOrPoint &&
-    'y' in targetOrPoint &&
-    typeof targetOrPoint.x === 'number' &&
-    typeof targetOrPoint.y === 'number' &&
-    Number.isFinite(targetOrPoint.x) &&
-    Number.isFinite(targetOrPoint.y)
-  ) {
-    resolvedOrigin = { x: targetOrPoint.x, y: targetOrPoint.y };
-  } else {
-    throw new TypeError(
-      'Provide a target element, CSS selector, or { x, y } point'
-    );
-  }
+  const { origin: resolvedOrigin, styleElement } = resolveBurstOrigin(
+    targetOrPoint,
+    origin
+  );
 
   const normalized = normalizeOptions({
     count: 36,
@@ -732,7 +936,149 @@ export function triggerBurst(
   }
 
   const burst: ActiveBurst = {
+    kind: 'burst',
     particles,
+    shape: normalized.shape,
+    opacity: normalized.opacity,
+    glow: normalized.glow,
+    gravity: normalized.gravity,
+    blendMode: normalized.blendMode,
+    startTime: null,
+    lastTime: null,
+    duration,
+    resolve: () => {},
+    finished: false,
+  };
+
+  return burstManager.spawn(burst);
+}
+
+/**
+ * Triggers a one-shot choreographed Text Firework burst: launches a luminous rocket from
+ * the anchor element or `{ x, y }` point upward ~180px (clamped cleanly inside the viewport),
+ * explodes into the spelled `text` string, shimmers in mid-air, and cascades down under
+ * gravity before auto-cleaning the shared fixed overlay canvas.
+ */
+export function triggerTextBurst(
+  targetOrPoint: string | HTMLElement | { x: number; y: number },
+  text: string,
+  options: TextBurstOptions = {}
+): BurstHandle {
+  if (typeof text !== 'string' || !text.trim()) {
+    throw new TypeError('text must be a non-empty string');
+  }
+  if (options === null || typeof options !== 'object' || Array.isArray(options)) {
+    throw new TypeError('Text burst options must be a plain object');
+  }
+
+  const trimmedText = text.trim();
+  const { duration = 2800, origin, ...rest } = options;
+
+  if (typeof duration !== 'number' || !Number.isFinite(duration) || duration <= 0) {
+    throw new RangeError('duration must be a positive finite number');
+  }
+
+  const { origin: resolvedOrigin, styleElement } = resolveBurstOrigin(
+    targetOrPoint,
+    origin
+  );
+
+  const normalized = normalizeOptions({
+    count: 280,
+    size: 2.6,
+    speed: 1,
+    shape: 'spark',
+    glow: 8,
+    blendMode: 'lighter',
+    background: 'transparent',
+    colors: ['#fde68a', '#fb7185', '#38bdf8', '#c084fc', '#ffffff'],
+    ...rest,
+    text: trimmedText,
+  });
+
+  const prefersReduced =
+    normalized.respectReducedMotion &&
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (prefersReduced || normalized.count === 0) {
+    return {
+      stop() {},
+      promise: Promise.resolve(),
+    };
+  }
+
+  const vw =
+    typeof window !== 'undefined' && window.innerWidth > 0
+      ? window.innerWidth
+      : 1024;
+  const vh =
+    typeof window !== 'undefined' && window.innerHeight > 0
+      ? window.innerHeight
+      : 768;
+
+  const lines = trimmedText.split('\n');
+  const maxChars = Math.max(1, ...lines.map((l) => l.length));
+  const burstW = Math.min(
+    Math.max(220, maxChars * 44 * normalized.spread),
+    Math.min(vw * 0.78, 660)
+  );
+  const burstH = Math.min(
+    Math.max(100, burstW * (0.38 + (lines.length - 1) * 0.16)),
+    vh * 0.36
+  );
+
+  const marginX = Math.min(vw * 0.45, burstW * 0.5 + 24);
+  const marginY = Math.min(vh * 0.4, burstH * 0.5 + 32);
+  const apexX = Math.max(marginX, Math.min(vw - marginX, resolvedOrigin.x));
+  const apexY = Math.max(
+    marginY,
+    Math.min(vh - marginY, resolvedOrigin.y - 180)
+  );
+
+  const pts = sampleTextPoints(trimmedText, normalized.count, {
+    font: normalized.textFont,
+    weight: normalized.textWeight,
+    mode: normalized.textMode,
+    aspect: burstW / Math.max(1, burstH),
+    seed: normalized.seed,
+  });
+
+  const palette = resolvePalette(normalized.colors, styleElement);
+  const rng = createRng(normalized.seed);
+  const particles: TextBurstParticle[] = new Array(normalized.count);
+
+  for (let i = 0; i < normalized.count; i++) {
+    const nx = pts[i * 2] ?? 0;
+    const ny = pts[i * 2 + 1] ?? 0;
+    const tx = apexX + nx * (burstW * 0.5);
+    const ty = apexY + ny * (burstH * 0.5);
+    const sizeMult = Math.max(
+      0.3,
+      1 + (rng() - 0.5) * 2 * normalized.sizeVariation
+    );
+    particles[i] = {
+      tx,
+      ty,
+      outAngle: Math.atan2(ty - apexY, tx - apexX),
+      driftMag: 14 + rng() * 24,
+      gravScale: 0.75 + rng() * 0.5,
+      radius: Math.max(0.5, normalized.size * sizeMult),
+      color: palette[Math.floor(rng() * palette.length)] ?? '#ffffff',
+      phase: rng() * TAU,
+      rotation: rng() * TAU,
+      vr: (rng() - 0.5) * 6,
+    };
+  }
+
+  const burst: ActiveTextBurst = {
+    kind: 'text-firework',
+    particles,
+    launchX: resolvedOrigin.x,
+    launchY: resolvedOrigin.y,
+    apexX,
+    apexY,
     shape: normalized.shape,
     opacity: normalized.opacity,
     glow: normalized.glow,

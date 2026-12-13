@@ -17,6 +17,7 @@ import {
   attachParticles,
   registerPresets,
   triggerBurst,
+  triggerTextBurst,
   type AttachLayer,
   type AttachOptions,
   type AttachTrigger,
@@ -26,6 +27,7 @@ import {
   type OverflowMode,
   type ParticleMetrics,
   type ParticleOptions,
+  type TextBurstOptions,
 } from '@particlepro/core';
 import { presetOptionsMap } from '@particlepro/presets';
 
@@ -339,6 +341,44 @@ export function useParticleBurst(
     return triggerBurst(resolved, {
       ...base,
       ...overrides,
+    });
+  };
+}
+
+/**
+ * Vue 3 composable returning a choreographed text-firework burst helper usable
+ * directly in template `@click="burstText"` handlers or programmatically with
+ * template refs / coordinates. SSR-safe.
+ */
+export function useParticleTextBurst(
+  defaultText: MaybeRefOrGetter<string> = 'BOOM!',
+  defaultOptions?: MaybeRefOrGetter<TextBurstOptions>
+): (
+  targetOrEvent?: VueParticleBurstTarget,
+  textOrOverrides?: string | TextBurstOptions,
+  overrides?: TextBurstOptions
+) => BurstHandle {
+  return (
+    targetOrEvent?: VueParticleBurstTarget,
+    textOrOverrides?: string | TextBurstOptions,
+    overrides?: TextBurstOptions
+  ): BurstHandle => {
+    if (typeof window === 'undefined') return NOOP_BURST_HANDLE;
+    ensurePresetsRegistered();
+    const resolved = resolveBurstTarget(targetOrEvent);
+    if (!resolved) return NOOP_BURST_HANDLE;
+    const text =
+      typeof textOrOverrides === 'string'
+        ? textOrOverrides
+        : toValue(defaultText);
+    const base = defaultOptions !== undefined ? toValue(defaultOptions) : {};
+    const extraOpts =
+      typeof textOrOverrides === 'object' && textOrOverrides !== null
+        ? textOrOverrides
+        : overrides;
+    return triggerTextBurst(resolved, text, {
+      ...base,
+      ...extraOpts,
     });
   };
 }

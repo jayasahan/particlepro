@@ -9,6 +9,7 @@ import {
 import {
   DESIGN_LANGUAGE_SHOWCASE,
   isLightBackgroundColor,
+  isTextPattern,
   toParticleOptions,
   type DesignLanguageItem,
   type StageContext,
@@ -73,6 +74,9 @@ export const Stage: React.FC<StageProps> = ({
   const [cardLayer, setCardLayer] = useState<AttachLayer>('border');
   const [cardTrigger, setCardTrigger] = useState<'hover' | 'always'>('hover');
   const [burstCounter, setBurstCounter] = useState(0);
+  const canonicalText = config.text.join(' | ');
+  const [textDraft, setTextDraft] = useState(canonicalText);
+  const lastCommittedTextRef = useRef(canonicalText);
   const [metrics, setMetrics] = useState<ParticleMetrics>({
     fps: 60,
     frameTimeMs: 0,
@@ -108,6 +112,14 @@ export const Stage: React.FC<StageProps> = ({
     // Remount fresh canvas element when switching renderer backend (HTML5 canvas cannot swap 2D/WebGL2 contexts)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [config.renderer]);
+
+  // Keep live text bar input synchronized when preset or inspector updates config.text
+  useEffect(() => {
+    if (canonicalText !== lastCommittedTextRef.current) {
+      lastCommittedTextRef.current = canonicalText;
+      setTextDraft(canonicalText);
+    }
+  }, [canonicalText]);
 
   // Configure live instance smoothly on option changes
   useEffect(() => {
@@ -343,6 +355,49 @@ export const Stage: React.FC<StageProps> = ({
     ]
   );
 
+  const handleTextDraftChange = useCallback(
+    (raw: string) => {
+      setTextDraft(raw);
+      const words = raw
+        .split('|')
+        .map((w) => w.trim())
+        .filter((w) => w.length > 0);
+      if (words.length > 0) {
+        lastCommittedTextRef.current = words.join(' | ');
+        onUpdateConfig({ text: words });
+      }
+    },
+    [onUpdateConfig]
+  );
+
+  const handleLaunchTextFirework = useCallback(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    const rect = stage.getBoundingClientRect();
+    const activeText = config.text[0] || 'PARTICLEPRO';
+    Particles.burstText(
+      { x: rect.left + rect.width * 0.5, y: rect.bottom - 36 },
+      activeText,
+      {
+        colors: config.colors,
+        style: config.style,
+        textFont: config.textFont,
+        textWeight: config.textWeight,
+        textMode: config.textMode,
+        respectReducedMotion: config.respectReducedMotion,
+      }
+    );
+    setBurstCounter((c) => c + 1);
+  }, [
+    config.text,
+    config.colors,
+    config.style,
+    config.textFont,
+    config.textWeight,
+    config.textMode,
+    config.respectReducedMotion,
+  ]);
+
   const stageIsLight = isLightBackgroundColor(config.background, theme);
   const stageBgStyle: React.CSSProperties =
     config.background === 'transparent'
@@ -356,15 +411,17 @@ export const Stage: React.FC<StageProps> = ({
 
   const canvasDimmed = context === 'button-burst' || context === 'card';
   const canvasForeground = context === 'typography' && config.layer === 'foreground';
+  const textPatternActive = isTextPattern(config.pattern);
+  const showLiveTextBar = textPatternActive || context === 'typography';
 
   return (
     <section className="studio-stage-wrap" aria-label="Interactive preview stage">
-      {/* One-Click Design Language Showcase Bar (v1.1.0 centerpiece) */}
+      {/* One-Click Design Language Showcase Bar */}
       <div className="design-lang-bar" role="region" aria-label="Design Language Showcase">
         <div className="design-lang-bar-head">
           <span className="design-lang-kicker mono">
             <span className="signal-dot" aria-hidden="true" />
-            v1.2 DESIGN LANGUAGES
+            v1.3 DESIGN LANGUAGES
           </span>
           <label
             className="style-lock-toggle mono"
@@ -382,9 +439,9 @@ export const Stage: React.FC<StageProps> = ({
         <div className="design-lang-strip" role="group" aria-label="Select a design language">
           {DESIGN_LANGUAGE_SHOWCASE.map((item) => {
             const active =
-              item.style === 'default'
+              item.matchByPreset || item.style === 'default'
                 ? config.presetId === item.presetId || config.presetId === item.darkPresetId
-                : config.style === item.style;
+                : config.style === item.style && !textPatternActive;
             return (
               <button
                 key={item.presetId}
@@ -515,36 +572,43 @@ export const Stage: React.FC<StageProps> = ({
 
         {/* Context 1: Swiss Brutalist × iOS Fluid Hero Section */}
         {context === 'hero' ? (
-          <div className="stage-overlay stage-overlay--hero">
-            <div className="hero-pill mono">
+          textPatternActive ? (
+            <div className="stage-text-chip mono">
               <span className="signal-dot" aria-hidden="true" />
-              <span>v1.2.0 · 11 DESIGN LANGUAGES · 240 PRESETS</span>
+              <span>v1.3.0 · PARTICLE TYPOGRAPHY · {config.pattern.toUpperCase()}</span>
             </div>
-            <h1 className="hero-title">
-              Universal UI particles.
-              <br />
-              <span className="hero-title-emphasis">Any surface. Any aesthetic.</span>
-            </h1>
-            <p className="hero-subtitle">
-              From liquid-fluid rings and matte pastel orbs to Swiss brutalism, plushy clay, and
-              WebGL2 3D — attach in 1 line with zero dependencies.
-              {config.pattern === 'fluid-ring' ? (
-                <span className="hero-hint mono"> · Move or click anywhere to pulse the ring</span>
-              ) : null}
-            </p>
-            <div className="hero-actions">
-              <button
-                type="button"
-                className="btn-brutal-primary"
-                onClick={(e) => triggerElementBurst(e.currentTarget, 'current')}
-              >
-                Click for Live Burst
-              </button>
-              <button type="button" className="btn-fluid-glass" onClick={onJumpDocs}>
-                Quickstart &amp; Specs
-              </button>
+          ) : (
+            <div className="stage-overlay stage-overlay--hero">
+              <div className="hero-pill mono">
+                <span className="signal-dot" aria-hidden="true" />
+                <span>v1.3.0 · 11 DESIGN LANGUAGES · 264 PRESETS</span>
+              </div>
+              <h1 className="hero-title">
+                Universal UI particles.
+                <br />
+                <span className="hero-title-emphasis">Any surface. Any aesthetic.</span>
+              </h1>
+              <p className="hero-subtitle">
+                From liquid-fluid rings and matte pastel orbs to Swiss brutalism, plushy clay, and
+                WebGL2 3D — attach in 1 line with zero dependencies.
+                {config.pattern === 'fluid-ring' ? (
+                  <span className="hero-hint mono"> · Move or click anywhere to pulse the ring</span>
+                ) : null}
+              </p>
+              <div className="hero-actions">
+                <button
+                  type="button"
+                  className="btn-brutal-primary"
+                  onClick={(e) => triggerElementBurst(e.currentTarget, 'current')}
+                >
+                  Click for Live Burst
+                </button>
+                <button type="button" className="btn-fluid-glass" onClick={onJumpDocs}>
+                  Quickstart &amp; Specs
+                </button>
+              </div>
             </div>
-          </div>
+          )
         ) : null}
 
         {/* Context 2: CTA Button Burst */}
@@ -632,13 +696,13 @@ export const Stage: React.FC<StageProps> = ({
                 <span className="card-tier-badge mono">
                   {cardTrigger === 'hover' ? 'HOVER CARD TO IGNITE' : 'ALWAYS-ON ATTACHED LAYER'}
                 </span>
-                <h3>ParticlePro v1.2 Engine</h3>
+                <h3>ParticlePro v1.3 Engine</h3>
                 <div className="card-price">
                   <span className="price-num mono">$0</span>
                   <span className="price-unit">MIT Open Source</span>
                 </div>
                 <ul className="card-features">
-                  <li>11 Design Languages &amp; 240 curated presets</li>
+                  <li>11 Design Languages &amp; 264 curated presets</li>
                   <li>Attach to any card, button, modal, or input</li>
                   <li>Automatic ResizeObserver, offscreen pause &amp; reduced-motion</li>
                 </ul>
@@ -668,21 +732,30 @@ export const Stage: React.FC<StageProps> = ({
 
         {/* Context 5: Typography Accent */}
         {context === 'typography' ? (
-          <div className="stage-overlay stage-overlay--typo">
-            <span className="typo-kicker mono">
-              STYLE: {config.style.toUpperCase()} · LAYER: {config.layer.toUpperCase()} · BLEND:{' '}
-              {config.blendMode.toUpperCase()}
-            </span>
-            <h2 className="typo-display">
-              KINETIC
-              <br />
-              <span>PRECISION</span>
-            </h2>
-            <p className="typo-caption">
-              Switch <strong>Layer</strong> in the Inspector between <code>background</code> and{' '}
-              <code>foreground</code> to verify editorial headline contrast with live particles.
-            </p>
-          </div>
+          textPatternActive ? (
+            <div className="stage-text-chip mono">
+              <span className="signal-dot" aria-hidden="true" />
+              <span>
+                PARTICLE TYPOGRAPHY · {config.style.toUpperCase()} · {config.textMode.toUpperCase()}
+              </span>
+            </div>
+          ) : (
+            <div className="stage-overlay stage-overlay--typo">
+              <span className="typo-kicker mono">
+                STYLE: {config.style.toUpperCase()} · LAYER: {config.layer.toUpperCase()} · BLEND:{' '}
+                {config.blendMode.toUpperCase()}
+              </span>
+              <h2 className="typo-display">
+                KINETIC
+                <br />
+                <span>PRECISION</span>
+              </h2>
+              <p className="typo-caption">
+                Switch <strong>Layer</strong> in the Inspector between <code>background</code> and{' '}
+                <code>foreground</code> to verify editorial headline contrast with live particles.
+              </p>
+            </div>
+          )
         ) : null}
 
         {/* Context 6: Cursor & Pointer Lab */}
@@ -715,6 +788,58 @@ export const Stage: React.FC<StageProps> = ({
                 );
               })}
             </div>
+          </div>
+        ) : null}
+        {/* Contextual Live Text Control Bar (Typography patterns & Typography Accent tab) */}
+        {showLiveTextBar ? (
+          <div
+            className="stage-text-bar"
+            role="region"
+            aria-label="Live particle typography controls"
+            onPointerDown={(e) => e.stopPropagation()}
+          >
+            <div className="stage-text-input-wrap">
+              <span className="stage-text-kicker mono" aria-hidden="true">
+                TEXT
+              </span>
+              <input
+                type="text"
+                className="stage-text-input mono"
+                aria-label="Particle text"
+                value={textDraft}
+                onChange={(e) => handleTextDraftChange(e.target.value)}
+                placeholder="HELLO or HAPPY | NEW YEAR | 2027"
+                spellCheck={false}
+              />
+            </div>
+
+            <div className="stage-text-mode" role="group" aria-label="Text sampling mode">
+              <button
+                type="button"
+                aria-pressed={config.textMode === 'fill'}
+                className={`stage-text-mode-btn${config.textMode === 'fill' ? ' is-active' : ''}`}
+                onClick={() => onUpdateConfig({ textMode: 'fill' })}
+              >
+                Fill
+              </button>
+              <button
+                type="button"
+                aria-pressed={config.textMode === 'outline'}
+                className={`stage-text-mode-btn${config.textMode === 'outline' ? ' is-active' : ''}`}
+                onClick={() => onUpdateConfig({ textMode: 'outline' })}
+              >
+                Outline
+              </button>
+            </div>
+
+            <button
+              type="button"
+              className="hud-btn hud-btn--accent stage-text-launch"
+              onClick={handleLaunchTextFirework}
+              title="Launch a one-shot Particles.burstText() firework with your active text"
+            >
+              Launch Text Firework
+            </button>
           </div>
         ) : null}
       </div>

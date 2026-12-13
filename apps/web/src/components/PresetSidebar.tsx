@@ -10,6 +10,7 @@ interface PresetSidebarProps {
 const CATEGORY_FILTERS: readonly { id: 'all' | PresetCategory; label: string }[] = [
   { id: 'all', label: `All (${allPresets.length})` },
   { id: 'design-languages', label: `Design Languages (${designLanguagesPresets.length})` },
+  { id: 'typography-text', label: 'Typography & Text' },
   { id: 'donghua-xianxia', label: 'Donghua Xianxia' },
   { id: 'matrix-code', label: 'Matrix & Code' },
   { id: 'ambient', label: 'Ambient' },
@@ -97,7 +98,9 @@ export const PresetSidebar: React.FC<PresetSidebarProps> = ({
               type="button"
               aria-pressed={active}
               className={`cat-pill${active ? ' is-active' : ''}${
-                cat.id === 'design-languages' ? ' cat-pill--featured' : ''
+                cat.id === 'design-languages' || cat.id === 'typography-text'
+                  ? ' cat-pill--featured'
+                  : ''
               }`}
               onClick={() => setCategory(cat.id)}
             >

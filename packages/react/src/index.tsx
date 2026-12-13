@@ -20,6 +20,7 @@ import {
   attachParticles,
   registerPresets,
   triggerBurst,
+  triggerTextBurst,
   type AttachOptions,
   type AttachedParticles,
   type BurstHandle,
@@ -27,6 +28,7 @@ import {
   type DesignStyle,
   type ParticleMetrics,
   type ParticleOptions,
+  type TextBurstOptions,
 } from '@particlepro/core';
 import { presetOptionsMap } from '@particlepro/presets';
 
@@ -161,6 +163,12 @@ export const Particles = forwardRef<ParticlesHandle, ParticlesProps>(
       adaptiveFps,
       maxFps,
       renderer,
+      text,
+      textFont,
+      textWeight,
+      textMode,
+      textSpring,
+      textInterval,
       autoStart,
     } = props;
 
@@ -220,6 +228,12 @@ export const Particles = forwardRef<ParticlesHandle, ParticlesProps>(
       if (adaptiveFps !== undefined) overrides.adaptiveFps = adaptiveFps;
       if (maxFps !== undefined) overrides.maxFps = maxFps;
       if (renderer !== undefined) overrides.renderer = renderer;
+      if (text !== undefined) overrides.text = text;
+      if (textFont !== undefined) overrides.textFont = textFont;
+      if (textWeight !== undefined) overrides.textWeight = textWeight;
+      if (textMode !== undefined) overrides.textMode = textMode;
+      if (textSpring !== undefined) overrides.textSpring = textSpring;
+      if (textInterval !== undefined) overrides.textInterval = textInterval;
       if (autoStart !== undefined) overrides.autoStart = autoStart;
 
       return { ...base, ...overrides };
@@ -255,6 +269,12 @@ export const Particles = forwardRef<ParticlesHandle, ParticlesProps>(
       adaptiveFps,
       maxFps,
       renderer,
+      text,
+      textFont,
+      textWeight,
+      textMode,
+      textSpring,
+      textInterval,
       autoStart,
     ]);
 
@@ -721,6 +741,51 @@ export function useParticleBurst(
         ...overrides,
       };
       return triggerBurst(resolved, merged);
+    },
+    []
+  );
+}
+
+/**
+ * Returns a stable text-firework burst trigger function suitable for direct
+ * attachment to React event handlers (`onClick={burstText}`) or programmatic
+ * calls (`burstText(buttonRef, 'SHIPPED!', { count: 320 })`).
+ */
+export function useParticleTextBurst(
+  defaultText = 'BOOM!',
+  defaultOptions?: TextBurstOptions
+): (
+  targetOrEvent?: ParticleBurstTarget,
+  textOrOverrides?: string | TextBurstOptions,
+  overrides?: TextBurstOptions
+) => BurstHandle {
+  const defaultTextRef = useRef(defaultText);
+  defaultTextRef.current = defaultText;
+  const defaultsRef = useRef(defaultOptions);
+  defaultsRef.current = defaultOptions;
+
+  return useCallback(
+    (
+      targetOrEvent?: ParticleBurstTarget,
+      textOrOverrides?: string | TextBurstOptions,
+      overrides?: TextBurstOptions
+    ): BurstHandle => {
+      if (typeof window === 'undefined') return NOOP_BURST_HANDLE;
+      ensurePresetsRegistered();
+      const resolved = resolveBurstTarget(targetOrEvent);
+      if (!resolved) return NOOP_BURST_HANDLE;
+      const text =
+        typeof textOrOverrides === 'string'
+          ? textOrOverrides
+          : defaultTextRef.current;
+      const extraOpts =
+        typeof textOrOverrides === 'object' && textOrOverrides !== null
+          ? textOrOverrides
+          : overrides;
+      return triggerTextBurst(resolved, text, {
+        ...defaultsRef.current,
+        ...extraOpts,
+      });
     },
     []
   );

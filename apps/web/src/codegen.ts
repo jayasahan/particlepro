@@ -1,5 +1,5 @@
-import { is3dPattern } from 'particlepro';
-import { getPresetOverrides, toParticleOptions, type StudioConfig } from './state';
+import { is3dPattern, type ParticleOptions } from 'particlepro';
+import { getPresetOverrides, isTextPattern, toParticleOptions, type StudioConfig } from './state';
 
 export type ExportTarget =
   | 'ai-agent'
@@ -18,7 +18,7 @@ export interface ExportTabMeta {
   language: string;
 }
 
-export const PACKAGE_VERSION = '1.2.0';
+export const PACKAGE_VERSION = '1.3.0';
 
 export const EXPORT_TABS: readonly ExportTabMeta[] = [
   { id: 'ai-agent', label: 'Copy for AI Agent', featured: true, language: 'markdown' },
@@ -43,6 +43,36 @@ function formatJsObject(obj: Record<string, unknown>, indent = 2): string {
   return `{\n${lines.join(',\n')},\n${pad}}`;
 }
 
+function hasTextOverride(overrides: Partial<ParticleOptions>): boolean {
+  return (
+    overrides.text !== undefined ||
+    overrides.textFont !== undefined ||
+    overrides.textWeight !== undefined ||
+    overrides.textMode !== undefined ||
+    overrides.textSpring !== undefined ||
+    overrides.textInterval !== undefined
+  );
+}
+
+function formatTextValue(text: readonly string[]): string | string[] {
+  return text.length === 1 ? (text[0] ?? 'PARTICLEPRO') : [...text];
+}
+
+function formatAttrValue(raw: string): string {
+  return raw.replace(/"/g, "'");
+}
+
+function buildTextOptions(config: StudioConfig): Record<string, unknown> {
+  return {
+    text: formatTextValue(config.text),
+    textMode: config.textMode,
+    textFont: config.textFont,
+    textWeight: config.textWeight,
+    textSpring: Number(config.textSpring.toFixed(2)),
+    textInterval: Number(config.textInterval.toFixed(1)),
+  };
+}
+
 function buildCompactAttachOptions(config: StudioConfig): Record<string, unknown> {
   const overrides = getPresetOverrides(config);
   const out: Record<string, unknown> = {};
@@ -59,6 +89,9 @@ function buildCompactAttachOptions(config: StudioConfig): Record<string, unknown
     out.overflow = 'clip';
   }
   Object.assign(out, overrides);
+  if (isTextPattern(config.pattern)) {
+    Object.assign(out, buildTextOptions(config));
+  }
   if (!('background' in out)) {
     out.background = config.background;
   }
@@ -74,6 +107,7 @@ export function generateExportCode(target: ExportTarget, config: StudioConfig): 
   const attachObj = buildCompactAttachOptions(config);
   const useWebGL = needsWebGL(config);
   const is3d = is3dPattern(config.pattern);
+  const isText = isTextPattern(config.pattern);
 
   switch (target) {
     case 'ai-agent': {
@@ -81,6 +115,8 @@ export function generateExportCode(target: ExportTarget, config: StudioConfig): 
         typeof window !== 'undefined' && window.location.origin.startsWith('http')
           ? window.location.origin
           : 'https://particlepro.dev';
+      const overrides = getPresetOverrides(config);
+      const includeText = isText || hasTextOverride(overrides);
 
       const payload = {
         library: `particlepro@${PACKAGE_VERSION}`,
@@ -90,7 +126,7 @@ export function generateExportCode(target: ExportTarget, config: StudioConfig): 
         overflow: config.overflow,
         ...(config.overflow === 'bleed' ? { bleedPadding: 44 } : {}),
         options: {
-          ...getPresetOverrides(config),
+          ...overrides,
           pattern: config.pattern,
           style: config.style,
           shape: config.shape,
@@ -98,6 +134,7 @@ export function generateExportCode(target: ExportTarget, config: StudioConfig): 
           colors: config.colors,
           background: config.background,
           renderer: config.renderer,
+          ...(includeText ? buildTextOptions(config) : {}),
           ...(is3d
             ? {
                 rotation: Number(config.rotation.toFixed(2)),
@@ -192,6 +229,14 @@ export function generateExportCode(target: ExportTarget, config: StudioConfig): 
       if (overrides.interactionMode) {
         attrs.push(`  data-particles-interaction-mode="${overrides.interactionMode}"`);
       }
+      if (isText || hasTextOverride(overrides)) {
+        attrs.push(`  data-particles-text="${formatAttrValue(config.text.join(' | '))}"`);
+        attrs.push(`  data-particles-text-mode="${config.textMode}"`);
+        attrs.push(`  data-particles-text-font="${formatAttrValue(config.textFont)}"`);
+        attrs.push(`  data-particles-text-weight="${config.textWeight}"`);
+        attrs.push(`  data-particles-text-spring="${Number(config.textSpring.toFixed(2))}"`);
+        attrs.push(`  data-particles-text-interval="${Number(config.textInterval.toFixed(1))}"`);
+      }
 
       return [
         `<!-- Zero-JS HTML: works in static sites, Django, Laravel, Rails & WordPress -->`,
@@ -204,7 +249,7 @@ export function generateExportCode(target: ExportTarget, config: StudioConfig): 
         `  </div>`,
         `</section>`,
         ``,
-        `<!-- Load once before </body> (auto-registers 240 presets, 11 Design Languages & WebGL2) -->`,
+        `<!-- Load once before </body> (auto-registers 264 presets, 11 Design Languages, Particle Typography & WebGL2) -->`,
         `<script src="https://cdn.jsdelivr.net/npm/particlepro@${PACKAGE_VERSION}/dist/browser.global.js" defer></script>`,
       ].join('\n');
     }
@@ -230,6 +275,14 @@ export function generateExportCode(target: ExportTarget, config: StudioConfig): 
       if (overrides.colors) attrs.push(`  colors="${overrides.colors.join(',')}"`);
       if (config.renderer !== 'auto') attrs.push(`  renderer="${config.renderer}"`);
       if (config.linksEnabled) attrs.push(`  links="true"`);
+      if (isText || hasTextOverride(overrides)) {
+        attrs.push(`  text="${formatAttrValue(config.text.join(' | '))}"`);
+        attrs.push(`  text-mode="${config.textMode}"`);
+        attrs.push(`  text-font="${formatAttrValue(config.textFont)}"`);
+        attrs.push(`  text-weight="${config.textWeight}"`);
+        attrs.push(`  text-spring="${Number(config.textSpring.toFixed(2))}"`);
+        attrs.push(`  text-interval="${Number(config.textInterval.toFixed(1))}"`);
+      }
       if (config.seed !== null) attrs.push(`  seed="${config.seed}"`);
 
       return [
@@ -248,9 +301,12 @@ export function generateExportCode(target: ExportTarget, config: StudioConfig): 
     }
 
     case 'react': {
-      const overrides = { ...getPresetOverrides(config) };
+      const overrides: Record<string, unknown> = { ...getPresetOverrides(config) };
       const emitDesignStyle = config.style !== 'default' || overrides.style !== undefined;
       delete overrides.style;
+      if (isText) {
+        Object.assign(overrides, buildTextOptions(config));
+      }
 
       const webglLine = useWebGL
         ? `import { Particles } from 'particlepro';\nimport { registerWebGLRenderer } from 'particlepro/webgl';\n\nregisterWebGLRenderer(Particles);\n`
@@ -293,6 +349,9 @@ export function generateExportCode(target: ExportTarget, config: StudioConfig): 
       const overrides: Record<string, unknown> = { ...getPresetOverrides(config) };
       if (config.style !== 'default' || overrides.style !== undefined) {
         overrides.style = config.style;
+      }
+      if (isText) {
+        Object.assign(overrides, buildTextOptions(config));
       }
       if (!('background' in overrides)) {
         overrides.background = config.background;
@@ -352,6 +411,7 @@ export function generateExportCode(target: ExportTarget, config: StudioConfig): 
 
     case 'json': {
       // Strictly conforms to schema/preset.schema.json ($defs/ParticleOptions)
+      const includeText = isText || hasTextOverride(getPresetOverrides(config));
       const schemaValid: Record<string, unknown> = {
         ...(config.presetId ? { preset: config.presetId } : {}),
         pattern: fullOptions.pattern,
@@ -376,6 +436,7 @@ export function generateExportCode(target: ExportTarget, config: StudioConfig): 
         interaction: fullOptions.interaction,
         interactionMode: fullOptions.interactionMode,
         interactionStrength: fullOptions.interactionStrength,
+        ...(includeText ? buildTextOptions(config) : {}),
         seed: fullOptions.seed,
         respectReducedMotion: fullOptions.respectReducedMotion,
         autoPauseOffscreen: true,

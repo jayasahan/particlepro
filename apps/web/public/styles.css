@@ -1791,6 +1791,125 @@ button {
   border-color: var(--stage-ink-border);
 }
 
+/* Contextual Top-Left Particle Typography Status Chip (leaves center canvas unobstructed) */
+.stage-text-chip {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 18;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 11px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--stage-glass-border);
+  background: var(--stage-glass);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  box-shadow: var(--stage-glass-specular), var(--shadow-fluid);
+  color: var(--stage-ink);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  pointer-events: none;
+}
+
+/* Contextual Live Text Control Bar (Bottom Edge of Stage — Swiss × iOS Frosted Glass) */
+.stage-text-bar {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  z-index: 22;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 7px;
+  max-width: calc(100% - 24px);
+  padding: 6px 8px 6px 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--stage-glass-border);
+  background: var(--stage-glass-strong);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  box-shadow: var(--stage-glass-specular), var(--shadow-fluid);
+  cursor: default;
+}
+
+.stage-text-input-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.stage-text-kicker {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--stage-muted);
+  user-select: none;
+}
+
+.stage-text-input {
+  width: clamp(160px, 24vw, 270px);
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--stage-glass-border);
+  background: var(--stage-glass);
+  color: var(--stage-ink);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.stage-text-input::placeholder {
+  color: var(--stage-muted);
+  font-weight: 400;
+}
+
+.stage-text-input:focus {
+  border-color: var(--accent-cobalt);
+  background: var(--stage-card-bg);
+  outline: none;
+}
+
+.stage-text-mode {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--stage-glass-border);
+  background: var(--stage-glass);
+}
+
+.stage-text-mode-btn {
+  padding: 3.5px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--stage-secondary);
+  font-size: 11px;
+  font-weight: 600;
+  transition: all 140ms var(--ease-fluid);
+}
+
+.stage-text-mode-btn:hover {
+  color: var(--stage-ink);
+}
+
+.stage-text-mode-btn.is-active {
+  background: var(--stage-btn-bg);
+  color: var(--stage-btn-fg);
+  border-color: var(--stage-ink-border);
+}
+
+.stage-text-launch {
+  white-space: nowrap;
+}
+
 /* ==========================================================================
    Bottom Export Drawer (Code & Copy for AI Agent)
    ========================================================================== */
@@ -2054,6 +2173,47 @@ button {
   color: #ffffff;
   font-size: 9.5px;
   font-weight: 700;
+}
+
+.pill-text {
+  padding: 1.5px 6px;
+  border-radius: 4px;
+  background: var(--accent-cobalt);
+  color: #ffffff;
+  font-size: 9.5px;
+  font-weight: 700;
+}
+
+.inspector-segmented {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3px;
+  padding: 2px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-grid);
+  background: var(--surface-well);
+}
+
+.inspector-seg-btn {
+  padding: 5px 8px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-size: 11.5px;
+  font-weight: 600;
+  transition: all 140ms var(--ease-fluid);
+}
+
+.inspector-seg-btn:hover {
+  color: var(--ink-primary);
+}
+
+.inspector-seg-btn.is-active {
+  background: var(--surface);
+  color: var(--ink-primary);
+  border-color: var(--border-ink);
+  box-shadow: var(--shadow-brutal-sm);
 }
 
 .ctrl-grid-2 {
@@ -2841,6 +3001,23 @@ button {
 
   .stage-overlay {
     padding: 20px 16px 26px;
+  }
+
+  .stage-text-chip {
+    display: none;
+  }
+
+  .stage-text-bar {
+    position: static;
+    transform: none;
+    margin: 0 10px 10px;
+    border-radius: var(--radius-md);
+    max-width: calc(100% - 20px);
+  }
+
+  .stage-text-input {
+    width: 100%;
+    min-width: 160px;
   }
 }
 

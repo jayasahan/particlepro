@@ -2,12 +2,14 @@ import {
   Particles,
   registerPresets,
   triggerBurst,
+  triggerTextBurst,
   type AttachLayer,
   type AttachTrigger,
   type BurstHandle,
   type BurstOptions,
   type ParticleMetrics,
   type ParticleOptions,
+  type TextBurstOptions,
 } from '@particlepro/core';
 import { presetOptionsMap } from '@particlepro/presets';
 import { parseElementAttributes } from './parse';
@@ -42,6 +44,12 @@ export const PARTICLE_PRO_ATTRIBUTES = [
   'interaction-mode',
   'interaction-strength',
   'renderer',
+  'text',
+  'text-font',
+  'text-weight',
+  'text-mode',
+  'text-spring',
+  'text-interval',
   'seed',
   'paused',
   'respect-reduced-motion',
@@ -430,6 +438,11 @@ export class ParticleProElement extends BaseHTMLElement {
   burst(options?: BurstOptions): BurstHandle {
     ensurePresetsRegistered();
     return triggerBurst(this, options);
+  }
+
+  burstText(text: string, options?: TextBurstOptions): BurstHandle {
+    ensurePresetsRegistered();
+    return triggerTextBurst(this, text, options);
   }
 
   getMetrics(): ParticleMetrics | null {

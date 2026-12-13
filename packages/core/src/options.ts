@@ -9,6 +9,7 @@ import type {
   PatternName,
   PresetDefinition,
   RendererKind,
+  TextMode,
 } from './types';
 import { hasCustomPattern, isCustom3dPattern } from './patterns';
 
@@ -55,6 +56,11 @@ export const patterns = Object.freeze([
   'fireworks',
   'sparkle-pop',
   'shockwave',
+  // Particle Typography & Text Fireworks
+  'text',
+  'text-fireworks',
+  'text-morph',
+  'text-wave',
 ] as const);
 
 export const designStyles = Object.freeze([
@@ -115,12 +121,18 @@ export const renderers = Object.freeze([
   'auto',
 ] as const satisfies readonly RendererKind[]);
 
+export const textModes = Object.freeze([
+  'fill',
+  'outline',
+] as const satisfies readonly TextMode[]);
+
 const BUILTIN_PATTERN_SET = new Set<string>(patterns);
 const DESIGN_STYLE_SET = new Set<string>(designStyles);
 const SHAPE_SET = new Set<string>(shapes);
 const INTERACTION_SET = new Set<string>(interactions);
 const BLEND_MODE_SET = new Set<string>(blendModes);
 const RENDERER_SET = new Set<string>(renderers);
+const TEXT_MODE_SET = new Set<string>(textModes);
 
 const PATTERNS_3D = new Set<string>([
   'stars',
@@ -170,6 +182,12 @@ export const defaults: Readonly<NormalizedParticleOptions> = Object.freeze({
   adaptiveFps: true,
   maxFps: 60,
   renderer: 'canvas2d' as RendererKind,
+  text: Object.freeze(['PARTICLEPRO']) as unknown as string[],
+  textFont: 'Space Grotesk, Inter, system-ui, sans-serif',
+  textWeight: '800',
+  textMode: 'fill' as TextMode,
+  textSpring: 0.12,
+  textInterval: 3.6,
   autoStart: true,
 });
 
@@ -204,6 +222,8 @@ const NUMERIC_RANGES: ReadonlyArray<
   ['interactionStrength', 0, 5],
   ['pixelRatio', 0.5, 4],
   ['maxFps', 15, 240],
+  ['textSpring', 0.02, 0.5],
+  ['textInterval', 1, 20],
 ];
 
 const BOOLEAN_KEYS: ReadonlyArray<keyof NormalizedParticleOptions> = [
@@ -447,6 +467,48 @@ export function normalizeOptions(
 
   if (typeof raw.renderer !== 'string' || !RENDERER_SET.has(raw.renderer)) {
     throw new TypeError(`Unknown renderer: ${String(raw.renderer)}`);
+  }
+
+  const rawText = raw.text as unknown;
+  if (typeof rawText === 'string') {
+    const trimmed = rawText.trim();
+    if (!trimmed) {
+      throw new TypeError('text must be a non-empty string or non-empty array of strings');
+    }
+    raw.text = [trimmed];
+  } else if (Array.isArray(rawText) && rawText.length > 0) {
+    const normalizedText: string[] = [];
+    for (let i = 0; i < rawText.length; i++) {
+      const item = rawText[i];
+      if (typeof item !== 'string' || !item.trim()) {
+        throw new TypeError('text must be a non-empty string or non-empty array of strings');
+      }
+      normalizedText.push(item.trim());
+    }
+    raw.text = normalizedText;
+  } else {
+    throw new TypeError('text must be a non-empty string or non-empty array of strings');
+  }
+
+  if (typeof raw.textFont !== 'string' || !raw.textFont.trim()) {
+    throw new TypeError('textFont must be a non-empty string');
+  }
+  raw.textFont = raw.textFont.trim();
+
+  const rawWeight = raw.textWeight as unknown;
+  if (typeof rawWeight === 'number') {
+    if (!Number.isFinite(rawWeight) || rawWeight < 100 || rawWeight > 900) {
+      throw new RangeError('textWeight must be between 100 and 900');
+    }
+    raw.textWeight = String(Math.round(rawWeight));
+  } else if (typeof rawWeight === 'string' && rawWeight.trim()) {
+    raw.textWeight = rawWeight.trim();
+  } else {
+    throw new TypeError('textWeight must be a number (100..900) or non-empty CSS font-weight string');
+  }
+
+  if (typeof raw.textMode !== 'string' || !TEXT_MODE_SET.has(raw.textMode)) {
+    throw new TypeError(`Unknown textMode: ${String(raw.textMode)}`);
   }
 
   for (let i = 0; i < NUMERIC_RANGES.length; i++) {
