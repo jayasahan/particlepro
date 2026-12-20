@@ -1,6 +1,6 @@
 {
   "name": "particlepro",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "description": "Universal, zero-dependency UI particle effects engine — any element, any layer, 400 curated presets, 100 patterns, 17 shapes, 11 Design Languages, Canvas 2D & WebGL2, Web Components, React, Vue, Svelte, and AI-agent ready.",
   "type": "module",
   "main": "./dist/index.cjs",
@@ -78,6 +78,7 @@
       }
     },
     "./browser": "./dist/browser.global.js",
+    "./agents": "./AGENTS.md",
     "./schema": "./schema/preset.schema.json",
     "./skill": "./skills/particlepro/SKILL.md"
   },
@@ -85,6 +86,7 @@
     "dist",
     "schema",
     "skills",
+    "AGENTS.md",
     "README.md",
     "LICENSE",
     "CHANGELOG.md",
@@ -131,7 +133,10 @@
     "vue",
     "svelte",
     "typescript",
-    "zero-dependency"
+    "zero-dependency",
+    "ai-agent",
+    "agent-skill",
+    "llms-txt"
   ],
   "author": {
     "name": "Jayasahan Hansana",

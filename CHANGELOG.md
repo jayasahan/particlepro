@@ -4,6 +4,26 @@ All notable changes to **ParticlePro** (`particlepro`) are documented in this fi
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.5.1] - 2026-12-21
+
+Agent-First Ecosystem Polish — adding universal **`AGENTS.md`** & **`CLAUDE.md`** contracts with a deterministic **4-Phase Agent Checklist**, strict Agent Skills spec compliance (`SKILL.md` frontmatter `<= 1,024` chars + complete 100-pattern reference), 11-agent setup matrix, and a major **Studio Agent Kit** upgrade.
+
+### Added
+
+- **Universal Agent Contract (`AGENTS.md` & `CLAUDE.md`)**:
+  - Added root `AGENTS.md` (exported as `particlepro/agents` and hosted with CORS `*` at `https://particlepro.vercel.app/AGENTS.md`) containing the **4-Phase Consumer Agent Checklist** (Pre-Flight Inspection → Implementation → Verification → Anti-Footguns) plus the Monorepo Maintainer Checklist.
+  - Added root `CLAUDE.md` pointing Claude Code directly to `AGENTS.md` and `skills/particlepro/SKILL.md`.
+- **Upgraded Studio Agent Kit (`04 / AGENT KIT`)**:
+  - Interactive **10-Agent Workspace Setup Matrix** (`Antigravity`, `Claude Code`, `Cursor`, `OpenAI Codex`, `GitHub Copilot`, `Windsurf`, `Cline`, `Roo Code`, `OpenCode`, `Zed / Aider`) with exact target file paths, 1-click CLI/skill install commands, and copyable drop-in rules snippets.
+  - Added `/AGENTS.md` to the hosted machine-readable endpoints grid with 1-click **Copy Full URL** + **Open ↗** buttons.
+  - Upgraded Studio's **Copy for AI Agent** prompt (`codegen.ts`) to a structured 3-Phase Checklist (`generateAgentChecklist()`) with context-aware readiness pills and an interactive 4-Phase Checklist UI.
+
+### Fixed
+
+- **`SKILL.md` Spec Compliance & npm Packaging**:
+  - Trimmed `skills/particlepro/SKILL.md` YAML frontmatter `description` below `1,024` chars (`agentskills.io` / Antigravity / Claude Code compliant), added the 4-Phase Agent Checklist at the top, and synced Section 10 and `llms-full.txt` from `55` to all **100 patterns**.
+  - Updated `scripts/build-all.mjs` to sync both `AGENTS.md` and `skills/particlepro/references/integration-recipes.md` into `packages/particlepro` so `node_modules/particlepro/skills/particlepro/` has zero broken links.
+
 ## [1.5.0] - 2026-12-21
 
 Milestone **v1.5.0** release — reaching exactly **100 built-in motion kernels** and **400 curated presets** across all **13 categories** (`17` shapes, `11` Design Languages, `66` palettes), paired with comprehensive QA and security hardening across core, presets, WebGL2, declarative elements, Studio, and CI/CD.

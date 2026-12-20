@@ -12,13 +12,13 @@
 
 ---
 
-## What's New in `v1.5.0`
+## What's New in `v1.5.1`
 
-**100 built-in motion kernels** and **400 curated presets** across **13 categories** (`17` shapes, `11` Design Languages, `66` palettes), plus full QA and security hardening across the engine, adapters, Studio, and CI/CD:
+**100 built-in motion kernels** and **400 curated presets** across **13 categories** (`17` shapes, `11` Design Languages, `66` palettes), now with a complete **AI-Agent-First ecosystem** and full QA/security hardening:
 
+- **Universal Agent Checklists & Discovery (`AGENTS.md` / `CLAUDE.md` / `SKILL.md`)** — Deterministic 4-Phase Agent Checklist so coding agents never get lost, `npx skills add jayasahan/particlepro`, full 11-agent setup matrix (Antigravity, Claude Code, Cursor, Codex, GitHub Copilot, Windsurf, Cline, Roo Code, OpenCode, Zed, Aider), and an interactive **Agent Kit** in ParticlePro Studio.
 - **Donghua Xianxia Suite (+11 kernels, 39 presets)** — `ink-scroll-wash`, `gold-devouring-bugs`, `yin-yang-spiral`, `sakura-yin-yang`, `summoning-formation`, `seal-script-wall`, `sword-rain`, `lightning-network`, `spirit-sword-orbit`, `lotus-flame-array`, `moonlit-bubbles`.
-- **Abstract Shader, Dust & Spark Kernels** — `stardust-veil`, `bokeh-dust`, `warp-sparks`, `hand-sparkler`, `spark-cascade`, `wave-mesh-ribbon`, `voxel-heightfield`, `nebula-wave-dunes`, `harmonic-line-wave`, `flow-halftone-field`, `emerald-bokeh-wave`, `radial-dot-tunnel`, `string-art-vortex`.
-- **Sculptural, Hologram, Plasma & Quantum Atomic** — `audio-halo-ring`, `noise-sphere`, `holo-bust`, `stardust-release`, `data-grid-plane`, `contour-lines`, `plasma-orb-shell`, `atomic-orbital`, and milestone #100 3D `magnetic-dipole`.
+- **Abstract Shader, Dust, Spark & Sculptural Kernels** — `stardust-veil`, `bokeh-dust`, `warp-sparks`, `hand-sparkler`, `spark-cascade`, `wave-mesh-ribbon`, `voxel-heightfield`, `nebula-wave-dunes`, `harmonic-line-wave`, `audio-halo-ring`, `holo-bust`, `plasma-orb-shell`, `atomic-orbital`, and milestone #100 3D `magnetic-dipole`.
 - **Security & Standards Hardening** — Bounded grid link checks, ReDoS-safe color parsers, null-prototype preset lookup maps, validated `#config=` URL hashes, XSS-safe Studio codegen, hardened preview server and release workflow.
 
 > Looking for earlier releases (`v1.0.0` – `v1.4.1`)? See **[CHANGELOG.md](CHANGELOG.md)**.
@@ -107,7 +107,7 @@ export function Hero() {
   <h1>Hello ParticlePro</h1>
 </section>
 
-<script src="https://cdn.jsdelivr.net/npm/particlepro@1.5.0/dist/browser.global.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/particlepro@1.5.1/dist/browser.global.js" defer></script>
 ```
 
 For full Vue 3, Svelte 4/5, Web Component (`<particle-pro>`), WebGL2, and backend template recipes, see **[docs/INTEGRATION.md](docs/INTEGRATION.md)**.
@@ -139,7 +139,8 @@ Measured directly by `scripts/build-all.mjs` (minified + gzip level 9, **0 runti
 | [docs/INTEGRATION.md](docs/INTEGRATION.md) | Framework, CDN, WebGL2 & server-rendered backend guides |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Monorepo architecture, shared singletons & design principles |
 | [docs/AGENT_SETUP.md](docs/AGENT_SETUP.md) | AI coding agent setup & copyable prompts |
-| [skills/particlepro/SKILL.md](skills/particlepro/SKILL.md) | Distributable Agent Skill (`particlepro/skill`) |
+| [AGENTS.md](AGENTS.md) | Universal Agent Contract & 4-Phase Checklist (`particlepro/agents`) |
+| [skills/particlepro/SKILL.md](skills/particlepro/SKILL.md) | Distributable Agent Skill (`particlepro/skill` · `npx skills add jayasahan/particlepro`) |
 | [packages/particlepro/schema/preset.schema.json](packages/particlepro/schema/preset.schema.json) | Draft 2020-12 JSON Schema (`particlepro/schema`) |
 | [CHANGELOG.md](CHANGELOG.md) | Complete version-by-version release history |
 | [ROADMAP.md](ROADMAP.md) | Shipped milestones & upcoming releases |

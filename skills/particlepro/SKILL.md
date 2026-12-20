@@ -1,6 +1,6 @@
 ---
 name: particlepro
-description: Add, customize, or audit UI particle effects on any web element, layer, or stack using ParticlePro (`particlepro`). Activate when the user asks for hero backgrounds (light or dark), Signature Creative & Interactive Patterns (`agent-swarm`, `jellyfish`, `window-rain`, `breathing-canvas`, `wave-3d`, `particle-field-3d`, `emoji-rain`, `snake-game`, `ink-brush`, `spray-paint`), custom `emoji` particles (`shape: 'emoji'`, `emojis`), 2D/3D Custom Shapes, SVG Paths, 3D Extruded Letters & scroll-scrubbable shape morphing (`text-3d`, `svg-shape`, `shape-3d`, `shape-morph`, `shapePath`, `shapeTarget`, `morphSequence`, `morphProgress`), Particle Typography & Text Fireworks (`text`, `text-fireworks`, `text-morph`, `text-wave`, `Particles.burstText()`, `useParticleTextBurst()`), Design Language particle aesthetics (Swiss Brutalist, Liquid Glass, Plushy 3D, Pencil Sketch, Ink Blueprint, Halftone, Editorial Pastel, Modern Fluid, Duotone, Ink Wash / Shuimo), Chinese Donghua Xianxia effects (flying swords / Wan Jian Gui Zong, spirit arrows, Bagua sword array, Hanzi talisman calligraphy), Matrix binary & cyber code rain, fluid rings, hover/click sparkles, confetti bursts, 3D starfields/galaxies, weather overlays, card border glows, WebGL2 particle scenes, or pastes a ParticlePro Studio "Copy for AI Agent" JSON payload into React, Next.js, Vue, Nuxt, Svelte, SvelteKit, Astro, plain HTML, Django, Laravel, Rails, or WordPress.
+description: Add, customize, or audit UI particle effects on any DOM element, layer, or web stack using ParticlePro (`particlepro`). Activate for light/dark hero backgrounds, 11 Design Languages (modern-fluid, swiss-brutalist, editorial-pastel, liquid-glass, plushy, pencil-sketch, ink-blueprint, duotone, halftone, ink-wash), 100 motion kernels (Donghua Xianxia, dust & sparks, abstract shaders, holograms, plasma orbs, atomic orbitals, 3D magnetosphere, SVG paths, 3D extruded letters, morphing, typography & text fireworks, Matrix code, custom emoji, hover/click bursts), WebGL2 scenes, or ParticlePro Studio JSON handoffs in React, Next.js, Vue, Nuxt, Svelte, Astro, plain HTML, Django, Laravel, Rails, or WordPress.
 ---
 
 # ParticlePro (`particlepro`) — AI Coding Agent Skill
@@ -8,6 +8,32 @@ description: Add, customize, or audit UI particle effects on any web element, la
 ParticlePro is a zero-dependency, SSR-safe UI particle effects engine that attaches to **any DOM element** on **any stacking layer** across **any web stack** (Canvas 2D + opt-in WebGL2, **100 motion kernels**, **11 Design Languages**, **17 shapes** including custom `emoji`, **400 presets across 13 categories**, **66 palettes**).
 
 For full copy-paste recipes (Next.js App Router, React, Vue 3, Svelte 4/5, Astro, Plain HTML, Django, Laravel, Rails, WordPress, WebGL2), read [references/integration-recipes.md](references/integration-recipes.md).
+
+---
+
+## Quick Agent Checklist (Follow In Order)
+
+### Phase 1: Pre-Flight Inspection
+- [ ] **Detect stack & package manager**: Check `package.json` (Next.js, React, Vue/Nuxt, Svelte/SvelteKit, Astro, Vite) vs. zero-build HTML/Django/Laravel/Rails/WordPress. Never introduce a bundler into a non-bundler site.
+- [ ] **Inspect host theme (Light vs. Dark)**: Check the target surface background. Never drop glowing dark-mode neon particles onto a white/cream/paper page — match one of the 11 `DesignStyle` renderers.
+- [ ] **Confirm target element & layer**: Verify non-zero dimensions and choose `layer` (`background` | `foreground` | `overlay` | `border`) + `trigger` (`visible` default for sections; `hover`/`click` for CTAs; `focus` for inputs).
+
+### Phase 2: Implementation
+- [ ] **Install cleanly**: `npm install particlepro` for bundlers, OR 1-line pinned CDN `<script src="https://cdn.jsdelivr.net/npm/particlepro@1/dist/browser.global.js" defer></script>` for zero-build HTML/CMS.
+- [ ] **Start from a curated preset**: Register presets once (`Particles.registerPresets(presetOptionsMap)`) in JS/TS bundlers, pick a named preset from `particlepro/presets` (400 presets), and override only 1–3 tokens (`colors`, `count`, `speed`, `opacity`).
+- [ ] **Map Design Language prop correctly**: `style` in JS/Vue/Svelte options · `designStyle` on React `<ParticlePro>` · `design-style` on `<particle-pro>` · `data-particles-style` in declarative HTML.
+- [ ] **Backdrop, bleed & GPU**: Set `background: 'transparent'` over styled elements; use `overflow: 'bleed'` + `bleedPadding` for escaping sparks; register `particlepro/webgl` only when `count > 1000` or `renderer: 'webgl'`.
+
+### Phase 3: Verification
+- [ ] **Typecheck & build**: Run project typecheck (`tsc --noEmit`) and build (or validate JSON against `particlepro/schema`).
+- [ ] **Lifecycle & StrictMode**: Confirm `'use client'` in Next.js App Router, client-only mount, and `handle.destroy()` on unmount.
+- [ ] **Interaction & a11y**: Confirm buttons/links remain clickable (`pointer-events: none` on decorative layers), `aria-hidden="true"`, `respectReducedMotion: true`, `autoPauseOffscreen: true`, and mobile Canvas 2D `count <= 150`.
+
+### Phase 4: Anti-Footguns (Never Do These)
+- [ ] Never instantiate `Particles` during SSR.
+- [ ] Never forget `Particles.registerPresets(presetOptionsMap)` when using `preset: '<id>'` in bundler builds.
+- [ ] Never pass a `DesignStyle` string to React's CSS `style` prop or HTML `style="..."`.
+- [ ] Never hand-roll `<canvas>` + `ResizeObserver` wrappers when `Particles.attach()` handles it automatically.
 
 ---
 
@@ -100,18 +126,18 @@ ParticlePro's `style` option (`DesignStyle`) switches the particle renderer betw
   - Perspective 3D Spatial Fields & Waves: `ocean-wave-3d` (`wave-3d`), `spatial-field-3d` (`particle-field-3d`)
   - Custom Emoji Streams & Reaction Bursts: `custom-emoji-party` (`emoji-rain` + `shape: 'emoji'`), `emoji-reaction-burst` (`shape: 'emoji'` burst)
   - Retro Arcade & Interactive Art: `retro-snake-arena` (`snake-game`), `xieyi-ink-brush-scroll` (`ink-brush` + `ink-wash`), `interactive-spray-can` (`spray-paint`)
-- **High-signal 2D/3D Custom Shapes, SVG Paths & Morphing starter presets** (`shapes-3d` — 24 presets):
+- **High-signal 2D/3D Custom Shapes, SVG Paths & Morphing starter presets** (`shapes-3d` — 29 presets):
   - 3D Extruded Typography: `text3d-swiss-monolith` (`text-3d` + `swiss-brutalist`)
   - 3D Parametric Sculpture: `sculpture-torus-knot` (`shape-3d` + `torus-knot`)
   - 2D Vector Silhouette & Ink Wash: `svg-lotus-inkwash` (`svg-shape` + `lotus` + `ink-wash`)
   - Multi-Stage Brand Morph: `morph-brand-story` (`shape-morph` across shapes & brand text)
-  - Discover all 24 shape/SVG/3D presets programmatically via `getPresetsByCategory('shapes-3d')` or `searchPresets('morph')`.
-- **High-signal Particle Typography & Text Fireworks starter presets** (`typography-text` — 24 presets):
+  - Discover all 29 shape/SVG/3D presets programmatically via `getPresetsByCategory('shapes-3d')` or `searchPresets('morph')`.
+- **High-signal Particle Typography & Text Fireworks starter presets** (`typography-text` — 27 presets):
   - Mid-Air Text Fireworks: `text-fireworks-celebration`
   - Hero Multi-Word Morph: `text-morph-hero`
   - Light & Editorial Design Languages: `text-swiss-stipple` (`swiss-brutalist`), `text-liquid-glass` (`liquid-glass`), `text-pencil-sketch` (`pencil-sketch`), `text-ink-wash-calligraphy` (`ink-wash`)
   - Cyber & Xianxia Typography: `text-matrix-binary` (`matrix` binary glyph text), `text-xianxia-swords` (flying spirit sword letterforms)
-  - Discover all 24 typography presets programmatically via `getPresetsByCategory('typography-text')` or `searchPresets('text')`.
+  - Discover all 27 typography presets programmatically via `getPresetsByCategory('typography-text')` or `searchPresets('text')`.
 - **High-signal Light-Theme & Design-Language starter presets** (category: `design-languages`):
   - Modern Fluid Hero (Light or Dark): `antigravity-fluid-ring` (`fluid-ring` + `modern-fluid`)
   - Warm Editorial / Cream Light Hero: `editorial-pastel-orbs` (`pastel-orbs` + `editorial-pastel`)
@@ -121,12 +147,12 @@ ParticlePro's `style` option (`DesignStyle`) switches the particle renderer betw
   - Paper / Notebook / Hand-Drawn Site: `pencil-sketch-notebook` (`pencil-sketch`)
   - Engineering / Technical Blueprint Docs: `ink-blueprint-constellation` (`ink-blueprint`)
   - Indie Print / Risograph Studio: `duotone-risograph-drift` (`duotone`)
-- **High-signal Donghua Xianxia & Matrix Code starter presets** (`donghua-xianxia` — 18 presets, `matrix-code` — 12 presets):
+- **High-signal Donghua Xianxia & Matrix Code starter presets** (`donghua-xianxia` — 39 presets, `matrix-code` — 20 presets):
   - Flying Spirit Swords (*Wan Jian Gui Zong*): `wan-jian-gui-zong` (dark azure), `wan-jian-shuimo` (light rice-paper `ink-wash`), `yujian-azure-flight` (transparent backdrop)
   - Sacred Bagua Sword Array (*Bagua Jianzhen*): `bagua-immortal-array` (dark golden Daoist), `bagua-ink-scroll` (light rice-paper `ink-wash`), `zhuxian-crimson-array` (crimson battle qi)
   - Spirit Arrows & Hanzi Talismans: `meteor-spirit-arrows`, `ink-archer-volley` (light `ink-wash`), `golden-talisman-runes`, `shuimo-calligraphy-drift` (light `ink-wash`), `sword-qi-burst` (click burst)
   - Matrix Binary & Cyber Code Rain: `matrix-binary-rain` (classic emerald `101010`), `matrix-array-syntax` (IDE brackets/arrays), `matrix-light-terminal` (light Swiss binary paper), `matrix-blueprint-data` (light `ink-blueprint`), `matrix-orbital-code` (3D binary sphere), `matrix-click-compile` (click burst), `matrix-cursor-decode` (interactive lens)
-  - Discover all 18 Donghua Xianxia and 12 Matrix Code presets programmatically via `getPresetsByCategory('donghua-xianxia')`, `getPresetsByCategory('matrix-code')`, or `searchPresets(...)`.
+  - Discover all 39 Donghua Xianxia and 20 Matrix Code presets programmatically via `getPresetsByCategory('donghua-xianxia')`, `getPresetsByCategory('matrix-code')`, or `searchPresets(...)`.
 - **High-signal Dark-Theme & Classic starter presets**:
   - SaaS / Editorial Heroes: `saas-aurora-drift`, `velvet-dust-motes`, `soft-bokeh-orbs`, `minimal-dot-field`
   - Glass Cards: `glassmorphic-halo`
@@ -526,15 +552,17 @@ Follow this exact workflow when you receive a Studio JSON payload:
 
 ## 10. Complete Options Quick Reference (`ParticleOptions`)
 
-- **55 Patterns**:
-  - 2D Ambient/Weather (11): `snow`, `rain`, `fireflies`, `confetti`, `dust`, `bubbles`, `petals`, `embers`, `aurora`, `fog`, `pastel-orbs`
-  - 2D Dynamic/Geometric (10): `wave`, `vortex`, `fountain`, `constellation`, `flowfield`, `matrix`, `matrix-rain`, `ripples`, `border-orbit`, `fluid-ring`
-  - Chinese Donghua & Xianxia (4): `flying-swords`, `spirit-arrows`, `bagua-array`, `hanzi-stream`
-  - Perspective 3D (8): `stars`, `galaxy`, `sphere`, `helix`, `tunnel`, `torus`, `cube`, `dna`
-  - Event/Burst (4): `burst`, `fireworks`, `sparkle-pop`, `shockwave`
+- **100 Patterns**:
+  - 2D Ambient & Weather (16): `snow`, `rain`, `fireflies`, `confetti`, `dust`, `bubbles`, `petals`, `embers`, `aurora`, `fog`, `pastel-orbs`, `window-rain`, `breathing-canvas`, `storm-lightning`, `sky-lanterns`, `stardust-veil`
+  - 2D Dynamic, Kinetic & Creative (18): `wave`, `vortex`, `fountain`, `constellation`, `flowfield`, `matrix`, `matrix-rain`, `ascii-plasma`, `ripples`, `border-orbit`, `bento-border-glow`, `fluid-ring`, `agent-swarm`, `jellyfish`, `emoji-rain`, `snake-game`, `ink-brush`, `spray-paint`
+  - Silk, Halftone, Lissajous, Dust & Sparks (9): `silk-ribbons`, `petal-shatter`, `lissajous-orbit`, `metaball-drift`, `kinetic-halftone-wave`, `bokeh-dust`, `hand-sparkler`, `spark-cascade`, `stardust-release`
+  - Chinese Donghua & Xianxia (15): `flying-swords`, `spirit-arrows`, `bagua-array`, `hanzi-stream`, `ink-scroll-wash`, `gold-devouring-bugs`, `yin-yang-spiral`, `sakura-yin-yang`, `summoning-formation`, `seal-script-wall`, `sword-rain`, `lightning-network`, `spirit-sword-orbit`, `lotus-flame-array`, `moonlit-bubbles`
+  - Abstract Generative & Shader-Style (8): `wave-mesh-ribbon`, `voxel-heightfield`, `nebula-wave-dunes`, `harmonic-line-wave`, `flow-halftone-field`, `emerald-bokeh-wave`, `radial-dot-tunnel`, `string-art-vortex`
+  - Sculptural, Hologram, Plasma & Quantum Atomic (7): `audio-halo-ring`, `holo-bust`, `data-grid-plane`, `contour-lines`, `plasma-orb-shell`, `atomic-orbital`, `type-orbital-ring`
+  - Perspective 3D (15): `stars`, `galaxy`, `sphere`, `helix`, `tunnel`, `torus`, `cube`, `dna`, `wave-3d`, `particle-field-3d`, `black-hole`, `strange-attractor`, `warp-sparks`, `noise-sphere`, `magnetic-dipole`
+  - Event & Burst (4): `burst`, `fireworks`, `sparkle-pop`, `shockwave`
   - Particle Typography & Text Fireworks (4): `text`, `text-fireworks`, `text-morph`, `text-wave`
-  - 2D/3D Custom Shapes, SVG Paths & 3D Extruded Letters (4): `text-3d`, `svg-shape`, `shape-3d`, `shape-morph`
-  - Signature Creative & Interactive Patterns (10): `agent-swarm`, `jellyfish`, `window-rain`, `breathing-canvas`, `wave-3d`, `particle-field-3d`, `emoji-rain`, `snake-game`, `ink-brush`, `spray-paint`
+  - 2D/3D Custom Shapes, SVG Paths & Morphing (4): `text-3d`, `svg-shape`, `shape-3d`, `shape-morph`
 - **16 Built-In Shape Targets (`BuiltinShapeTarget`)**: `infinity`, `lotus`, `lightning`, `crown`, `shield`, `rocket`, `heart-vector`, `star-burst` (2D vectors); `torus-knot`, `mobius`, `icosahedron`, `octahedron`, `pyramid`, `astrolabe`, `hyperboloid`, `fibonacci-shell` (3D parametric sculptures)
 - **11 Design Languages (`style`)**: `default`, `modern-fluid`, `swiss-brutalist`, `editorial-pastel`, `duotone`, `liquid-glass`, `plushy`, `pencil-sketch`, `ink-blueprint`, `halftone`, `ink-wash`
 - **17 Shapes**: `circle`, `glow`, `ring`, `star`, `diamond`, `square`, `triangle`, `hex`, `streak`, `confetti`, `spark`, `heart`, `sword`, `arrow`, `hanzi`, `symbol`, `emoji`

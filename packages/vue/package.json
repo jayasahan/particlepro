@@ -1,6 +1,6 @@
 {
   "name": "@particlepro/vue",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "description": "Vue 3 component and composable for ParticlePro",
   "type": "module",
   "main": "./dist/index.cjs",

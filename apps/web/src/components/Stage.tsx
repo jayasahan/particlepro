@@ -514,7 +514,7 @@ export const Stage: React.FC<StageProps> = ({
         <div className="design-lang-bar-head">
           <span className="design-lang-kicker mono">
             <span className="signal-dot" aria-hidden="true" />
-            v1.5.0 DESIGN LANGUAGES &amp; 3D
+            v1.5.1 DESIGN LANGUAGES &amp; 3D
           </span>
           <label
             className="style-lock-toggle mono"
@@ -668,18 +668,18 @@ export const Stage: React.FC<StageProps> = ({
           textPatternActive ? (
             <div className="stage-text-chip mono">
               <span className="signal-dot" aria-hidden="true" />
-              <span>v1.5.0 · PARTICLE TYPOGRAPHY · {config.pattern.toUpperCase()}</span>
+              <span>v1.5.1 · PARTICLE TYPOGRAPHY · {config.pattern.toUpperCase()}</span>
             </div>
           ) : shape3DPatternActive ? (
             <div className="stage-text-chip mono">
               <span className="signal-dot" aria-hidden="true" />
-              <span>v1.5.0 · 3D &amp; CUSTOM SHAPES · {config.pattern.toUpperCase()}</span>
+              <span>v1.5.1 · 3D &amp; CUSTOM SHAPES · {config.pattern.toUpperCase()}</span>
             </div>
           ) : (
             <div className="stage-overlay stage-overlay--hero">
               <div className="hero-pill mono">
                 <span className="signal-dot" aria-hidden="true" />
-                <span>v1.5.0 · 11 DESIGN LANGUAGES · 400 PRESETS</span>
+                <span>v1.5.1 · 11 DESIGN LANGUAGES · 400 PRESETS</span>
               </div>
               <h1 className="hero-title">
                 Universal UI particles.
@@ -794,7 +794,7 @@ export const Stage: React.FC<StageProps> = ({
                 <span className="card-tier-badge mono">
                   {cardTrigger === 'hover' ? 'HOVER CARD TO IGNITE' : 'ALWAYS-ON ATTACHED LAYER'}
                 </span>
-                <h3>ParticlePro v1.5.0 Engine</h3>
+                <h3>ParticlePro v1.5.1 Engine</h3>
                 <div className="card-price">
                   <span className="price-num mono">$0</span>
                   <span className="price-unit">MIT Open Source</span>

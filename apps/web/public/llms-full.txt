@@ -1,11 +1,11 @@
-# ParticlePro (`particlepro@1.5.0`) — Complete LLM Reference
+# ParticlePro (`particlepro@1.5.1`) — Complete LLM Reference
 
 > Universal, zero-dependency UI particle effects engine for any element, any layer, any Design Language, and any web stack.
-> Links: [Concise Index](/llms.txt) | [Agent Skill](/SKILL.md) | [JSON Schema](/preset.schema.json)
+> Links: [Agent Contract](/AGENTS.md) | [Concise Index](/llms.txt) | [Agent Skill](/SKILL.md) | [JSON Schema](/preset.schema.json)
 
 ---
 
-## 1. Overview & Measured Bundle Sizes (v1.5.0)
+## 1. Overview & Measured Bundle Sizes (v1.5.1)
 
 ParticlePro attaches hardware-friendly particle canvases directly to any DOM element (`<section>`, `<button>`, `<article>`, `<input>`, `<div>`, or `<canvas>`) without forcing manual ResizeObserver boilerplate, and cleans up automatically on unmount.
 
@@ -55,10 +55,14 @@ ParticlePro attaches hardware-friendly particle canvases directly to any DOM ele
   - `'halftone'` — Retro screenprint halftone dot rosettes
   - `'ink-wash'` — Traditional Shuimo (水墨) sumi-e ink brushwork & vermilion seal strokes
   - `'default'` — Classic luminous / 3D rendering
-- `pattern?: PatternName` — One of 55 kernels:
-  - 2D Ambient & Weather (13): `snow`, `rain`, `fireflies`, `confetti`, `dust`, `bubbles`, `petals`, `embers`, `aurora`, `fog`, `pastel-orbs`, `window-rain`, `breathing-canvas`
-  - 2D Dynamic, Creative, Donghua & Matrix (20): `wave`, `vortex`, `fountain`, `constellation`, `flowfield`, `matrix`, `matrix-rain`, `ripples`, `border-orbit`, `fluid-ring`, `flying-swords`, `spirit-arrows`, `bagua-array`, `hanzi-stream`, `agent-swarm`, `jellyfish`, `emoji-rain`, `snake-game`, `ink-brush`, `spray-paint`
-  - Perspective 3D (10): `stars`, `galaxy`, `sphere`, `helix`, `tunnel`, `torus`, `cube`, `dna`, `wave-3d`, `particle-field-3d`
+- `pattern?: PatternName` — One of 100 kernels:
+  - 2D Ambient & Weather (16): `snow`, `rain`, `fireflies`, `confetti`, `dust`, `bubbles`, `petals`, `embers`, `aurora`, `fog`, `pastel-orbs`, `window-rain`, `breathing-canvas`, `storm-lightning`, `sky-lanterns`, `stardust-veil`
+  - 2D Dynamic, Kinetic & Creative (18): `wave`, `vortex`, `fountain`, `constellation`, `flowfield`, `matrix`, `matrix-rain`, `ascii-plasma`, `ripples`, `border-orbit`, `bento-border-glow`, `fluid-ring`, `agent-swarm`, `jellyfish`, `emoji-rain`, `snake-game`, `ink-brush`, `spray-paint`
+  - Silk, Halftone, Lissajous, Dust & Sparks (9): `silk-ribbons`, `petal-shatter`, `lissajous-orbit`, `metaball-drift`, `kinetic-halftone-wave`, `bokeh-dust`, `hand-sparkler`, `spark-cascade`, `stardust-release`
+  - Chinese Donghua & Xianxia (15): `flying-swords`, `spirit-arrows`, `bagua-array`, `hanzi-stream`, `ink-scroll-wash`, `gold-devouring-bugs`, `yin-yang-spiral`, `sakura-yin-yang`, `summoning-formation`, `seal-script-wall`, `sword-rain`, `lightning-network`, `spirit-sword-orbit`, `lotus-flame-array`, `moonlit-bubbles`
+  - Abstract Generative & Shader-Style (8): `wave-mesh-ribbon`, `voxel-heightfield`, `nebula-wave-dunes`, `harmonic-line-wave`, `flow-halftone-field`, `emerald-bokeh-wave`, `radial-dot-tunnel`, `string-art-vortex`
+  - Sculptural, Hologram, Plasma & Quantum Atomic (7): `audio-halo-ring`, `holo-bust`, `data-grid-plane`, `contour-lines`, `plasma-orb-shell`, `atomic-orbital`, `type-orbital-ring`
+  - Perspective 3D (15): `stars`, `galaxy`, `sphere`, `helix`, `tunnel`, `torus`, `cube`, `dna`, `wave-3d`, `particle-field-3d`, `black-hole`, `strange-attractor`, `warp-sparks`, `noise-sphere`, `magnetic-dipole`
   - Event & Burst (4): `burst`, `fireworks`, `sparkle-pop`, `shockwave`
   - Particle Typography & Text Fireworks (4): `text`, `text-fireworks`, `text-morph`, `text-wave`
   - 2D/3D Custom Shapes, SVG Paths, 3D Letters & Morphing (4): `text-3d`, `svg-shape`, `shape-3d`, `shape-morph`
@@ -240,7 +244,7 @@ const options = { style: 'editorial-pastel', background: '#f3f3f3' };
   <div class="card-body">Native Web Component</div>
 </particle-pro>
 
-<script src="https://cdn.jsdelivr.net/npm/particlepro@1.5.0/dist/browser.global.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/particlepro@1.5.1/dist/browser.global.js" defer></script>
 ```
 
 ### WebGL2 High-Count Mode (1,000–50,000 Particles)

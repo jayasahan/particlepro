@@ -25,7 +25,7 @@ export interface ExportTabMeta {
   language: string;
 }
 
-export const PACKAGE_VERSION = '1.5.0';
+export const PACKAGE_VERSION = '1.5.1';
 
 export const EXPORT_TABS: readonly ExportTabMeta[] = [
   { id: 'ai-agent', label: 'Copy for AI Agent', featured: true, language: 'markdown' },
@@ -170,6 +170,56 @@ function needsWebGL(config: StudioConfig): boolean {
   return config.renderer === 'webgl' || (config.renderer === 'auto' && config.count >= 1000);
 }
 
+export function generateAgentChecklist(config: StudioConfig): string {
+  const overrides = getPresetOverrides(config);
+  const useWebGL = needsWebGL(config);
+  const isText = isTextPattern(config.pattern);
+  const isShape3D = isShape3DPattern(config.pattern);
+  const includeText = isText || hasTextOverride(overrides);
+  const includeShape3D = isShape3D || hasShape3DOverride(overrides);
+  const includeEmojis = shouldEmitEmojis(config, overrides);
+
+  const lines = [
+    `## Phase 1 — Pre-Flight Inspection (Before Writing Code)`,
+    `- [ ] Detect host stack & package manager (\`package.json\` -> React/Next.js, Vue/Nuxt, Svelte, Astro, or zero-build HTML/Django/Laravel/Rails/WordPress). Never introduce a bundler into a non-bundler site.`,
+    `- [ ] Detect host surface theme (light vs. dark) and target element CSS (\`position\`, \`overflow\`, \`background\`, \`z-index\`). Ensure non-zero host dimensions.`,
+    `- [ ] Install \`particlepro@${PACKAGE_VERSION}\` via the existing package manager, or load pinned CDN \`https://cdn.jsdelivr.net/npm/particlepro@${PACKAGE_VERSION}/dist/browser.global.js\` for zero-build sites.`,
+    ``,
+    `## Phase 2 — Implementation (Apply Verified Payload)`,
+    config.presetId
+      ? `- [ ] Register presets once before mounting in bundler builds: \`Particles.registerPresets(presetOptionsMap)\` from \`particlepro/presets\` (CDN \`browser.global.js\` auto-registers).`
+      : `- [ ] Pass options directly to \`Particles.attach()\` or the matching framework adapter (\`particlepro/react\`, \`particlepro/vue\`, \`particlepro/svelte\`, \`particlepro/elements\`).`,
+    `- [ ] Map Design Language (\`${config.style}\`) using the exact per-surface prop: \`style: "${config.style}"\` in JS/Vue/Svelte · \`designStyle="${config.style}"\` on React \`<ParticlePro>\` (never React CSS \`style\`) · \`design-style="${config.style}"\` on \`<particle-pro>\` · \`data-particles-style="${config.style}"\` in HTML.`,
+    useWebGL
+      ? `- [ ] Register opt-in WebGL2 GPU renderer before mounting: \`import { registerWebGLRenderer } from 'particlepro/webgl'; registerWebGLRenderer(Particles);\`.`
+      : `- [ ] Use Canvas 2D (default) with \`autoPauseOffscreen: true\` and \`adaptiveFps: true\`.`,
+    ...(includeEmojis
+      ? [`- [ ] Pass custom \`emojis\` array in JS/React/Vue/Svelte or comma-separated \`emojis="..."\` / \`data-particles-emojis="..."\` in HTML.`]
+      : []),
+    ...(includeText || includeShape3D
+      ? [`- [ ] For text/3D/SVG/morph targets, use pipe-delimited \`|\` strings in HTML attributes (\`text\`, \`morph-sequence\`) and keep \`shapePath\` pure SVG path \`d="..."\` syntax.`]
+      : []),
+    ...(config.overflow === 'bleed'
+      ? [`- [ ] Preserve \`overflow: 'bleed'\` (\`bleedPadding: 44\`) and avoid \`overflow: hidden\` on the host container so sparks can escape rounded edges.`]
+      : []),
+    `- [ ] SSR & StrictMode safety: Add \`'use client'\` in Next.js App Router, never instantiate during SSR, and always call \`handle.destroy()\` on unmount.`,
+    ``,
+    `## Phase 3 — Verification (Confirm Before Finishing)`,
+    `- [ ] Typecheck & build pass with zero \`particlepro\` import or option errors.`,
+    `- [ ] Zero SSR hydration mismatches or \`window is not defined\` errors.`,
+    `- [ ] Decorative canvas preserves \`aria-hidden="true"\`, \`pointer-events: none\`, \`respectReducedMotion: true\`, and \`background: 'transparent'\` over styled UI surfaces.`,
+    `- [ ] Host interactive children (buttons/links/text) remain clickable and legible (\`position: relative; z-index: 1\` on \`layer: "${config.layer}"\`), with zero leaked canvases on unmount.`,
+    ``,
+    `## Phase 4 — Anti-Footguns (Never Do These)`,
+    `- [ ] Never instantiate \`Particles\`, \`Particles.attach()\`, or \`Particles.burst()\` during SSR.`,
+    `- [ ] Never omit \`Particles.registerPresets(presetOptionsMap)\` in bundler builds when referencing \`preset: '<id>'\`.`,
+    `- [ ] Never pass a \`DesignStyle\` name into React's CSS \`style={...}\` prop or HTML \`style="..."\`.`,
+    `- [ ] Never hand-roll \`<canvas>\` + \`ResizeObserver\` wrappers or disable \`respectReducedMotion: true\` without an explicit motion toggle.`,
+  ];
+
+  return lines.join('\n');
+}
+
 export function generateExportCode(target: ExportTarget, config: StudioConfig): string {
   const fullOptions = toParticleOptions(config);
   const attachObj = buildCompactAttachOptions(config);
@@ -221,7 +271,8 @@ export function generateExportCode(target: ExportTarget, config: StudioConfig): 
       const lines = [
         `Add a ParticlePro (\`particlepro@${PACKAGE_VERSION}\`) UI particle effect to my target element using the verified configuration below.`,
         ``,
-        `## Agent Skill & Reference Docs`,
+        `## Agent Contract & Reference Docs`,
+        `- Universal Agent Contract: ${origin}/AGENTS.md`,
         `- Skill Playbook: ${origin}/SKILL.md`,
         `- LLM Docs Index: ${origin}/llms.txt`,
         `- JSON Schema: ${origin}/preset.schema.json`,
@@ -231,16 +282,7 @@ export function generateExportCode(target: ExportTarget, config: StudioConfig): 
         escapePromptJson(payload),
         '```',
         ``,
-        `## Implementation Checklist (Mandatory)`,
-        `1. Inspect my project stack first (React/Next.js, Vue/Nuxt, Svelte, Astro, or plain HTML/Django/Laravel/Rails/WordPress) and match it — install \`particlepro@${PACKAGE_VERSION}\` via my existing package manager or use the pinned CDN script (\`https://cdn.jsdelivr.net/npm/particlepro@${PACKAGE_VERSION}/dist/browser.global.js\`) for non-bundler sites.`,
-        config.presetId
-          ? `2. Register presets once before mounting: \`Particles.registerPresets(presetOptionsMap)\` from \`particlepro/presets\`. Pass \`style: "${config.style}"\` (or \`designStyle="${config.style}"\` in React, \`design-style="${config.style}"\` on \`<particle-pro>\`, \`data-particles-style="${config.style}"\` in CDN HTML).`
-          : `2. Pass the options directly to \`Particles.attach()\` or the matching framework adapter (\`particlepro/react\`, \`particlepro/vue\`, \`particlepro/svelte\`) including \`style: "${config.style}"\`.`,
-        useWebGL
-          ? `3. Register the opt-in WebGL2 renderer before mounting: \`import { registerWebGLRenderer } from 'particlepro/webgl'; registerWebGLRenderer(Particles);\`.`
-          : `3. Use Canvas 2D (default) for crisp artistic Design Language rendering; keep \`autoPauseOffscreen: true\` and \`adaptiveFps: true\`.`,
-        `4. SSR & StrictMode safety: Never instantiate during SSR; add \`'use client'\` in Next.js App Router, mount inside client lifecycle hooks, and always call \`handle.destroy()\` on unmount.`,
-        `5. Accessibility & layout: Keep \`respectReducedMotion: true\`, preserve \`aria-hidden="true"\` and \`pointer-events: none\` on decorative layers, and keep \`background: 'transparent'\` when attaching over styled UI surfaces.`,
+        generateAgentChecklist(config),
       ];
 
       return lines.join('\n');

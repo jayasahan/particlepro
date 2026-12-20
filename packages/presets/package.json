@@ -1,6 +1,6 @@
 {
   "name": "@particlepro/presets",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "description": "160+ composable, tree-shakeable particle presets and JSON schema for ParticlePro",
   "type": "module",
   "main": "./dist/index.cjs",

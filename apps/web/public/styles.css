@@ -2701,6 +2701,150 @@ button {
   gap: 14px;
 }
 
+.agent-grid--five {
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+}
+
+.agent-switcher-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.agent-switcher-pill {
+  font-size: 12px;
+  padding: 6px 12px;
+}
+
+.agent-setup-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.agent-setup-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.agent-setup-head h3 {
+  margin: 0 0 4px;
+  font-family: var(--font-display);
+  font-size: 16px;
+  color: var(--ink-primary);
+}
+
+.agent-setup-head p {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--ink-secondary);
+}
+
+.agent-setup-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.agent-block-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.agent-block-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+}
+
+.agent-endpoint-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: auto;
+}
+
+.agent-readiness-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.agent-checklist-card {
+  padding: 18px;
+}
+
+.agent-checklist-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 16px;
+}
+
+.agent-check-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-grid);
+  background: var(--surface-well);
+  cursor: pointer;
+  transition: border-color 140ms ease, background 140ms ease;
+}
+
+.agent-check-row:hover {
+  border-color: var(--border-ink);
+}
+
+.agent-check-row.is-checked {
+  border-color: var(--accent-green);
+  opacity: 0.78;
+}
+
+.agent-check-row input[type='checkbox'] {
+  margin-top: 3px;
+  accent-color: var(--accent-cobalt);
+  cursor: pointer;
+}
+
+.agent-check-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--ink-primary);
+}
+
+.agent-check-row.is-checked .agent-check-copy span:last-child {
+  text-decoration: line-through;
+  color: var(--ink-secondary);
+}
+
+.agent-check-phase {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--accent-cobalt);
+}
+
+@media (max-width: 780px) {
+  .agent-checklist-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 .install-card,
 .agent-endpoint-card {
   display: flex;

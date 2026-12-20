@@ -1,15 +1,16 @@
 # ParticlePro
 
-> Universal, zero-dependency UI particle effects engine (`particlepro@1.5.0`) — attach particle effects to any DOM element on any stacking layer (`background`, `foreground`, `overlay`, `border`) across any web stack. Ships **100 motion kernels** across all 13 categories (including Donghua Xianxia, dust & sparks, abstract shader waves, holograms, plasma orbs, atomic orbitals, and the milestone 100th 3D `magnetic-dipole` kernel), 11 artistic Design Languages, 17 particle shapes (incl. custom `emoji`), 16 built-in 2D/3D shape targets, pure-math SVG `<path d="...">` sampling, **400 curated presets** across 13 categories, Canvas 2D + opt-in WebGL2 GPU mode, `<particle-pro>` Web Component, declarative `data-particles` HTML, and first-party React, Vue, and Svelte adapters.
+> Universal, zero-dependency UI particle effects engine (`particlepro@1.5.1`) — attach particle effects to any DOM element on any stacking layer (`background`, `foreground`, `overlay`, `border`) across any web stack. Ships **100 motion kernels** across all 13 categories (including Donghua Xianxia, dust & sparks, abstract shader waves, holograms, plasma orbs, atomic orbitals, and the milestone 100th 3D `magnetic-dipole` kernel), 11 artistic Design Languages, 17 particle shapes (incl. custom `emoji`), 16 built-in 2D/3D shape targets, pure-math SVG `<path d="...">` sampling, **400 curated presets** across 13 categories, Canvas 2D + opt-in WebGL2 GPU mode, `<particle-pro>` Web Component, declarative `data-particles` HTML, and first-party React, Vue, and Svelte adapters.
 
 ## Core Resources for AI Coding Agents
 
+- [Universal Agent Contract (AGENTS.md)](/AGENTS.md): 4-Phase Agent Checklist (Pre-Flight, Implementation, Verification, Anti-Footguns) so agents never get lost.
+- [AI Coding Agent Skill (SKILL.md)](/SKILL.md): Prescriptive playbook for Antigravity, Claude Code, Cursor, Codex, GitHub Copilot, Windsurf, Cline, Roo Code, OpenCode, Zed & Aider (`npx skills add jayasahan/particlepro`).
 - [Complete Documentation & Recipes](/llms-full.txt): Full API reference, all 11 Design Languages, all 13 preset categories (400 presets), 100 patterns, 17 shapes (incl. custom `emoji`), 2D/3D Custom Shapes, SVG Paths, 3D Extruded Letters & Morphing, Particle Typography & Text Fireworks, framework & backend copy-paste recipes, accessibility and SSR guardrails.
-- [AI Coding Agent Skill (SKILL.md)](/SKILL.md): Concise, prescriptive playbook for Antigravity, Claude Code, Cursor, Codex, and GitHub Copilot.
 - [JSON Schema (Draft 2020-12)](/preset.schema.json): Strict validation schema for `ParticleOptions`, `DesignStyle`, `BuiltinShapeTarget`, `ShapeMode`, `AttachOptions`, and `PresetDefinition`.
-- [CDN Browser Global Script](/browser.global.js): All-in-one zero-build browser bundle (also on jsDelivr: `https://cdn.jsdelivr.net/npm/particlepro@1.5.0/dist/browser.global.js`).
+- [CDN Browser Global Script](/browser.global.js): All-in-one zero-build browser bundle (also on jsDelivr: `https://cdn.jsdelivr.net/npm/particlepro@1.5.1/dist/browser.global.js`).
 
-## Package Subpaths (`npm install particlepro@1.5.0`)
+## Package Subpaths (`npm install particlepro@1.5.1`)
 
 - `particlepro` — Core engine (`Particles`, `Particles.attach`, `Particles.burst`, `Particles.burstText`, `sampleTextPoints`, `sampleText3DPoints`, `parseSvgPathToPolylines`, `sampleSvgPathPoints`, `sampleShapeTargetPoints`, `sampleMorphTarget`, 100 patterns, 11 Design Languages, 17 shapes incl. `emoji`, Canvas 2D; 46.81 KB gzip)
 - `particlepro/presets` — 400 curated presets across 13 categories (incl. 49 Design Language, 39 Donghua Xianxia, 33 Cosmic, 29 3D & Shapes, 27 Typography, and 20 Matrix Code presets), 66 palettes, `presetOptionsMap`, `searchPresets`, `getPreset`, `getPresetsByCategory` (52.19 KB gzip)
@@ -19,6 +20,7 @@
 - `particlepro/vue` — Vue 3 / Nuxt `<ParticlePro>` component + composables (1.50 KB gzip)
 - `particlepro/svelte` — Svelte 4/5 actions `use:particles` & `use:particleBurst` (0.69 KB gzip)
 - `particlepro/browser` — All-in-one CDN global bundle (`window.ParticlePro`; 107.68 KB gzip)
+- `particlepro/agents` — Universal Agent Contract & 4-Phase Checklist (`AGENTS.md`)
 - `particlepro/schema` — JSON Schema (`schema/preset.schema.json`)
 - `particlepro/skill` — Agent skill (`skills/particlepro/SKILL.md`)
 

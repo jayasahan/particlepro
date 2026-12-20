@@ -7,7 +7,7 @@
   "trailingSlash": false,
   "rewrites": [
     {
-      "source": "/((?!app(?:\\.[a-f0-9]+)?\\.js|styles(?:\\.[a-f0-9]+)?\\.css|browser\\.global\\.js|llms\\.txt|llms-full\\.txt|SKILL\\.md|preset\\.schema\\.json|bundle-metrics\\.json|robots\\.txt|sitemap\\.xml|manifest\\.json|og-image\\.png|favicon\\.svg).*)",
+      "source": "/((?!app(?:\\.[a-f0-9]+)?\\.js|styles(?:\\.[a-f0-9]+)?\\.css|browser\\.global\\.js|AGENTS\\.md|llms\\.txt|llms-full\\.txt|SKILL\\.md|preset\\.schema\\.json|bundle-metrics\\.json|robots\\.txt|sitemap\\.xml|manifest\\.json|og-image\\.png|favicon\\.svg).*)",
       "destination": "/index.html"
     }
   ],
@@ -35,7 +35,7 @@
       ]
     },
     {
-      "source": "/(llms\\.txt|llms-full\\.txt|SKILL\\.md|preset\\.schema\\.json)",
+      "source": "/(AGENTS\\.md|llms\\.txt|llms-full\\.txt|SKILL\\.md|preset\\.schema\\.json)",
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=300, s-maxage=3600" },
         { "key": "Access-Control-Allow-Origin", "value": "*" }

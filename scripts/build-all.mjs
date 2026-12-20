@@ -271,8 +271,8 @@ async function main() {
     globalName: 'ParticlePro',
   });
 
-  // Sync OSS metadata files into packages/particlepro for clean npm pack
-  for (const docFile of ['LICENSE', 'README.md', 'CHANGELOG.md', 'CONTRIBUTING.md', 'SECURITY.md']) {
+  // Sync OSS metadata & AI-agent contract files into packages/particlepro for clean npm pack
+  for (const docFile of ['LICENSE', 'README.md', 'AGENTS.md', 'CHANGELOG.md', 'CONTRIBUTING.md', 'SECURITY.md']) {
     const srcPath = path.join(root, docFile);
     if (existsSync(srcPath)) {
       await copyFile(srcPath, path.join(root, 'packages/particlepro', docFile));
@@ -282,6 +282,14 @@ async function main() {
   if (existsSync(skillSrc)) {
     await mkdir(path.join(root, 'packages/particlepro/skills/particlepro'), { recursive: true });
     await copyFile(skillSrc, path.join(root, 'packages/particlepro/skills/particlepro/SKILL.md'));
+  }
+  const recipesSrc = path.join(root, 'skills/particlepro/references/integration-recipes.md');
+  if (existsSync(recipesSrc)) {
+    await mkdir(path.join(root, 'packages/particlepro/skills/particlepro/references'), { recursive: true });
+    await copyFile(
+      recipesSrc,
+      path.join(root, 'packages/particlepro/skills/particlepro/references/integration-recipes.md')
+    );
   }
 
   // Clean temp dts directory

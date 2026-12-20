@@ -110,10 +110,11 @@ export const ExportDrawer: React.FC<ExportDrawerProps> = ({
           {activeTarget === 'ai-agent' ? (
             <div className="agent-banner">
               <strong>AI Agent Handoff:</strong> Paste directly into{' '}
-              <span>Antigravity</span>, <span>Cursor</span>, <span>Claude Code</span>, or{' '}
-              <span>Codex</span> — pinned to <code>particlepro@{PACKAGE_VERSION}</code> with exact{' '}
-              <code>style: &quot;{config.style}&quot;</code>, preset overrides, SSR/a11y rules, and{' '}
-              <code>/SKILL.md</code>.
+              <span>Antigravity</span>, <span>Claude Code</span>, <span>Cursor</span>,{' '}
+              <span>Codex</span>, <span>Copilot</span>, <span>Windsurf</span>, <span>Cline</span>,
+              or <span>OpenCode</span> — pinned to <code>particlepro@{PACKAGE_VERSION}</code> with
+              exact <code>style: &quot;{config.style}&quot;</code>, 3-Phase Checklist,{' '}
+              <code>/AGENTS.md</code>, and <code>/SKILL.md</code>.
             </div>
           ) : null}
           <pre ref={preRef} className="export-code mono" tabIndex={0}>
