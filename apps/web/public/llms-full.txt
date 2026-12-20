@@ -1,24 +1,24 @@
-# ParticlePro (`particlepro@1.4.1`) — Complete LLM Reference
+# ParticlePro (`particlepro@1.5.0`) — Complete LLM Reference
 
 > Universal, zero-dependency UI particle effects engine for any element, any layer, any Design Language, and any web stack.
 > Links: [Concise Index](/llms.txt) | [Agent Skill](/SKILL.md) | [JSON Schema](/preset.schema.json)
 
 ---
 
-## 1. Overview & Measured Bundle Sizes (v1.4.1)
+## 1. Overview & Measured Bundle Sizes (v1.5.0)
 
 ParticlePro attaches hardware-friendly particle canvases directly to any DOM element (`<section>`, `<button>`, `<article>`, `<input>`, `<div>`, or `<canvas>`) without forcing manual ResizeObserver boilerplate, and cleans up automatically on unmount.
 
 | Subpath | Purpose | Minified | Gzip |
 | --- | --- | --- | --- |
-| `particlepro` | Core engine, `attach`, `burst`, `burstText`, 55 patterns (incl. 3D/SVG/Morph & Emoji), 11 Design Languages, 17 shapes, Canvas 2D | 108.39 KB | 34.29 KB |
-| `particlepro/presets` | 304 curated presets (13 categories), 58 palettes, search/compose helpers | 183.45 KB | 39.15 KB |
-| `particlepro/webgl` | Zero-dependency WebGL2 instanced GPU renderer plugin | 9.77 KB | 3.62 KB |
-| `particlepro/elements` | `<particle-pro design-style=... shape-target=... emojis=...>` Web Component & `data-particles` auto-init | 19.91 KB | 4.83 KB |
+| `particlepro` | Core engine, `attach`, `burst`, `burstText`, 100 patterns (incl. Donghua Xianxia, Dust & Sparks, Abstract Shaders, Holograms, Plasma Orb, Atomic Orbitals & 3D Magnetosphere Dipole), 11 Design Languages, 17 shapes, Canvas 2D | 152.72 KB | 46.81 KB |
+| `particlepro/presets` | 400 curated presets (13 categories), 66 palettes, search/compose helpers | 243.04 KB | 52.19 KB |
+| `particlepro/webgl` | Zero-dependency WebGL2 instanced GPU renderer plugin | 9.82 KB | 3.63 KB |
+| `particlepro/elements` | `<particle-pro design-style=... shape-target=... emojis=...>` Web Component & `data-particles` auto-init | 21.74 KB | 5.31 KB |
 | `particlepro/react` | React 18/19 SSR & StrictMode-safe `<ParticlePro designStyle=...>` + hooks (`useParticleTextBurst`) | 7.89 KB | 2.73 KB |
 | `particlepro/vue` | Vue 3 / Nuxt `<ParticlePro>` + composables | 4.13 KB | 1.50 KB |
 | `particlepro/svelte` | Svelte 4/5 actions (`use:particles`, `use:particleBurst`) | 1.39 KB | 0.69 KB |
-| `particlepro/browser` | All-in-one CDN global script (`dist/browser.global.js`) | 323.38 KB | 81.73 KB |
+| `particlepro/browser` | All-in-one CDN global script (`dist/browser.global.js`) | 429.46 KB | 107.68 KB |
 
 ---
 
@@ -29,7 +29,7 @@ ParticlePro attaches hardware-friendly particle canvases directly to any DOM ele
 - `Particles.attach(elementOrSelector, attachOptions?)` — Attach managed particle layer to ANY HTML element. Returns `AttachedParticles` (`{ instance, element, canvas, configure, burst, start, pause, getMetrics, destroy }`).
 - `Particles.burst(elementOrSelectorOrPoint, burstOptions?)` — Fire a self-cleaning one-shot viewport burst from an element or `{ x, y }` point. Returns `{ stop(), promise }`.
 - `Particles.burstText(elementOrSelectorOrPoint, text, textBurstOptions?)` — Launch a one-shot choreographed Text Firework rocket that explodes in mid-air into `text`. Returns `{ stop(), promise }`.
-- `Particles.registerPresets(presetOptionsMap)` — Register all 304 curated presets from `particlepro/presets`.
+- `Particles.registerPresets(presetOptionsMap)` — Register all 400 curated presets from `particlepro/presets`.
 - `Particles.registerPreset(id, options)` — Register a custom named preset.
 - `Particles.registerPattern(name, kernel, is3d?)` — Register a custom procedural motion kernel.
 - `Particles.registerRenderer(name, factory)` — Register a custom renderer (e.g., via `registerWebGLRenderer(Particles)` from `particlepro/webgl`).

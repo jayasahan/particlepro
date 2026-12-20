@@ -25,7 +25,7 @@ export interface ExportTabMeta {
   language: string;
 }
 
-export const PACKAGE_VERSION = '1.4.1';
+export const PACKAGE_VERSION = '1.5.0';
 
 export const EXPORT_TABS: readonly ExportTabMeta[] = [
   { id: 'ai-agent', label: 'Copy for AI Agent', featured: true, language: 'markdown' },
@@ -82,7 +82,16 @@ function formatTextValue(text: readonly string[]): string | string[] {
 }
 
 function formatAttrValue(raw: string): string {
-  return raw.replace(/"/g, "'");
+  return raw
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function escapePromptJson(value: unknown): string {
+  return JSON.stringify(value, null, 2).replace(/```/g, '\\u0060\\u0060\\u0060');
 }
 
 function buildTextOptions(config: StudioConfig): Record<string, unknown> {
@@ -219,7 +228,7 @@ export function generateExportCode(target: ExportTarget, config: StudioConfig): 
         ``,
         `## ParticlePro Studio Payload`,
         '```json',
-        JSON.stringify(payload, null, 2),
+        escapePromptJson(payload),
         '```',
         ``,
         `## Implementation Checklist (Mandatory)`,
@@ -362,7 +371,7 @@ export function generateExportCode(target: ExportTarget, config: StudioConfig): 
         `  </div>`,
         `</section>`,
         ``,
-        `<!-- Load once before </body> (auto-registers 304 presets, 55 patterns, 17 shapes, 11 Design Languages & WebGL2) -->`,
+        `<!-- Load once before </body> (auto-registers 400 presets, 100 patterns, 17 shapes, 11 Design Languages & WebGL2) -->`,
         `<script src="https://cdn.jsdelivr.net/npm/particlepro@${PACKAGE_VERSION}/dist/browser.global.js" defer></script>`,
       ].join('\n');
     }
@@ -478,13 +487,13 @@ export function generateExportCode(target: ExportTarget, config: StudioConfig): 
         : '';
 
       const props: string[] = [`      as="section"`];
-      if (config.presetId) props.push(`      preset="${config.presetId}"`);
+      if (config.presetId) props.push(`      preset={${JSON.stringify(config.presetId)}}`);
       if (emitDesignStyle) props.push(`      designStyle="${config.style}"`);
       props.push(`      layer="${config.layer}"`);
       props.push(`      trigger="${config.trigger}"`);
       props.push(`      overflow="${config.overflow}"`);
       if (config.overflow === 'bleed') props.push(`      bleedPadding={44}`);
-      props.push(`      background="${config.background}"`);
+      props.push(`      background={${JSON.stringify(config.background)}}`);
 
       if (Object.keys(overrides).length > 0) {
         props.push(`      options={${formatJsObject(overrides as Record<string, unknown>, 6)}}`);
@@ -543,10 +552,11 @@ export function generateExportCode(target: ExportTarget, config: StudioConfig): 
         ``,
         `<template>`,
         `  <ParticlePro`,
-        ...(config.presetId ? [`    preset="${config.presetId}"`] : []),
+        ...(config.presetId ? [`    preset="${formatAttrValue(config.presetId)}"`] : []),
         `    layer="${config.layer}"`,
         `    trigger="${config.trigger}"`,
         `    overflow="${config.overflow}"`,
+        ...(config.overflow === 'bleed' ? [`    :bleed-padding="44"`] : []),
         ...(hasOverrides ? [`    :options="options"`] : []),
         `    style="position: relative; min-height: 420px;"`,
         `  >`,

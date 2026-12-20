@@ -61,13 +61,16 @@ export function resolvePalette(
 }
 
 const RGB_RE =
-  /^rgba?\(\s*([\d.]+)\s*[,\s]\s*([\d.]+)\s*[,\s]\s*([\d.]+)(?:\s*[,/]\s*[\d.%]+)?\s*\)$/i;
+  /^rgba?\(\s*([\d.]+)\s*(?:,\s*|\s+)([\d.]+)\s*(?:,\s*|\s+)([\d.]+)(?:\s*[,/]\s*[\d.%]+)?\s*\)$/i;
 
 /**
  * Parses a hex (`#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`) or `rgb(...)` / `rgba(...)`
  * color string into an `[r, g, b]` tuple in `0..255`, or `null` if unparseable.
  */
 export function parseColorRgb(color: string): [number, number, number] | null {
+  if (typeof color !== 'string' || color.length > 128) {
+    return null;
+  }
   const s = color.trim();
   if (!s || s === 'transparent') {
     return null;

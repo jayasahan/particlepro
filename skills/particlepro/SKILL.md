@@ -5,7 +5,7 @@ description: Add, customize, or audit UI particle effects on any web element, la
 
 # ParticlePro (`particlepro`) — AI Coding Agent Skill
 
-ParticlePro is a zero-dependency, SSR-safe UI particle effects engine that attaches to **any DOM element** on **any stacking layer** across **any web stack** (Canvas 2D + opt-in WebGL2, **55 motion kernels**, **11 Design Languages**, **17 shapes** including custom `emoji`, **304 presets across 13 categories**).
+ParticlePro is a zero-dependency, SSR-safe UI particle effects engine that attaches to **any DOM element** on **any stacking layer** across **any web stack** (Canvas 2D + opt-in WebGL2, **100 motion kernels**, **11 Design Languages**, **17 shapes** including custom `emoji`, **400 presets across 13 categories**, **66 palettes**).
 
 For full copy-paste recipes (Next.js App Router, React, Vue 3, Svelte 4/5, Astro, Plain HTML, Django, Laravel, Rails, WordPress, WebGL2), read [references/integration-recipes.md](references/integration-recipes.md).
 
@@ -20,7 +20,7 @@ Match the host project's stack — do not introduce a bundler into a plain HTML 
 | JS/TS bundler (Vite, Next, Nuxt, SvelteKit, Astro) | `npm install particlepro` | `particlepro`, `particlepro/presets`, `particlepro/react`, `particlepro/vue`, `particlepro/svelte`, `particlepro/webgl`, `particlepro/elements` |
 | Plain HTML / Django / Laravel / Rails / WordPress | 1-line CDN `<script>` (pin major/exact version) | `https://cdn.jsdelivr.net/npm/particlepro@1/dist/browser.global.js` (or `https://unpkg.com/particlepro@1/dist/browser.global.js`) |
 
-The browser bundle (`particlepro/browser` / `browser.global.js`) auto-registers all 304 presets, WebGL2 support, `<particle-pro>`, and `data-particles` on `DOMContentLoaded`.
+The browser bundle (`particlepro/browser` / `browser.global.js`) auto-registers all 400 presets, WebGL2 support, `<particle-pro>`, and `data-particles` on `DOMContentLoaded`.
 
 ---
 

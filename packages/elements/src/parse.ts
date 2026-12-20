@@ -452,6 +452,18 @@ export function parseElementAttributes(el: Element): ParticleOptions & {
   return opts;
 }
 
+const DECLARATIVE_JSON_ALLOWLIST = new Set<string>([
+  'preset', 'pattern', 'style', 'shape', 'count', 'speed', 'size', 'sizeVariation',
+  'opacity', 'colors', 'background', 'gravity', 'turbulence', 'spread', 'trail',
+  'glow', 'blendMode', 'perspective', 'rotation', 'interaction', 'interactionMode',
+  'interactionStrength', 'links', 'maxFps', 'adaptiveFps', 'pixelRatio',
+  'autoPauseOffscreen', 'respectReducedMotion', 'renderer', 'seed', 'paused',
+  'autoStart', 'text', 'textFont', 'textWeight', 'textMode', 'textSpring',
+  'textInterval', 'shapeTarget', 'shapePath', 'shapeMode', 'textDepth', 'tiltX',
+  'morphSequence', 'morphProgress', 'emojis', 'layer', 'trigger', 'overflow',
+  'zIndex', 'bleedPadding', 'burstDuration',
+]);
+
 export function parseDeclarativeAttributes(el: Element): AttachOptions {
   const opts: AttachOptions = {};
 
@@ -460,7 +472,12 @@ export function parseDeclarativeAttributes(el: Element): AttachOptions {
     try {
       const parsed: unknown = JSON.parse(primary);
       if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-        Object.assign(opts, parsed as AttachOptions);
+        const record = parsed as Record<string, unknown>;
+        for (const key of Object.keys(record)) {
+          if (DECLARATIVE_JSON_ALLOWLIST.has(key)) {
+            (opts as Record<string, unknown>)[key] = record[key];
+          }
+        }
       }
     } catch {
       // Ignore malformed JSON and continue reading individual data-particles-* attributes.

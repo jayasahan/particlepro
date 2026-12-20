@@ -14,7 +14,7 @@
   "$defs": {
     "PatternName": {
       "type": "string",
-      "description": "Built-in motion kernel name (55 kernels across 2D ambient, dynamic/geometric, Chinese Donghua & Xianxia, 3D perspective, event bursts, particle typography/text fireworks, 2D/3D custom shapes/SVG/extruded letters, and signature creative & interactive patterns).",
+      "description": "Built-in motion kernel name (100 kernels across 2D ambient, dynamic/geometric, Chinese Donghua & Xianxia, 3D perspective, event bursts, particle typography/text fireworks, 2D/3D custom shapes/SVG/extruded letters, cinematic dust & sparks, abstract generative shaders, sculptural/hologram/atomic effects, and 3D planetary magnetosphere dipole).",
       "enum": [
         "snow",
         "rain",
@@ -70,7 +70,52 @@
         "emoji-rain",
         "snake-game",
         "ink-brush",
-        "spray-paint"
+        "spray-paint",
+        "ink-scroll-wash",
+        "gold-devouring-bugs",
+        "yin-yang-spiral",
+        "sakura-yin-yang",
+        "summoning-formation",
+        "seal-script-wall",
+        "sword-rain",
+        "lightning-network",
+        "spirit-sword-orbit",
+        "lotus-flame-array",
+        "moonlit-bubbles",
+        "ascii-plasma",
+        "silk-ribbons",
+        "black-hole",
+        "storm-lightning",
+        "petal-shatter",
+        "lissajous-orbit",
+        "metaball-drift",
+        "sky-lanterns",
+        "bento-border-glow",
+        "kinetic-halftone-wave",
+        "strange-attractor",
+        "type-orbital-ring",
+        "stardust-veil",
+        "bokeh-dust",
+        "warp-sparks",
+        "hand-sparkler",
+        "spark-cascade",
+        "wave-mesh-ribbon",
+        "voxel-heightfield",
+        "nebula-wave-dunes",
+        "harmonic-line-wave",
+        "flow-halftone-field",
+        "emerald-bokeh-wave",
+        "radial-dot-tunnel",
+        "string-art-vortex",
+        "audio-halo-ring",
+        "noise-sphere",
+        "holo-bust",
+        "stardust-release",
+        "data-grid-plane",
+        "contour-lines",
+        "plasma-orb-shell",
+        "atomic-orbital",
+        "magnetic-dipole"
       ]
     },
     "DesignStyle": {
@@ -245,8 +290,8 @@
         },
         "distance": {
           "type": "number",
-          "minimum": 10,
-          "maximum": 600,
+          "minimum": 0,
+          "maximum": 1000,
           "description": "Maximum pixel distance to connect two particles."
         },
         "opacity": {
@@ -258,7 +303,7 @@
         "width": {
           "type": "number",
           "minimum": 0.1,
-          "maximum": 10,
+          "maximum": 20,
           "description": "Link stroke width in CSS pixels."
         }
       }
@@ -323,7 +368,7 @@
         },
         "background": {
           "type": "string",
-          "minLength": 1,
+          "minLength": 0,
           "description": "Canvas background CSS color or 'transparent'."
         },
         "blendMode": {

@@ -143,7 +143,8 @@ export function isTextPattern(pattern: PatternName): boolean {
     pattern === 'text' ||
     pattern === 'text-fireworks' ||
     pattern === 'text-morph' ||
-    pattern === 'text-wave'
+    pattern === 'text-wave' ||
+    pattern === 'type-orbital-ring'
   );
 }
 
@@ -600,6 +601,9 @@ export function getPresetOverrides(config: StudioConfig): Partial<ParticleOption
   if (full.count !== base.count) diff.count = full.count;
   if (Math.abs((full.speed ?? 0) - base.speed) > 0.01) diff.speed = full.speed;
   if (Math.abs((full.size ?? 0) - base.size) > 0.01) diff.size = full.size;
+  if (Math.abs((full.sizeVariation ?? 0) - base.sizeVariation) > 0.01) {
+    diff.sizeVariation = full.sizeVariation;
+  }
   if (Math.abs((full.opacity ?? 0) - base.opacity) > 0.01) diff.opacity = full.opacity;
   if (Math.abs((full.spread ?? 0) - base.spread) > 0.01) diff.spread = full.spread;
   if (Math.abs((full.glow ?? 0) - base.glow) > 0.05) diff.glow = full.glow;
@@ -613,7 +617,10 @@ export function getPresetOverrides(config: StudioConfig): Partial<ParticleOption
   if (Math.abs((full.interactionStrength ?? 0) - base.interactionStrength) > 0.02) {
     diff.interactionStrength = full.interactionStrength;
   }
-  if (config.linksEnabled !== base.links.enabled) {
+  if (
+    config.linksEnabled !== base.links.enabled ||
+    Math.abs(config.linksDistance - base.links.distance) > 1
+  ) {
     diff.links = full.links;
   }
   if (JSON.stringify(full.colors) !== JSON.stringify(base.colors)) {
@@ -676,8 +683,13 @@ export function encodeConfigToHash(config: StudioConfig): string {
   return `#config=${b64}`;
 }
 
+const VALID_HASH_LAYERS = new Set<AttachLayer>(['background', 'foreground', 'overlay', 'border']);
+const VALID_HASH_TRIGGERS = new Set<AttachTrigger>(['always', 'hover', 'click', 'focus', 'visible', 'scroll']);
+const VALID_HASH_OVERFLOW = new Set<OverflowMode>(['clip', 'bleed']);
+
 export function decodeConfigFromHash(hash: string): StudioConfig | null {
   try {
+    if (typeof hash !== 'string' || hash.length > 32768) return null;
     const match = hash.match(/config=([A-Za-z0-9_-]+)/);
     if (!match || !match[1]) return null;
     const b64 = match[1].replace(/-/g, '+').replace(/_/g, '/');
@@ -694,11 +706,29 @@ export function decodeConfigFromHash(hash: string): StudioConfig | null {
       t?: AttachTrigger;
       f?: OverflowMode;
     };
-    if (!parsed || typeof parsed !== 'object' || !parsed.o) return null;
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) || !parsed.o || typeof parsed.o !== 'object') {
+      return null;
+    }
     const norm = normalizeOptions(parsed.o);
     const bg = norm.background || 'transparent';
+    const safePresetId =
+      typeof parsed.p === 'string' && parsed.p.length <= 128 && getPreset(parsed.p)
+        ? parsed.p
+        : null;
+    const safeLayer: AttachLayer =
+      typeof parsed.l === 'string' && VALID_HASH_LAYERS.has(parsed.l as AttachLayer)
+        ? (parsed.l as AttachLayer)
+        : 'background';
+    const safeTrigger: AttachTrigger =
+      typeof parsed.t === 'string' && VALID_HASH_TRIGGERS.has(parsed.t as AttachTrigger)
+        ? (parsed.t as AttachTrigger)
+        : 'always';
+    const safeOverflow: OverflowMode =
+      typeof parsed.f === 'string' && VALID_HASH_OVERFLOW.has(parsed.f as OverflowMode)
+        ? (parsed.f as OverflowMode)
+        : 'clip';
     return {
-      presetId: typeof parsed.p === 'string' ? parsed.p : null,
+      presetId: safePresetId,
       pattern: norm.pattern,
       style: norm.style,
       shape: norm.shape,
@@ -724,9 +754,9 @@ export function decodeConfigFromHash(hash: string): StudioConfig | null {
       colors: [...norm.colors],
       background: bg,
       lastOpaqueBg: bg === 'transparent' ? '#ffffff' : bg,
-      layer: parsed.l ?? 'background',
-      trigger: parsed.t ?? 'visible',
-      overflow: parsed.f ?? 'clip',
+      layer: safeLayer,
+      trigger: safeTrigger,
+      overflow: safeOverflow,
       seed: norm.seed,
       respectReducedMotion: norm.respectReducedMotion,
       text: [...norm.text],

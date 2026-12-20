@@ -464,10 +464,7 @@ export class Particles {
     }
 
     let next: NormalizedParticleOptions;
-    if (
-      options.preset !== undefined &&
-      options.preset !== this.options.preset
-    ) {
+    if (options.preset !== undefined) {
       next = normalizeOptions(options);
     } else {
       const mergedInput: ParticleOptions = {
@@ -493,10 +490,22 @@ export class Particles {
     }
 
     const prev = this.options;
-    const reseed = next.count !== prev.count || next.seed !== prev.seed;
+    const reseed =
+      next.count !== prev.count ||
+      next.seed !== prev.seed ||
+      next.colors.length !== prev.colors.length;
     const rendererChanged = next.renderer !== prev.renderer;
     const offscreenChanged =
       next.autoPauseOffscreen !== prev.autoPauseOffscreen;
+    const textChanged =
+      next.text.join('\0') !== prev.text.join('\0') ||
+      next.textFont !== prev.textFont ||
+      next.textWeight !== prev.textWeight ||
+      next.textMode !== prev.textMode ||
+      next.shapeTarget !== prev.shapeTarget ||
+      next.shapePath !== prev.shapePath ||
+      next.shapeMode !== prev.shapeMode ||
+      next.morphSequence.join('\0') !== prev.morphSequence.join('\0');
 
     this.options = next;
     if (!next.adaptiveFps) {
@@ -514,13 +523,15 @@ export class Particles {
       this.setupIntersectionObserver();
     }
 
-    if (next.pattern !== prev.pattern) {
+    if (next.pattern !== prev.pattern || textChanged) {
       this.focalInitialized = false;
       this.pulses.length = 0;
       this.textInitialized = false;
     }
 
     if (reseed) {
+      this.projectedPool.length = Math.min(this.projectedPool.length, next.count);
+      this.textState.length = Math.min(this.textState.length, next.count);
       this.seed();
     }
 
@@ -1779,7 +1790,12 @@ export class Particles {
     const scale = Math.min(w, h) * 0.4;
     const is3d = is3dPattern(o.pattern);
     const isDualTilt3d =
-      o.pattern === 'wave-3d' || o.pattern === 'particle-field-3d';
+      o.pattern === 'wave-3d' ||
+      o.pattern === 'particle-field-3d' ||
+      o.pattern === 'black-hole' ||
+      o.pattern === 'magnetic-dipole' ||
+      o.pattern === 'strange-attractor' ||
+      o.pattern === 'noise-sphere';
 
     const activePointer =
       this.pointer && !this.isReducedMotion() ? this.pointer : null;
@@ -1893,12 +1909,75 @@ export class Particles {
     const colorLen = Math.max(1, colors.length);
     const isStreakMotion = o.shape === 'streak' || o.pattern === 'rain';
     const isAgentSwarm = o.pattern === 'agent-swarm';
+    const isInkScrollWash = o.pattern === 'ink-scroll-wash';
+    const isGoldBugs = o.pattern === 'gold-devouring-bugs';
+    const isYinYangSpiral = o.pattern === 'yin-yang-spiral';
+    const isSakuraYinYang = o.pattern === 'sakura-yin-yang';
+    const isSummoning = o.pattern === 'summoning-formation';
+    const isSealScriptWall = o.pattern === 'seal-script-wall';
+    const isSwordRain = o.pattern === 'sword-rain';
+    const isLightningNet = o.pattern === 'lightning-network';
+    const isSpiritSwordOrbit = o.pattern === 'spirit-sword-orbit';
+    const isLotusFlame = o.pattern === 'lotus-flame-array';
+    const isMoonlitBubbles = o.pattern === 'moonlit-bubbles';
+    const isAsciiPlasma = o.pattern === 'ascii-plasma';
+    const isSilkRibbons = o.pattern === 'silk-ribbons';
+    const isBlackHole = o.pattern === 'black-hole';
+    const isStormLightning = o.pattern === 'storm-lightning';
+    const isPetalShatter = o.pattern === 'petal-shatter';
+    const isLissajous = o.pattern === 'lissajous-orbit';
+    const isMetaball = o.pattern === 'metaball-drift';
+    const isSkyLanterns = o.pattern === 'sky-lanterns';
+    const isBentoBorder = o.pattern === 'bento-border-glow';
+    const isKineticWave = o.pattern === 'kinetic-halftone-wave';
+    const isStrangeAttractor = o.pattern === 'strange-attractor';
+    const isTypeOrbital = o.pattern === 'type-orbital-ring';
+    const isStardustVeil = o.pattern === 'stardust-veil';
+    const isBokehDust = o.pattern === 'bokeh-dust';
+    const isWarpSparks = o.pattern === 'warp-sparks';
+    const isHandSparkler = o.pattern === 'hand-sparkler';
+    const isSparkCascade = o.pattern === 'spark-cascade';
+    const isWaveMesh = o.pattern === 'wave-mesh-ribbon';
+    const isVoxel = o.pattern === 'voxel-heightfield';
+    const isNebulaDunes = o.pattern === 'nebula-wave-dunes';
+    const isHarmonicLine = o.pattern === 'harmonic-line-wave';
+    const isFlowHalftone = o.pattern === 'flow-halftone-field';
+    const isEmeraldBokeh = o.pattern === 'emerald-bokeh-wave';
+    const isRadialTunnel = o.pattern === 'radial-dot-tunnel';
+    const isStringArt = o.pattern === 'string-art-vortex';
+    const isAudioHalo = o.pattern === 'audio-halo-ring';
+    const isNoiseSphere = o.pattern === 'noise-sphere';
+    const isHoloBust = o.pattern === 'holo-bust';
+    const isStardustRelease = o.pattern === 'stardust-release';
+    const isDataGrid = o.pattern === 'data-grid-plane';
+    const isContourLines = o.pattern === 'contour-lines';
+    const isPlasmaOrb = o.pattern === 'plasma-orb-shell';
+    const isAtomicOrbital = o.pattern === 'atomic-orbital';
     const isVelocityAligned =
       o.pattern === 'flying-swords' ||
       o.pattern === 'spirit-arrows' ||
       isAgentSwarm ||
-      o.pattern === 'ink-brush';
+      o.pattern === 'ink-brush' ||
+      isInkScrollWash ||
+      isGoldBugs ||
+      isSwordRain ||
+      isPetalShatter ||
+      isBentoBorder ||
+      isHandSparkler ||
+      isSparkCascade;
     const isBagua = o.pattern === 'bagua-array';
+    const isSquareUnit =
+      isBagua ||
+      isYinYangSpiral ||
+      isSakuraYinYang ||
+      isSummoning ||
+      isLissajous ||
+      isRadialTunnel ||
+      isStringArt ||
+      isAudioHalo ||
+      isPlasmaOrb ||
+      isAtomicOrbital ||
+      isHoloBust;
     const isMatrixRain = o.pattern === 'matrix-rain';
     const isHanziStream = o.pattern === 'hanzi-stream';
     const isBreathingCanvas = o.pattern === 'breathing-canvas';
@@ -1939,10 +2018,10 @@ export class Particles {
       if (depth <= 20) continue;
 
       const persp = o.perspective / depth;
-      let sx = isBagua
+      let sx = isSquareUnit
         ? w * 0.5 + x * baguaUnit
         : w * 0.5 + x * (is3d ? scale : w * 0.5) * persp;
-      let sy = isBagua
+      let sy = isSquareUnit
         ? h * 0.5 + y * baguaUnit
         : h * 0.5 + y * (is3d ? scale : h * 0.5) * persp;
 
@@ -1953,6 +2032,11 @@ export class Particles {
 
       // Interactive aerosol nozzle cloud for spray-paint (~55% of mist tracks live cursor)
       const isNozzleParticle = isSprayPaint && activePointer !== null && p.a < 0.55;
+      // Live pointer-anchored incandescent hand-sparkler core
+      if (isHandSparkler && activePointer && p.c < 0.74) {
+        sx = activePointer[0] + x * (w * 0.42);
+        sy = activePointer[1] + y * (h * 0.42);
+      }
       if (isNozzleParticle && activePointer) {
         const [px, py] = activePointer;
         const u1 = Math.max(0.002, Math.min(0.998, p.b));
@@ -2064,6 +2148,46 @@ export class Particles {
 
       const colorIdx = p.colorIndex !== undefined ? p.colorIndex : i;
       let color = colors[colorIdx % colorLen] ?? '#ffffff';
+      if (isInkScrollWash) {
+        // First half = sumi ink colors (indices 0..half-1), second half = vermilion/accent colors
+        if (colorLen >= 2) {
+          const half = Math.max(1, Math.floor(colorLen * 0.5));
+          const idx =
+            p.c < 0.5
+              ? colorIdx % half
+              : half + (colorIdx % Math.max(1, colorLen - half));
+          color = colors[idx] ?? color;
+        }
+      } else if (isYinYangSpiral || isSakuraYinYang) {
+        // Clean dual-arm Taiji polarity using first half vs second half of palette
+        if (colorLen >= 2) {
+          const half = Math.max(1, Math.floor(colorLen * 0.5));
+          const idx =
+            p.c < 0.5
+              ? colorIdx % half
+              : half + (colorIdx % Math.max(1, colorLen - half));
+          color = colors[idx] ?? color;
+        }
+      } else if (isPlasmaOrb && colorLen >= 2) {
+        const half = Math.max(1, Math.floor(colorLen * 0.5));
+        color =
+          p.c < 0.48
+            ? (colors[colorIdx % half] ?? color)
+            : (colors[half + (colorIdx % Math.max(1, colorLen - half))] ?? color);
+      } else if (isNoiseSphere && colorLen >= 2) {
+        // Map vertical latitude y smoothly across palette gradient (like thermal sphere)
+        const lat = Math.max(0, Math.min(0.999, (y + 0.9) / 1.8));
+        color = colors[Math.floor(lat * colorLen)] ?? color;
+      } else if (isAudioHalo && colorLen >= 2) {
+        const angNorm = ((Math.atan2(y, x) / TAU) + 1) % 1;
+        color = colors[Math.floor(angNorm * colorLen) % colorLen] ?? color;
+      } else if (isAtomicOrbital && colorLen >= 2) {
+        if (p.c < 0.26) {
+          color = colors[colorIdx % Math.min(2, colorLen)] ?? color;
+        } else {
+          color = colors[colorLen - 1] ?? color;
+        }
+      }
       let rotation: number;
 
       if (isVelocityAligned) {
@@ -2102,6 +2226,41 @@ export class Particles {
         } else {
           rotation = Math.atan2(y, x) + Math.PI / 2;
         }
+      } else if (isSpiritSwordOrbit) {
+        rotation = p.c < 0.78 ? -Math.PI / 2 + Math.sin(this.time * 1.1 + (p.phase ?? 0)) * 0.08 : (p.phase ?? 0) + this.time * 0.9;
+      } else if (isSealScriptWall) {
+        rotation = Math.sin(this.time * 0.45 + (p.phase ?? 0)) * 0.04;
+      } else if (isSummoning) {
+        rotation = Math.atan2(y, x) + Math.PI / 2;
+      } else if (isWarpSparks) {
+        // Radial perspective streak angle flying straight toward viewer from center
+        rotation = Math.atan2(sy - h * 0.5, sx - w * 0.5);
+      } else if (
+        isBokehDust ||
+        isStardustVeil ||
+        isWaveMesh ||
+        isVoxel ||
+        isNebulaDunes ||
+        isHarmonicLine ||
+        isFlowHalftone ||
+        isEmeraldBokeh ||
+        isRadialTunnel ||
+        isStringArt ||
+        isAudioHalo ||
+        isHoloBust ||
+        isStardustRelease ||
+        isDataGrid ||
+        isContourLines ||
+        isPlasmaOrb ||
+        isAtomicOrbital
+      ) {
+        rotation = 0;
+      } else if (isAsciiPlasma || isKineticWave || isTypeOrbital || isSkyLanterns) {
+        rotation = isSkyLanterns
+          ? Math.sin(this.time * 0.8 + (p.phase ?? 0)) * 0.08
+          : 0;
+      } else if (isStormLightning) {
+        rotation = p.c < 0.84 ? Math.atan2(0.85, -0.14) : 0;
       } else if (isMatrixRain || isSnakeGame) {
         rotation = 0;
       } else if (isHanziStream) {
@@ -2118,7 +2277,188 @@ export class Particles {
         ? Math.min(1, Math.max(0.15, o.opacity * Math.min(1.2, persp)))
         : o.opacity;
 
-      if (isBreathingCanvas) {
+      if (isSpiritSwordOrbit) {
+        const depthNorm = (z + 0.65) / 1.3;
+        radius = Math.min(100, Math.max(0.5, radius * (0.68 + depthNorm * 0.52)));
+        alpha = Math.min(1, Math.max(0.12, alpha * (0.34 + depthNorm * 0.72)));
+      } else if (isLotusFlame) {
+        if (p.c >= 0.8) {
+          const liftFade = Math.max(0.1, Math.min(1, 1 - Math.abs(y) * 0.85));
+          alpha = Math.min(1, alpha * liftFade * 0.9);
+        } else if (p.c >= 0.38) {
+          radius = Math.min(100, radius * 1.15);
+        }
+      } else if (isSealScriptWall) {
+        const edgeDist = Math.max(Math.abs(x), Math.abs(y));
+        const edgeFade = Math.max(0.14, 1 - Math.max(0, edgeDist - 0.65) * 1.3);
+        const coreGlow = Math.exp(-Math.pow(Math.hypot(x, y) - 0.42, 2) * 12) * 0.45;
+        alpha = Math.min(1, Math.max(0.08, o.opacity * Math.min(1, edgeFade * 0.72 + coreGlow)));
+      } else if (isGoldBugs) {
+        const twinkle = 0.62 + 0.38 * Math.sin(this.time * 7.5 + (p.phase ?? 0) * 3);
+        alpha = Math.min(1, Math.max(0.12, o.opacity * twinkle));
+        if (p.c >= 0.86) {
+          radius = Math.max(0.4, radius * 0.65);
+        }
+      } else if (isMoonlitBubbles) {
+        const shimmer = 0.78 + 0.22 * Math.sin(this.time * 1.3 + (p.phase ?? 0));
+        alpha = Math.min(1, Math.max(0.15, o.opacity * shimmer));
+      } else if (isLightningNet) {
+        if (p.c >= 0.78) {
+          radius = Math.max(0.4, radius * 0.52);
+          alpha = Math.min(1, o.opacity * 0.72);
+        } else {
+          const pulse = 0.82 + 0.24 * Math.sin(this.time * 3.4 + (p.phase ?? 0));
+          radius = Math.min(100, radius * pulse);
+        }
+      } else if (isAudioHalo) {
+        const band = Math.floor(p.c * 5);
+        radius = Math.max(0.8, o.size * (0.65 + (4 - band) * 0.12));
+        alpha = Math.min(1, o.opacity * (0.5 + (4 - band) * 0.12));
+      } else if (isDataGrid) {
+        const vNorm = Math.max(0.05, Math.min(1, z));
+        radius = Math.min(100, Math.max(0.8, o.size * (0.35 + vNorm * 1.1)));
+        alpha = Math.min(1, Math.max(0.14, o.opacity * (0.28 + vNorm * 0.72)));
+      } else if (isContourLines) {
+        const bright = Math.max(0.15, Math.min(1, 0.5 + Math.sin(x * 2.2 - this.time * 0.8) * 0.5));
+        radius = Math.max(0.8, o.size * (0.55 + bright * 0.65));
+        alpha = Math.min(1, o.opacity * (0.22 + bright * 0.72));
+      } else if (isAtomicOrbital) {
+        if (p.c < 0.26) {
+          radius = Math.min(100, o.size * 1.55);
+          alpha = Math.min(1, o.opacity * 0.96);
+        } else if (p.a < 0.16) {
+          radius = Math.min(100, o.size * 1.3);
+          alpha = 1;
+        } else {
+          radius = Math.max(0.6, o.size * 0.42);
+          alpha = Math.min(1, o.opacity * 0.35);
+        }
+      } else if (isHoloBust) {
+        if (p.c >= 0.78) {
+          radius = Math.max(0.8, radius * 1.4);
+          alpha = Math.min(1, o.opacity * 0.34);
+        } else {
+          radius = Math.max(0.8, radius * 0.85);
+          alpha = Math.min(1, o.opacity * (0.65 + 0.35 * Math.sin(this.time * 3 + (p.phase ?? 0))));
+        }
+      } else if (isStardustRelease) {
+        const twinkle = 0.55 + 0.45 * Math.sin(this.time * 3.8 + (p.phase ?? 0));
+        alpha = Math.min(1, o.opacity * twinkle);
+      } else if (isPlasmaOrb) {
+        radius = Math.max(0.8, radius * (p.c < 0.48 ? 0.95 : 1.15));
+        alpha = Math.min(1, o.opacity * (p.c < 0.48 ? 0.95 : 0.75));
+      } else if (isNoiseSphere) {
+        const rim = Math.min(1, Math.hypot(x, y) / 0.82);
+        alpha = Math.min(1, Math.max(0.18, o.opacity * (0.38 + rim * 0.62)));
+      } else if (isWaveMesh || isNebulaDunes) {
+        const depthNorm = Math.max(0.1, Math.min(1, (z + 0.5)));
+        radius = Math.min(100, Math.max(0.7, radius * (0.45 + depthNorm * 0.95)));
+        alpha = Math.min(1, Math.max(0.14, o.opacity * (0.28 + depthNorm * 0.72)));
+      } else if (isVoxel) {
+        const depthNorm = Math.max(0.1, Math.min(1, (z + 0.5)));
+        radius = Math.min(100, Math.max(1.8, o.size * (0.52 + depthNorm * 0.78)));
+        alpha = Math.min(1, Math.max(0.24, o.opacity * (0.4 + depthNorm * 0.6)));
+      } else if (isFlowHalftone) {
+        const wDist = Math.hypot(x, y);
+        const swell = 0.42 + 0.88 * (0.5 + 0.5 * Math.sin(wDist * 5.2 - this.time * 1.9 + x * 1.4));
+        radius = Math.min(100, Math.max(0.9, o.size * swell));
+        alpha = Math.min(1, Math.max(0.2, o.opacity * (0.38 + swell * 0.48)));
+      } else if (isEmeraldBokeh) {
+        const distRidge = Math.abs(p.b - 0.5) * 2;
+        radius = Math.min(100, Math.max(1.1, o.size * (0.42 + distRidge * 2.1)));
+        alpha = Math.min(1, Math.max(0.12, o.opacity * (0.92 - distRidge * 0.66)));
+      } else if (isRadialTunnel) {
+        const rNorm = Math.hypot(x, y);
+        const wave = 0.35 + 0.95 * (0.5 + 0.5 * Math.sin(rNorm * 9.5 - this.time * 2.6));
+        radius = Math.min(100, Math.max(0.8, o.size * wave));
+        alpha = Math.min(1, Math.max(0.16, o.opacity * (0.3 + wave * 0.68)));
+      } else if (isHarmonicLine) {
+        radius = Math.max(0.6, radius * 0.58);
+        alpha = Math.min(1, o.opacity * 0.42);
+      } else if (isStringArt) {
+        radius = Math.max(1.1, radius * 0.92);
+        alpha = Math.min(1, o.opacity * 0.9);
+      } else if (isStardustVeil) {
+        if (p.c > 0.78) {
+          // Soft distant bokeh dust orbs floating off the glittering ribbon
+          radius = Math.min(100, Math.max(2.5, radius * 2.8));
+          alpha = Math.min(1, o.opacity * (0.28 + 0.28 * Math.sin(this.time * 1.4 + (p.phase ?? 0))));
+        } else {
+          // Razor-sharp shimmering glitter micro-dust points
+          radius = Math.max(0.55, radius * 0.42);
+          alpha = Math.min(1, o.opacity * (0.42 + 0.58 * Math.sin(this.time * 4.5 + (p.phase ?? 0) * 3)));
+        }
+      } else if (isBokehDust) {
+        if (p.c > 0.72) {
+          radius = Math.min(100, Math.max(5, radius * 4.4));
+          alpha = Math.min(1, o.opacity * (0.14 + 0.14 * Math.sin(this.time * 0.9 + (p.phase ?? 0))));
+        } else {
+          radius = Math.max(0.7, radius * 0.58);
+          const twinkle = 0.35 + 0.65 * Math.pow(0.5 + 0.5 * Math.sin(this.time * 3.2 + (p.phase ?? 0) * 2), 2);
+          alpha = Math.min(1, o.opacity * twinkle);
+        }
+      } else if (isHandSparkler) {
+        if (p.c >= 0.74) {
+          radius = Math.min(100, Math.max(6, radius * 4.6));
+          alpha = Math.min(1, o.opacity * 0.18);
+        } else {
+          const life = (((p.b + this.time * (1.25 + (p.d ?? 0.5) * 0.95)) % 1) + 1) % 1;
+          alpha = Math.min(1, Math.max(0.05, o.opacity * (1 - Math.pow(life, 1.4))));
+          radius = Math.max(0.7, radius * (0.65 + (1 - life) * 0.85));
+        }
+      } else if (isSparkCascade) {
+        const life = (((p.b + this.time * (0.38 + (p.d ?? 0.5) * 0.34)) % 1) + 1) % 1;
+        alpha = Math.min(1, Math.max(0.08, o.opacity * (1 - life * 0.75)));
+        radius = Math.max(0.6, radius * (0.52 + (1 - life) * 0.72));
+      } else if (isWarpSparks) {
+        const depthBoost = Math.max(0.25, Math.min(2.6, persp));
+        radius = Math.min(100, Math.max(0.8, radius * depthBoost * 0.95));
+        alpha = Math.min(1, Math.max(0.15, o.opacity * Math.min(1.2, depthBoost)));
+      } else if (isAsciiPlasma) {
+        const wave =
+          Math.sin(x * 3.4 + this.time * 1.45) +
+          Math.cos(y * 3.1 - this.time * 1.2) +
+          Math.sin((x + y) * 2.5 + this.time * 1.7);
+        const norm = Math.max(0, Math.min(1, (wave + 3) / 6));
+        radius = Math.min(100, Math.max(2, o.size * (0.65 + norm * 0.75)));
+        alpha = Math.min(1, Math.max(0.14, o.opacity * (0.24 + norm * 0.76)));
+      } else if (isKineticWave) {
+        const wave =
+          0.5 + 0.5 * Math.sin(x * 3.2 + y * 2.4 - this.time * 2.0);
+        radius = Math.min(100, Math.max(1.2, o.size * (0.35 + wave * 1.25)));
+        alpha = Math.min(1, Math.max(0.15, o.opacity * (0.28 + wave * 0.72)));
+      } else if (isTypeOrbital) {
+        const depthNorm = (z + 0.65) / 1.3;
+        radius = Math.min(100, Math.max(2, o.size * (0.6 + depthNorm * 0.68)));
+        alpha = Math.min(1, Math.max(0.15, o.opacity * (0.25 + depthNorm * 0.75)));
+      } else if (isSkyLanterns) {
+        if (p.c >= 0.68) {
+          radius = Math.max(0.5, radius * 0.36);
+          alpha = Math.min(1, o.opacity * (0.45 + 0.4 * Math.sin(this.time * 4 + (p.phase ?? 0))));
+        } else {
+          const depthScale = 0.72 + (p.d ?? 0.5) * 0.7;
+          radius = Math.min(100, radius * 1.35 * depthScale);
+        }
+      } else if (isBentoBorder) {
+        const pulse = 0.4 + 0.6 * Math.sin(p.a * Math.PI * 2 + this.time * 3.2);
+        alpha = Math.min(1, Math.max(0.16, o.opacity * (0.35 + pulse * 0.65)));
+        radius = Math.min(100, radius * (0.7 + pulse * 0.65));
+      } else if (isStormLightning) {
+        if (p.c < 0.84) {
+          radius = Math.max(0.6, radius * 0.82);
+        } else {
+          alpha = Math.min(1, o.opacity * 0.35);
+          radius = Math.min(100, radius * 1.5);
+        }
+      } else if (isBlackHole) {
+        const distCore = Math.hypot(x, y);
+        if (p.c < 0.62 && distCore < 0.24) {
+          alpha = 0.08;
+        }
+      } else if (isStrangeAttractor || isMetaball || isSilkRibbons || isLissajous || isPetalShatter) {
+        const pulse = 0.78 + 0.22 * Math.sin(this.time * 2.2 + (p.phase ?? 0));
+        alpha = Math.min(1, Math.max(0.12, alpha * pulse));
+      } else if (isBreathingCanvas) {
         const breathMod = 0.72 + 0.38 * breathPhase;
         radius = Math.min(100, Math.max(0.1, radius * breathMod));
         alpha = Math.min(1, Math.max(0.08, alpha * breathMod));
@@ -2164,12 +2504,26 @@ export class Particles {
         const poolLen = MATRIX_SYMBOL_POOL.length;
         const gIdx = (((i * 7 + tick) % poolLen) + poolLen) % poolLen;
         glyph = MATRIX_SYMBOL_POOL[gIdx];
-      } else if (isHanziStream) {
+      } else if (isAsciiPlasma) {
+        const densityPool = ['.', ':', '-', '=', '+', '*', '#', '%', '@'];
+        const wave =
+          Math.sin(x * 3.4 + this.time * 1.45) +
+          Math.cos(y * 3.1 - this.time * 1.2) +
+          Math.sin((x + y) * 2.5 + this.time * 1.7);
+        const norm = Math.max(0, Math.min(0.999, (wave + 3) / 6));
+        glyph = densityPool[Math.floor(norm * densityPool.length)];
+      } else if (isTypeOrbital) {
+        const str = (o.text.length > 0 ? o.text[0]! : 'PARTICLEPRO').replace(/\s+/g, ' ');
+        const chars = str.length > 0 ? str : 'PARTICLEPRO';
+        glyph = chars[i % chars.length];
+      } else if (isHanziStream || isSealScriptWall) {
         const gIdx = (i + Math.floor(p.a * 97)) % XIANXIA_HANZI_POOL.length;
         glyph = XIANXIA_HANZI_POOL[gIdx];
-        const yNorm = Math.max(0.02, Math.min(0.98, (y + 1) * 0.5));
-        const edgeFade = Math.min(1, Math.sin(yNorm * Math.PI) * 1.45);
-        alpha = Math.min(1, Math.max(0.06, o.opacity * edgeFade));
+        if (isHanziStream) {
+          const yNorm = Math.max(0.02, Math.min(0.98, (y + 1) * 0.5));
+          const edgeFade = Math.min(1, Math.sin(yNorm * Math.PI) * 1.45);
+          alpha = Math.min(1, Math.max(0.06, o.opacity * edgeFade));
+        }
       } else if (o.shape === 'hanzi') {
         const gIdx = (i + Math.floor(p.a * 97)) % XIANXIA_HANZI_POOL.length;
         glyph = XIANXIA_HANZI_POOL[gIdx];
@@ -2209,7 +2563,7 @@ export class Particles {
       projected.push(item);
     }
 
-    if (is3d && projected.length > 1) {
+    if ((is3d || isSpiritSwordOrbit || isLotusFlame || isTypeOrbital) && projected.length > 1) {
       projected.sort((a, b) => b.z - a.z);
     }
 

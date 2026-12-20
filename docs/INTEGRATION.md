@@ -6,13 +6,13 @@ ParticlePro (`particlepro`) is a zero-dependency universal UI particle engine th
 
 | Stack / Use Case | Installation | Runtime Footprint (gzip) |
 | :--- | :--- | ---: |
-| **Modern JS / TS Bundler** | `npm install particlepro` | Core: `11.39 KB` |
-| **React 18 / 19 (Next.js, Vite, Remix)** | `import { Particles, useParticleBurst } from 'particlepro/react'` | `+2.40 KB` |
-| **Vue 3 / Nuxt** | `import { ParticlePro, useParticles } from 'particlepro/vue'` | `+1.41 KB` |
+| **Modern JS / TS Bundler** | `npm install particlepro` | Core: `46.81 KB` |
+| **React 18 / 19 (Next.js, Vite, Remix)** | `import { ParticlePro, useParticleBurst } from 'particlepro/react'` | `+2.73 KB` |
+| **Vue 3 / Nuxt** | `import { ParticlePro, useParticles } from 'particlepro/vue'` | `+1.50 KB` |
 | **Svelte 4 / 5 / SvelteKit** | `import { particles, particleBurst } from 'particlepro/svelte'` | `+0.69 KB` |
-| **WebGL2 GPU Renderer (5k–50k particles)** | `import { registerWebGLRenderer } from 'particlepro/webgl'` | `+3.59 KB` |
-| **168 Curated Presets** | `import { presetOptionsMap, getPreset } from 'particlepro/presets'` | `+20.72 KB` (tree-shakeable) |
-| **Zero-JS HTML / CDN / Django / Laravel / Rails / WordPress** | `<script src="https://cdn.jsdelivr.net/npm/particlepro@1.0.0/dist/browser.global.js"></script>` | `39.84 KB` all-in-one |
+| **WebGL2 GPU Renderer (5k–50k particles)** | `import { registerWebGLRenderer } from 'particlepro/webgl'` | `+3.63 KB` |
+| **400 Curated Presets** | `import { presetOptionsMap, getPreset } from 'particlepro/presets'` | `+52.19 KB` (tree-shakeable) |
+| **Zero-JS HTML / CDN / Django / Laravel / Rails / WordPress** | `<script src="https://cdn.jsdelivr.net/npm/particlepro@1.5.0/dist/browser.global.js"></script>` | `107.68 KB` all-in-one |
 
 ## 2. Plain HTML & Server-Rendered Templates (Zero JS Required)
 
@@ -33,10 +33,10 @@ Load the pinned CDN script once, then decorate any element with `data-particles`
   <h1>Hello ParticlePro</h1>
 </particle-pro>
 
-<script src="https://cdn.jsdelivr.net/npm/particlepro@1.0.0/dist/browser.global.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/particlepro@1.5.0/dist/browser.global.js"></script>
 ```
 
-Because `browser.global.js` auto-registers all 168 presets, `<particle-pro>`, WebGL2 support, and `data-particles` scanning on `DOMContentLoaded`, it works out of the box in **Django/Jinja**, **Laravel/Blade**, **Rails/ERB**, **Go/Templ**, **ASP.NET/Blazor**, **WordPress**, **Shopify**, and **Webflow**.
+Because `browser.global.js` auto-registers all 400 presets, `<particle-pro>`, WebGL2 support, and `data-particles` scanning on `DOMContentLoaded`, it works out of the box in **Django/Jinja**, **Laravel/Blade**, **Rails/ERB**, **Go/Templ**, **ASP.NET/Blazor**, **WordPress**, **Shopify**, and **Webflow**.
 
 For dynamic partial swaps (HTMX, Turbo, Livewire), call `ParticlePro.observeDeclarativeParticles()`.
 

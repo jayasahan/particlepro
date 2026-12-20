@@ -1,7 +1,7 @@
 {
   "name": "particlepro",
-  "version": "1.4.1",
-  "description": "Universal, zero-dependency UI particle effects engine — any element, any layer, 168 composable presets, Canvas 2D & WebGL2, Web Components, React, Vue, Svelte, and AI-agent ready.",
+  "version": "1.5.0",
+  "description": "Universal, zero-dependency UI particle effects engine — any element, any layer, 400 curated presets, 100 patterns, 17 shapes, 11 Design Languages, Canvas 2D & WebGL2, Web Components, React, Vue, Svelte, and AI-agent ready.",
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",

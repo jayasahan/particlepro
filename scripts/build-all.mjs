@@ -272,11 +272,16 @@ async function main() {
   });
 
   // Sync OSS metadata files into packages/particlepro for clean npm pack
-  for (const docFile of ['LICENSE', 'CHANGELOG.md', 'CONTRIBUTING.md', 'SECURITY.md']) {
+  for (const docFile of ['LICENSE', 'README.md', 'CHANGELOG.md', 'CONTRIBUTING.md', 'SECURITY.md']) {
     const srcPath = path.join(root, docFile);
     if (existsSync(srcPath)) {
       await copyFile(srcPath, path.join(root, 'packages/particlepro', docFile));
     }
+  }
+  const skillSrc = path.join(root, 'skills/particlepro/SKILL.md');
+  if (existsSync(skillSrc)) {
+    await mkdir(path.join(root, 'packages/particlepro/skills/particlepro'), { recursive: true });
+    await copyFile(skillSrc, path.join(root, 'packages/particlepro/skills/particlepro/SKILL.md'));
   }
 
   // Clean temp dts directory
@@ -285,14 +290,14 @@ async function main() {
   // 4. Print measured bundle sizes & enforce budgets
   console.log('\n4/4 Measured `particlepro` bundle sizes (minified + gzip):');
   const targets = [
-    { label: 'particlepro (core ESM)', file: 'index.js', maxGzKb: 35 },
-    { label: 'particlepro/presets (304 presets)', file: 'presets.js', maxGzKb: 42 },
+    { label: 'particlepro (core ESM)', file: 'index.js', maxGzKb: 50 },
+    { label: 'particlepro/presets (400 presets)', file: 'presets.js', maxGzKb: 56 },
     { label: 'particlepro/webgl (WebGL2 GPU)', file: 'webgl.js', maxGzKb: 6 },
     { label: 'particlepro/elements (WC + data-*)', file: 'elements.js', maxGzKb: 6 },
     { label: 'particlepro/react (React adapter)', file: 'react.js', maxGzKb: 4 },
     { label: 'particlepro/vue (Vue adapter)', file: 'vue.js', maxGzKb: 3 },
     { label: 'particlepro/svelte (Svelte action)', file: 'svelte.js', maxGzKb: 2 },
-    { label: 'CDN browser.global.js (all-in-one)', file: 'browser.global.js', maxGzKb: 82 },
+    { label: 'CDN browser.global.js (all-in-one)', file: 'browser.global.js', maxGzKb: 112 },
   ];
 
   const report = [];

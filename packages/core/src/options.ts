@@ -80,6 +80,57 @@ export const patterns = Object.freeze([
   'snake-game',
   'ink-brush',
   'spray-paint',
+  // Donghua Xianxia Expansion (pre-v1.5.0)
+  'ink-scroll-wash',
+  'gold-devouring-bugs',
+  'yin-yang-spiral',
+  'sakura-yin-yang',
+  'summoning-formation',
+  'seal-script-wall',
+  'sword-rain',
+  'lightning-network',
+  'spirit-sword-orbit',
+  'lotus-flame-array',
+  'moonlit-bubbles',
+  // Multi-Category Creative Expansion (pre-v1.5.0)
+  'ascii-plasma',
+  'silk-ribbons',
+  'black-hole',
+  'storm-lightning',
+  'petal-shatter',
+  'lissajous-orbit',
+  'metaball-drift',
+  'sky-lanterns',
+  'bento-border-glow',
+  'kinetic-halftone-wave',
+  'strange-attractor',
+  'type-orbital-ring',
+  // Cinematic Dust & Realistic Sparks (pre-v1.5.0)
+  'stardust-veil',
+  'bokeh-dust',
+  'warp-sparks',
+  'hand-sparkler',
+  'spark-cascade',
+  // Abstract Generative & Shader-Inspired Patterns (pre-v1.5.0)
+  'wave-mesh-ribbon',
+  'voxel-heightfield',
+  'nebula-wave-dunes',
+  'harmonic-line-wave',
+  'flow-halftone-field',
+  'emerald-bokeh-wave',
+  'radial-dot-tunnel',
+  'string-art-vortex',
+  // Sculptural, Hologram, Plasma & Quantum Atomic Patterns (pre-v1.5.0)
+  'audio-halo-ring',
+  'noise-sphere',
+  'holo-bust',
+  'stardust-release',
+  'data-grid-plane',
+  'contour-lines',
+  'plasma-orb-shell',
+  'atomic-orbital',
+  // Milestone 100th Pattern (v1.5.0)
+  'magnetic-dipole',
 ] as const);
 
 export const designStyles = Object.freeze([
@@ -170,6 +221,11 @@ const PATTERNS_3D = new Set<string>([
   'shape-morph',
   'wave-3d',
   'particle-field-3d',
+  'black-hole',
+  'strange-attractor',
+  'warp-sparks',
+  'noise-sphere',
+  'magnetic-dipole',
 ]);
 
 const DEFAULT_LINKS: Readonly<LinksOptions> = Object.freeze({
@@ -299,6 +355,16 @@ function isPresetDefinition(value: unknown): value is PresetDefinition {
 /**
  * Registers a single named preset either by `(id, options)` or by passing a `PresetDefinition`.
  */
+function cloneOptions(options: ParticleOptions): ParticleOptions {
+  const out: ParticleOptions = { ...options };
+  if (Array.isArray(options.colors)) out.colors = [...options.colors];
+  if (Array.isArray(options.text)) out.text = [...options.text];
+  if (Array.isArray(options.morphSequence)) out.morphSequence = [...options.morphSequence];
+  if (Array.isArray(options.emojis)) out.emojis = [...options.emojis];
+  if (options.links && typeof options.links === 'object') out.links = { ...options.links };
+  return out;
+}
+
 export function registerPreset(preset: PresetDefinition): void;
 export function registerPreset(id: string, options: ParticleOptions): void;
 export function registerPreset(
@@ -312,13 +378,13 @@ export function registerPreset(
     if (!options || typeof options !== 'object' || Array.isArray(options)) {
       throw new TypeError('Preset options must be a plain object');
     }
-    presetRegistry.set(presetOrId, { ...options });
+    presetRegistry.set(presetOrId, cloneOptions(options));
     return;
   }
   if (!isPresetDefinition(presetOrId) || !presetOrId.id.trim()) {
     throw new TypeError('Preset must be a PresetDefinition or (id, options)');
   }
-  presetRegistry.set(presetOrId.id, { ...presetOrId.options });
+  presetRegistry.set(presetOrId.id, cloneOptions(presetOrId.options));
 }
 
 /**
@@ -355,7 +421,8 @@ export function registerPresets(
  * Retrieves registered preset options by id.
  */
 export function getPreset(id: string): ParticleOptions | undefined {
-  return presetRegistry.get(id);
+  const found = presetRegistry.get(id);
+  return found ? cloneOptions(found) : undefined;
 }
 
 /**
@@ -559,8 +626,8 @@ export function normalizeOptions(
     throw new TypeError(`Unknown shapeTarget: ${String(raw.shapeTarget)}`);
   }
 
-  if (typeof raw.shapePath !== 'string') {
-    throw new TypeError('shapePath must be a string');
+  if (typeof raw.shapePath !== 'string' || raw.shapePath.length > 65536) {
+    throw new TypeError('shapePath must be a string (max 65536 chars)');
   }
 
   if (typeof raw.shapeMode !== 'string' || !SHAPE_MODE_SET.has(raw.shapeMode)) {
@@ -631,12 +698,13 @@ export function normalizeOptions(
   if (
     !Array.isArray(raw.colors) ||
     raw.colors.length === 0 ||
-    raw.colors.some((c) => typeof c !== 'string' || !c.trim())
+    raw.colors.length > 64 ||
+    raw.colors.some((c) => typeof c !== 'string' || !c.trim() || c.length > 128)
   ) {
     throw new TypeError('colors must be a nonempty array of CSS color strings');
   }
 
-  if (typeof raw.background !== 'string') {
+  if (typeof raw.background !== 'string' || raw.background.length > 128) {
     throw new TypeError('background must be a CSS color string');
   }
 

@@ -13,16 +13,16 @@ interface BundleMetricRow {
 const BUNDLE_ROWS: readonly BundleMetricRow[] = [
   {
     subpath: 'particlepro',
-    contents: 'Core engine, attach(), burst(), burstText(), 55 patterns (incl. 3D/SVG/Morph & Emoji), 11 Design Languages, 17 shapes, Canvas 2D',
-    rawKb: '108.39',
-    gzKb: '34.29',
+    contents: 'Core engine, attach(), burst(), burstText(), 100 patterns (incl. Donghua Xianxia, Dust & Sparks, Abstract Shaders, Holograms, Plasma Orb, Atomic Orbitals & 3D Magnetosphere Dipole), 11 Design Languages, 17 shapes, Canvas 2D',
+    rawKb: '152.72',
+    gzKb: '46.81',
     note: 'Core ESM · 0 deps',
   },
   {
     subpath: 'particlepro/webgl',
     contents: 'Zero-dependency WebGL2 instanced GPU renderer plugin',
-    rawKb: '9.77',
-    gzKb: '3.62',
+    rawKb: '9.82',
+    gzKb: '3.63',
     note: 'Opt-in GPU',
   },
   {
@@ -49,22 +49,22 @@ const BUNDLE_ROWS: readonly BundleMetricRow[] = [
   {
     subpath: 'particlepro/elements',
     contents: 'Native <particle-pro design-style=... shape-target=... emojis=...> Web Component & data-particles-* auto-boot',
-    rawKb: '19.91',
-    gzKb: '4.83',
+    rawKb: '21.74',
+    gzKb: '5.31',
     note: 'Framework-free',
   },
   {
     subpath: 'particlepro/presets',
-    contents: 'All 304 curated presets (13 categories: 42 Design Language, 24 3D & Shapes, 24 Typography & Text, 20 Donghua, 12 Matrix + 16 v1.4.1), 58 palettes',
-    rawKb: '183.45',
-    gzKb: '39.15',
-    note: '304 presets',
+    contents: 'All 400 curated presets across 13 balanced categories (49 Design Language, 39 Donghua Xianxia, 33 Cosmic, 32 Geometric, 31 Organic, 30 Ambient, 29 3D Shapes, 28 Festive/UI/Cursor, 27 Typography, 26 Weather, 20 Matrix Code), 66 palettes',
+    rawKb: '243.04',
+    gzKb: '52.19',
+    note: '400 presets',
   },
   {
     subpath: 'particlepro/browser',
-    contents: 'All-in-one CDN browser.global.js (Core + 304 presets + 55 patterns + 17 shapes + 11 Design Languages + WebGL2 + WC)',
-    rawKb: '323.38',
-    gzKb: '81.73',
+    contents: 'All-in-one CDN browser.global.js (Core + 400 presets + 100 patterns + 17 shapes + 11 Design Languages + WebGL2 + WC)',
+    rawKb: '429.46',
+    gzKb: '107.68',
     note: 'Zero-build CDN',
   },
 ];
@@ -87,7 +87,7 @@ const INSTALL_CARDS: readonly {
     id: 'cdn',
     title: 'jsDelivr CDN (1-Line Zero Build)',
     tag: 'Plain HTML',
-    description: `Pin to @${PACKAGE_VERSION}. Auto-registers 304 presets, 55 patterns, 17 shapes (incl. custom emoji), 11 Design Languages, 3D/SVG Shapes & Morphing, Particle Typography, WebGL2 & Web Components.`,
+    description: `Pin to @${PACKAGE_VERSION}. Auto-registers 400 presets, 100 patterns, 17 shapes (incl. custom emoji), 11 Design Languages, Donghua Xianxia suite, dust & sparks, abstract shaders, holograms, plasma orbs, atomic orbitals & 3D magnetosphere.`,
     code: `<script src="https://cdn.jsdelivr.net/npm/particlepro@${PACKAGE_VERSION}/dist/browser.global.js" defer></script>\n\n<!-- Trigger a celebratory burst anywhere -->\n<button onclick="ParticlePro.Particles.burst(this, { preset: 'swiss-click-stamp' })">\n  Celebrate\n</button>`,
   },
   {
@@ -175,6 +175,18 @@ const ROADMAP_ITEMS: readonly {
   },
   {
     version: 'v1.5.0',
+    status: 'SHIPPED',
+    title: '100 Motion Kernels, 400 Curated Presets & Security Hardening',
+    summary:
+      'Milestone v1.5.0 adds 45 new procedural kernels across Donghua Xianxia, dust & realistic sparks, abstract shaders, holograms, plasma orbs, atomic orbitals, and 3D magnetic dipole — plus comprehensive QA and security hardening.',
+    highlights: [
+      '45 new motion kernels (100 total) and 96 new curated presets (400 total across 13 categories, 66 palettes)',
+      'QA fixes: dual-tilt 3D projection, black-hole compositing, lightning modulo, live declarative attribute updates, null-prototype preset maps',
+      'Security hardening: bounded link checks, ReDoS-safe color parsing, validated URL hashes, XSS-safe codegen, hardened server & release CI',
+    ],
+  },
+  {
+    version: 'v1.6.0',
     status: 'NEXT',
     title: 'Image/Logo Particle Clouds & Sprite Atlases',
     summary:
@@ -245,7 +257,7 @@ const COMPARISON_ROWS: readonly {
   },
   {
     feature: 'Built-In 2D & 3D Presets',
-    particlepro: '55 patterns · 304 presets',
+    particlepro: '100 patterns · 400 presets',
     tsparticles: 'Separate npm presets',
     particlesjs: '1 network pattern',
     confetti: 'Confetti bursts only',
@@ -293,9 +305,9 @@ export const DocsView: React.FC<{ onOpenAgentHub: () => void }> = ({ onOpenAgent
         <h1>Drop into any web stack in 30 seconds.</h1>
         <p>
           Zero dependencies, strict TypeScript, <strong>11 Design Languages</strong>,{' '}
-          <strong>55 motion kernels</strong>, <strong>17 shapes</strong>,{' '}
-          <strong>304 curated presets</strong> across <strong>13 categories</strong>, SSR &amp;
-          React 19 StrictMode safe, and tree-shakeable down to <strong>34.29 KB gzip</strong>.
+          <strong>100 motion kernels</strong>, <strong>17 shapes</strong>,{' '}
+          <strong>400 curated presets</strong> across <strong>13 categories</strong>, SSR &amp;
+          React 19 StrictMode safe, and tree-shakeable down to <strong>46.81 KB gzip</strong>.
         </p>
       </header>
 

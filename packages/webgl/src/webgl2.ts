@@ -67,7 +67,7 @@ function parseCssColorToRgba(input: string): [number, number, number, number] {
     }
   }
 
-  const rgbMatch = /^rgba?\(\s*([^)]+)\s*\)$/.exec(normalized);
+  const rgbMatch = /^rgba?\(([^)]{1,120})\)$/.exec(normalized);
   if (rgbMatch && rgbMatch[1]) {
     const parts = rgbMatch[1].replace('/', ' ').split(/[\s,]+/).filter(Boolean);
     if (parts.length >= 3) {
@@ -86,7 +86,7 @@ function parseCssColorToRgba(input: string): [number, number, number, number] {
     }
   }
 
-  const hslMatch = /^hsla?\(\s*([^)]+)\s*\)$/.exec(normalized);
+  const hslMatch = /^hsla?\(([^)]{1,120})\)$/.exec(normalized);
   if (hslMatch && hslMatch[1]) {
     const parts = hslMatch[1].replace('/', ' ').split(/[\s,]+/).filter(Boolean);
     if (parts.length >= 3) {
@@ -464,8 +464,8 @@ export function createWebGL2Renderer(
 
     resize(width: number, height: number, pixelRatio: number): void {
       if (destroyed) return;
-      const bw = Math.round(width * pixelRatio);
-      const bh = Math.round(height * pixelRatio);
+      const bw = Math.min(8192, Math.max(1, Math.round(width * pixelRatio)));
+      const bh = Math.min(8192, Math.max(1, Math.round(height * pixelRatio)));
       canvas.width = bw;
       canvas.height = bh;
       ctx.viewport(0, 0, bw, bh);

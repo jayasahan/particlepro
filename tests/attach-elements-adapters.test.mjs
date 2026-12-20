@@ -788,7 +788,7 @@ describe('ParticlePro Attach, Burst, WebGL, Elements, SSR & TypeScript Consumer 
       assert.equal(typeof core.sampleText3DPoints, 'function');
       assert.equal(typeof core.sampleMorphTarget, 'function');
       assert.equal(typeof core.clearShapeSampleCache, 'function');
-      assert.equal(core.patterns.length, 55);
+      assert.equal(core.patterns.length, 100);
       assert.equal(core.shapes.length, 17);
       assert.equal(core.builtinShapeTargets.length, 16);
       assert.deepEqual([...core.shapeModes], ['fill', 'outline']);
@@ -796,7 +796,7 @@ describe('ParticlePro Attach, Burst, WebGL, Elements, SSR & TypeScript Consumer 
       assert.equal(core.sampleShapeTargetPoints('torus-knot', 12, 'outline', 42).length, 36);
       assert.equal(core.sampleText3DPoints('PRO', 12, { seed: 42 }).length, 36);
       assert.equal(core.sampleMorphTarget('text:PRO', 12, { seed: 42 }).length, 36);
-      assert.equal(presets.allPresets.length, 304);
+      assert.equal(presets.allPresets.length, 400);
       assert.equal(webgl.isWebGL2Supported(), false);
       assert.equal(elements.defineParticleElement(), false);
       assert.deepEqual(elements.initDeclarativeParticles(), []);
@@ -816,14 +816,14 @@ describe('ParticlePro Attach, Burst, WebGL, Elements, SSR & TypeScript Consumer 
       const coreCjs = require('particlepro');
       const presetsCjs = require('particlepro/presets');
       assert.equal(typeof coreCjs.Particles, 'function');
-      assert.equal(coreCjs.patterns.length, 55);
+      assert.equal(coreCjs.patterns.length, 100);
       assert.equal(coreCjs.shapes.length, 17);
       assert.equal(typeof coreCjs.sampleSvgPathPoints, 'function');
       assert.equal(typeof coreCjs.sampleShapeTargetPoints, 'function');
       assert.equal(typeof coreCjs.sampleText3DPoints, 'function');
       assert.equal(typeof coreCjs.sampleMorphTarget, 'function');
       assert.equal(coreCjs.builtinShapeTargets.length, 16);
-      assert.equal(presetsCjs.allPresets.length, 304);
+      assert.equal(presetsCjs.allPresets.length, 400);
       console.log('SSR_OK');
     `;
 

@@ -108,16 +108,18 @@ export function attachParticlesWith(
   if (
     typeof bleedPadding !== 'number' ||
     !Number.isFinite(bleedPadding) ||
-    bleedPadding < 0
+    bleedPadding < 0 ||
+    bleedPadding > 500
   ) {
-    throw new RangeError('bleedPadding must be a non-negative finite number');
+    throw new RangeError('bleedPadding must be between 0 and 500');
   }
   if (
     typeof burstDuration !== 'number' ||
     !Number.isFinite(burstDuration) ||
-    burstDuration <= 0
+    burstDuration <= 0 ||
+    burstDuration > 30000
   ) {
-    throw new RangeError('burstDuration must be a positive finite number');
+    throw new RangeError('burstDuration must be between 1 and 30000 ms');
   }
 
   // Save original inline styles for leak-free restoration on destroy
@@ -361,7 +363,11 @@ export function attachParticlesWith(
     element,
     canvas,
     configure(next: Partial<ParticleOptions>): AttachedParticles {
-      instance.configure(next);
+      const cfg =
+        next.preset !== undefined && next.background === undefined
+          ? { background: 'transparent', ...next }
+          : next;
+      instance.configure(cfg);
       return handle;
     },
     burst(burstOpts?: BurstOptions): BurstHandle {
@@ -555,6 +561,14 @@ class ViewportBurstManager {
       burst.resolve = resolve;
     });
 
+    if (this.bursts.size >= 32) {
+      const oldest = this.bursts.values().next().value;
+      if (oldest) {
+        oldest.finished = true;
+        this.bursts.delete(oldest);
+        oldest.resolve();
+      }
+    }
     const wasEmpty = this.bursts.size === 0;
     this.bursts.add(burst);
     if (wasEmpty) {

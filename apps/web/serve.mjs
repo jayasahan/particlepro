@@ -21,15 +21,29 @@ const MIME = {
   '.ico': 'image/x-icon',
 };
 
+const SECURITY_HEADERS = {
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'SAMEORIGIN',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+};
+
 const server = http.createServer(async (req, res) => {
   try {
     const reqUrl = new URL(req.url || '/', `http://localhost:${port}`);
-    let pathname = decodeURIComponent(reqUrl.pathname);
+    let pathname;
+    try {
+      pathname = decodeURIComponent(reqUrl.pathname);
+    } catch {
+      res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8', ...SECURITY_HEADERS });
+      res.end('Bad Request');
+      return;
+    }
     if (pathname === '/') pathname = '/index.html';
 
     const resolved = path.resolve(distDir, `.${pathname}`);
-    if (!resolved.startsWith(distDir)) {
-      res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
+    const rel = path.relative(distDir, resolved);
+    if (rel.startsWith('..') || path.isAbsolute(rel)) {
+      res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8', ...SECURITY_HEADERS });
       res.end('Forbidden');
       return;
     }
@@ -47,12 +61,12 @@ const server = http.createServer(async (req, res) => {
     res.writeHead(200, {
       'Content-Type': MIME[ext] || 'application/octet-stream',
       'Cache-Control': 'no-cache',
-      'X-Content-Type-Options': 'nosniff',
+      ...SECURITY_HEADERS,
     });
     res.end(content);
-  } catch (err) {
-    res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' });
-    res.end(`Server error: ${err instanceof Error ? err.message : String(err)}`);
+  } catch {
+    res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8', ...SECURITY_HEADERS });
+    res.end('Internal Server Error');
   }
 });
 

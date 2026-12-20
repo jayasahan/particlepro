@@ -10,6 +10,8 @@ on:
       - "vercel.json"
   workflow_dispatch:
 
+permissions: {}
+
 jobs:
   deploy:
     name: Trigger Vercel Production Deploy

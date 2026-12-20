@@ -62,6 +62,57 @@ export type PatternName =
   | 'snake-game'
   | 'ink-brush'
   | 'spray-paint'
+  // Donghua Xianxia Expansion (pre-v1.5.0)
+  | 'ink-scroll-wash'
+  | 'gold-devouring-bugs'
+  | 'yin-yang-spiral'
+  | 'sakura-yin-yang'
+  | 'summoning-formation'
+  | 'seal-script-wall'
+  | 'sword-rain'
+  | 'lightning-network'
+  | 'spirit-sword-orbit'
+  | 'lotus-flame-array'
+  | 'moonlit-bubbles'
+  // Multi-Category Creative Expansion (pre-v1.5.0)
+  | 'ascii-plasma'
+  | 'silk-ribbons'
+  | 'black-hole'
+  | 'storm-lightning'
+  | 'petal-shatter'
+  | 'lissajous-orbit'
+  | 'metaball-drift'
+  | 'sky-lanterns'
+  | 'bento-border-glow'
+  | 'kinetic-halftone-wave'
+  | 'strange-attractor'
+  | 'type-orbital-ring'
+  // Cinematic Dust & Realistic Sparks (pre-v1.5.0)
+  | 'stardust-veil'
+  | 'bokeh-dust'
+  | 'warp-sparks'
+  | 'hand-sparkler'
+  | 'spark-cascade'
+  // Abstract Generative & Shader-Inspired Patterns (pre-v1.5.0)
+  | 'wave-mesh-ribbon'
+  | 'voxel-heightfield'
+  | 'nebula-wave-dunes'
+  | 'harmonic-line-wave'
+  | 'flow-halftone-field'
+  | 'emerald-bokeh-wave'
+  | 'radial-dot-tunnel'
+  | 'string-art-vortex'
+  // Sculptural, Hologram, Plasma & Quantum Atomic Patterns (pre-v1.5.0)
+  | 'audio-halo-ring'
+  | 'noise-sphere'
+  | 'holo-bust'
+  | 'stardust-release'
+  | 'data-grid-plane'
+  | 'contour-lines'
+  | 'plasma-orb-shell'
+  | 'atomic-orbital'
+  // Milestone 100th Pattern (v1.5.0)
+  | 'magnetic-dipole'
   | (string & {});
 
 export type ParticleShape =
@@ -164,7 +215,7 @@ export interface ProjectedParticle {
 export interface ParticleOptions {
   /** Named preset from registered presets (merged under explicit overrides). */
   preset?: string;
-  /** Motion kernel name (37 built-in or custom registered). */
+  /** Motion kernel name (100 built-in or custom registered). */
   pattern?: PatternName;
   /** Visual design language / artistic rendering method. */
   style?: DesignStyle;

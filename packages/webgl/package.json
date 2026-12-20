@@ -1,6 +1,6 @@
 {
   "name": "@particlepro/webgl",
-  "version": "1.4.1",
+  "version": "1.5.0",
   "description": "Zero-dependency WebGL2 instanced GPU renderer plugin for ParticlePro",
   "type": "module",
   "main": "./dist/index.cjs",
@@ -26,5 +26,9 @@
   },
   "dependencies": {
     "@particlepro/core": "*"
-  }
+  },
+  "private": true,
+  "files": [
+    "dist"
+  ]
 }

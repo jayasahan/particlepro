@@ -201,6 +201,21 @@ function mergeOptionsPair(
   } else if (base.colors !== undefined) {
     merged.colors = [...base.colors];
   }
+  if (next.morphSequence !== undefined) {
+    merged.morphSequence = [...next.morphSequence];
+  } else if (base.morphSequence !== undefined) {
+    merged.morphSequence = [...base.morphSequence];
+  }
+  if (next.emojis !== undefined) {
+    merged.emojis = [...next.emojis];
+  } else if (base.emojis !== undefined) {
+    merged.emojis = [...base.emojis];
+  }
+  if (next.text !== undefined) {
+    merged.text = Array.isArray(next.text) ? [...next.text] : next.text;
+  } else if (base.text !== undefined) {
+    merged.text = Array.isArray(base.text) ? [...base.text] : base.text;
+  }
   const links = mergeLinks(base.links, next.links);
   if (links !== undefined) {
     merged.links = links;

@@ -462,9 +462,14 @@ export class ParticleProElement extends BaseHTMLElement {
  * Idempotently defines the `<particle-pro>` custom element in browser environments.
  * Safe no-op in SSR / Node.js runtimes.
  */
+const CUSTOM_ELEMENT_NAME_RE = /^[a-z][a-z0-9._-]*-[a-z0-9._-]*$/;
+
 export function defineParticleElement(tagName = 'particle-pro'): boolean {
   if (typeof window === 'undefined' || typeof customElements === 'undefined') {
     return false;
+  }
+  if (!CUSTOM_ELEMENT_NAME_RE.test(tagName)) {
+    throw new TypeError(`Invalid custom element tag name: ${tagName}`);
   }
   if (!customElements.get(tagName)) {
     customElements.define(tagName, ParticleProElement);

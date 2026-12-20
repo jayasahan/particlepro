@@ -1,7 +1,7 @@
 {
   "name": "ParticlePro Studio",
   "short_name": "ParticlePro",
-  "description": "Zero-dependency universal UI particle effects engine & interactive studio with 304 presets, 11 Design Languages, 55 patterns, 17 shapes (incl. custom emoji), 2D/3D custom shapes, SVG paths, 3D extruded letters, Canvas 2D and WebGL2.",
+  "description": "Zero-dependency universal UI particle effects engine & interactive studio with 400 presets, 100 patterns, 17 shapes (incl. custom emoji), 11 Design Languages, 66 palettes, 2D/3D custom shapes, SVG paths, 3D extruded letters, Canvas 2D and WebGL2.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#f5f5f2",

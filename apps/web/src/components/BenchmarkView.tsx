@@ -95,11 +95,12 @@ export const BenchmarkView: React.FC = () => {
           const dt = now - lastFrame;
           lastFrame = now;
 
-          if (elapsed >= warmupMs && dt > 0 && dt < 250) {
+          if (elapsed >= warmupMs && dt > 0 && dt < 1000) {
             deltas.push(dt);
           }
 
-          if (elapsed >= warmupMs + measureMs && deltas.length >= 10) {
+          const timedOut = elapsed >= warmupMs + measureMs + 4000;
+          if ((elapsed >= warmupMs + measureMs && deltas.length >= 10) || (timedOut && deltas.length > 0)) {
             const actual = inst.getMetrics().renderer;
             inst.destroy();
 

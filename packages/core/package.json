@@ -1,6 +1,6 @@
 {
   "name": "@particlepro/core",
-  "version": "1.4.1",
+  "version": "1.5.0",
   "description": "Zero-dependency universal 2D & perspective 3D UI particle engine with element-level attachment",
   "type": "module",
   "main": "./dist/index.cjs",
@@ -23,5 +23,9 @@
     "type": "git",
     "url": "git+https://github.com/jayasahan/particlepro.git",
     "directory": "packages/core"
-  }
+  },
+  "private": true,
+  "files": [
+    "dist"
+  ]
 }

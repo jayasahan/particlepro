@@ -57,37 +57,37 @@ const EXPECTED_CATEGORIES = [
 ];
 
 describe('ParticlePro Presets & JSON Schema', () => {
-  it('ships 304 presets across all 13 populated categories (42 design-languages, 24 shapes-3d, 24 typography-text, 20 donghua-xianxia, 12 matrix-code) with 100% unique kebab-case IDs and display names', () => {
-    assert.ok(allPresets.length >= 304, `expected >= 304 presets, got ${allPresets.length}`);
-    assert.equal(allPresets.length, 304, `expected exact preset count 304, got ${allPresets.length}`);
+  it('ships 400 presets across all 13 populated categories (49 design-languages, 29 shapes-3d, 27 typography-text, 39 donghua-xianxia, 20 matrix-code) with 100% unique kebab-case IDs and display names', () => {
+    assert.ok(allPresets.length >= 400, `expected >= 400 presets, got ${allPresets.length}`);
+    assert.equal(allPresets.length, 400, `expected exact preset count 400, got ${allPresets.length}`);
     assert.equal(presetCategories.length, 13, 'expected 13 preset categories');
 
     const categoryIds = presetCategories.map((c) => c.id);
     assert.deepEqual(categoryIds, EXPECTED_CATEGORIES);
     assert.equal(
       getPresetsByCategory('design-languages').length,
-      42,
-      'expected exactly 42 presets in design-languages category'
+      49,
+      'expected exactly 49 presets in design-languages category'
     );
     assert.equal(
       getPresetsByCategory('shapes-3d').length,
-      24,
-      'expected exactly 24 presets in shapes-3d category'
+      29,
+      'expected exactly 29 presets in shapes-3d category'
     );
     assert.equal(
       getPresetsByCategory('typography-text').length,
-      24,
-      'expected exactly 24 presets in typography-text category'
+      27,
+      'expected exactly 27 presets in typography-text category'
     );
     assert.equal(
       getPresetsByCategory('donghua-xianxia').length,
-      20,
-      'expected exactly 20 presets in donghua-xianxia category'
+      39,
+      'expected exactly 39 presets in donghua-xianxia category'
     );
     assert.equal(
       getPresetsByCategory('matrix-code').length,
-      12,
-      'expected exactly 12 presets in matrix-code category'
+      20,
+      'expected exactly 20 presets in matrix-code category'
     );
 
     let categoryTotal = 0;
@@ -138,7 +138,7 @@ describe('ParticlePro Presets & JSON Schema', () => {
     assert.equal(Object.keys(presetOptionsMap).length, allPresets.length);
   });
 
-  it('registers all 304 presets and validates every preset via normalizeOptions() + finite pattern evaluation with zero throws', () => {
+  it('registers all 400 presets and validates every preset via normalizeOptions() + finite pattern evaluation with zero throws', () => {
     Particles.registerPresets(presetOptionsMap);
 
     const registeredIds = new Set(listRegisteredPresets());
@@ -174,7 +174,7 @@ describe('ParticlePro Presets & JSON Schema', () => {
     assert.equal(schema.$schema, 'https://json-schema.org/draft/2020-12/schema');
     assert.ok(schema.$defs, 'schema must define $defs');
 
-    assert.equal(schema.$defs.PatternName.enum.length, 55, 'schema PatternName must have 55 values');
+    assert.equal(schema.$defs.PatternName.enum.length, 100, 'schema PatternName must have 100 values');
     assert.deepEqual(
       schema.$defs.PatternName.enum,
       [...patterns],
@@ -453,6 +453,163 @@ describe('ParticlePro Presets & JSON Schema', () => {
       const norm = normalizeOptions({ preset: spec.id });
       assert.equal(norm.pattern, spec.pattern);
       assert.equal(norm.shape, spec.shape);
+    }
+
+    // Donghua Xianxia expansion presets (pre-v1.5.0)
+    const expectedDonghuaExpansion = [
+      { id: 'crimson-ink-realm', pattern: 'ink-scroll-wash' },
+      { id: 'xuan-paper-ink-veil', pattern: 'ink-scroll-wash' },
+      { id: 'gold-devouring-swarm', pattern: 'gold-devouring-bugs' },
+      { id: 'jade-spirit-beetles', pattern: 'gold-devouring-bugs' },
+      { id: 'yin-yang-twin-flame', pattern: 'yin-yang-spiral' },
+      { id: 'taiji-obsidian-gold', pattern: 'yin-yang-spiral' },
+      { id: 'sakura-yin-yang-spiral', pattern: 'sakura-yin-yang' },
+      { id: 'sakura-yin-yang-paper', pattern: 'sakura-yin-yang' },
+      { id: 'azure-lotus-petal-vortex', pattern: 'sakura-yin-yang' },
+      { id: 'golden-summoning-circle', pattern: 'summoning-formation' },
+      { id: 'celestial-pentagram-seal', pattern: 'summoning-formation' },
+      { id: 'heaven-transforming-dome', pattern: 'summoning-formation' },
+      { id: 'celestial-frost-formation', pattern: 'summoning-formation' },
+      { id: 'ancient-seal-script-wall', pattern: 'seal-script-wall' },
+      { id: 'heavenly-sword-rain', pattern: 'sword-rain' },
+      { id: 'tribulation-lightning-net', pattern: 'lightning-network' },
+      { id: 'spirit-sword-guardian-ring', pattern: 'spirit-sword-orbit' },
+      { id: 'pure-lotus-demon-flame', pattern: 'lotus-flame-array' },
+      { id: 'moonlit-spirit-bubbles', pattern: 'moonlit-bubbles' },
+    ];
+    for (const spec of expectedDonghuaExpansion) {
+      const p = getPreset(spec.id);
+      assert.ok(p, `expected getPreset("${spec.id}") to exist`);
+      assert.equal(p.category, 'donghua-xianxia', `${spec.id} must be in donghua-xianxia`);
+      assert.equal(p.options.pattern, spec.pattern, `${spec.id} pattern mismatch`);
+    }
+
+    // Multi-category expansion presets (pre-v1.5.0)
+    const expectedMultiCategoryExpansion = [
+      { id: 'ascii-plasma-wave', category: 'matrix-code', pattern: 'ascii-plasma' },
+      { id: 'amber-crt-plasma', category: 'matrix-code', pattern: 'ascii-plasma' },
+      { id: 'swiss-ascii-field', category: 'matrix-code', pattern: 'ascii-plasma' },
+      { id: 'silk-ribbon-horizon', category: 'ambient', pattern: 'silk-ribbons' },
+      { id: 'pearl-silk-editorial', category: 'ambient', pattern: 'silk-ribbons' },
+      { id: 'gargantua-black-hole', category: 'cosmic-3d', pattern: 'black-hole' },
+      { id: 'void-pulsar-accretion', category: 'cosmic-3d', pattern: 'black-hole' },
+      { id: 'thunderstorm-lightning', category: 'weather', pattern: 'storm-lightning' },
+      { id: 'neon-storm-squall', category: 'weather', pattern: 'storm-lightning' },
+      { id: 'prism-shatter-burst', category: 'ui-bursts', pattern: 'petal-shatter' },
+      { id: 'golden-halo-pop', category: 'ui-bursts', pattern: 'petal-shatter' },
+      { id: 'lissajous-oscillograph', category: 'geometric-cyber', pattern: 'lissajous-orbit' },
+      { id: 'cyber-harmonic-mesh', category: 'geometric-cyber', pattern: 'lissajous-orbit' },
+      { id: 'liquid-mercury-blobs', category: 'organic-fluid', pattern: 'metaball-drift' },
+      { id: 'coral-lava-drift', category: 'organic-fluid', pattern: 'metaball-drift' },
+      { id: 'glowing-sky-lanterns', category: 'festive', pattern: 'sky-lanterns' },
+      { id: 'mid-autumn-ember-sky', category: 'festive', pattern: 'sky-lanterns' },
+      { id: 'bento-beam-border', category: 'cursor-scroll', pattern: 'bento-border-glow' },
+      { id: 'cursor-prism-lasso', category: 'cursor-scroll', pattern: 'bento-border-glow' },
+      { id: 'bauhaus-kinetic-grid', category: 'design-languages', pattern: 'kinetic-halftone-wave' },
+      { id: 'lorenz-strange-attractor', category: 'shapes-3d', pattern: 'strange-attractor' },
+      { id: 'clifford-nebula-knot', category: 'shapes-3d', pattern: 'strange-attractor' },
+      { id: 'orbital-text-carousel', category: 'typography-text', pattern: 'type-orbital-ring' },
+    ];
+    for (const spec of expectedMultiCategoryExpansion) {
+      const p = getPreset(spec.id);
+      assert.ok(p, `expected getPreset("${spec.id}") to exist`);
+      assert.equal(p.category, spec.category, `${spec.id} category mismatch`);
+      assert.equal(p.options.pattern, spec.pattern, `${spec.id} pattern mismatch`);
+    }
+
+    // Cinematic dust & realistic sparks presets (pre-v1.5.0)
+    const expectedDustSparks = [
+      { id: 'silver-stardust-veil', category: 'organic-fluid', pattern: 'stardust-veil' },
+      { id: 'sapphire-dust-silk', category: 'organic-fluid', pattern: 'stardust-veil' },
+      { id: 'golden-bokeh-dust', category: 'ambient', pattern: 'bokeh-dust' },
+      { id: 'champagne-studio-dust', category: 'ambient', pattern: 'bokeh-dust' },
+      { id: 'ember-debris-warp', category: 'cosmic-3d', pattern: 'warp-sparks' },
+      { id: 'white-hot-sparkler', category: 'ui-bursts', pattern: 'hand-sparkler' },
+      { id: 'cursor-gold-sparkler', category: 'cursor-scroll', pattern: 'hand-sparkler' },
+      { id: 'golden-spark-cascade', category: 'festive', pattern: 'spark-cascade' },
+    ];
+    for (const spec of expectedDustSparks) {
+      const p = getPreset(spec.id);
+      assert.ok(p, `expected getPreset("${spec.id}") to exist`);
+      assert.equal(p.category, spec.category, `${spec.id} category mismatch`);
+      assert.equal(p.options.pattern, spec.pattern, `${spec.id} pattern mismatch`);
+    }
+
+    // Abstract generative & shader-style presets (pre-v1.5.0)
+    const expectedAbstractPresets = [
+      { id: 'cyber-wireframe-wave', category: 'geometric-cyber', pattern: 'wave-mesh-ribbon' },
+      { id: 'cyan-op-art-warp', category: 'geometric-cyber', pattern: 'flow-halftone-field' },
+      { id: 'cobalt-pixel-ring', category: 'geometric-cyber', pattern: 'radial-dot-tunnel' },
+      { id: 'tangent-string-vortex', category: 'geometric-cyber', pattern: 'string-art-vortex' },
+      { id: 'emerald-helix-wave', category: 'organic-fluid', pattern: 'wave-mesh-ribbon' },
+      { id: 'ultraviolet-dot-ocean', category: 'organic-fluid', pattern: 'nebula-wave-dunes' },
+      { id: 'arctic-terrain-dots', category: 'cosmic-3d', pattern: 'wave-mesh-ribbon' },
+      { id: 'magenta-dune-field', category: 'cosmic-3d', pattern: 'nebula-wave-dunes' },
+      { id: 'coral-voxel-wave', category: 'design-languages', pattern: 'voxel-heightfield' },
+      { id: 'prism-spline-wave', category: 'design-languages', pattern: 'harmonic-line-wave' },
+      { id: 'monochrome-dot-iris', category: 'design-languages', pattern: 'radial-dot-tunnel' },
+      { id: 'violet-interference-dots', category: 'ambient', pattern: 'flow-halftone-field' },
+      { id: 'emerald-depth-wave', category: 'ambient', pattern: 'emerald-bokeh-wave' },
+      { id: 'chromatic-spoke-iris', category: 'festive', pattern: 'radial-dot-tunnel' },
+    ];
+    for (const spec of expectedAbstractPresets) {
+      const p = getPreset(spec.id);
+      assert.ok(p, `expected getPreset("${spec.id}") to exist`);
+      assert.equal(p.category, spec.category, `${spec.id} category mismatch`);
+      assert.equal(p.options.pattern, spec.pattern, `${spec.id} pattern mismatch`);
+    }
+
+    // Sculptural, hologram, plasma & quantum atomic presets (pre-v1.5.0)
+    const expectedSculpturalPresets = [
+      { id: 'spectral-audio-halo', category: 'geometric-cyber', pattern: 'audio-halo-ring' },
+      { id: 'hologram-ai-bust', category: 'geometric-cyber', pattern: 'holo-bust' },
+      { id: 'thermal-noise-sphere', category: 'cosmic-3d', pattern: 'noise-sphere' },
+      { id: 'obsidian-static-sphere', category: 'cosmic-3d', pattern: 'noise-sphere' },
+      { id: 'dual-plasma-orb', category: 'cosmic-3d', pattern: 'plasma-orb-shell' },
+      { id: 'quantum-atom-orbital', category: 'cosmic-3d', pattern: 'atomic-orbital' },
+      { id: 'velvet-fold-orb', category: 'shapes-3d', pattern: 'noise-sphere' },
+      { id: 'whispered-stardust-silhouette', category: 'organic-fluid', pattern: 'stardust-release' },
+      { id: 'cobalt-data-horizon', category: 'matrix-code', pattern: 'data-grid-plane' },
+      { id: 'topographic-contour-wave', category: 'design-languages', pattern: 'contour-lines' },
+      { id: 'monochrome-contour-paper', category: 'design-languages', pattern: 'contour-lines' },
+      { id: 'swiss-coral-atom', category: 'design-languages', pattern: 'atomic-orbital' },
+    ];
+    for (const spec of expectedSculpturalPresets) {
+      const p = getPreset(spec.id);
+      assert.ok(p, `expected getPreset("${spec.id}") to exist`);
+      assert.equal(p.category, spec.category, `${spec.id} category mismatch`);
+      assert.equal(p.options.pattern, spec.pattern, `${spec.id} pattern mismatch`);
+    }
+
+    // Final 20 researched presets bringing library to 400 presets & 100 patterns
+    const expectedTo400 = [
+      { id: 'matrix-transparent-overlay', category: 'matrix-code', pattern: 'matrix-rain' },
+      { id: 'matrix-ascii-hover-terminal', category: 'matrix-code', pattern: 'ascii-plasma' },
+      { id: 'matrix-emerald-data-plane', category: 'matrix-code', pattern: 'data-grid-plane' },
+      { id: 'matrix-scroll-telemetry', category: 'matrix-code', pattern: 'matrix-rain' },
+      { id: 'text-orbital-swiss-paper', category: 'typography-text', pattern: 'type-orbital-ring' },
+      { id: 'text-wave-liquid-glass', category: 'typography-text', pattern: 'text-wave' },
+      { id: 'bento-focus-ring-emerald', category: 'ui-bursts', pattern: 'bento-border-glow' },
+      { id: 'liquid-glass-tap-shatter', category: 'ui-bursts', pattern: 'petal-shatter' },
+      { id: 'blueprint-click-ping', category: 'ui-bursts', pattern: 'shockwave' },
+      { id: 'scroll-contour-parallax', category: 'cursor-scroll', pattern: 'contour-lines' },
+      { id: 'cursor-neon-sparkler', category: 'cursor-scroll', pattern: 'hand-sparkler' },
+      { id: 'ink-brush-pointer-ribbon', category: 'cursor-scroll', pattern: 'ink-brush' },
+      { id: 'window-rain-overlay-glass', category: 'weather', pattern: 'window-rain' },
+      { id: 'svg-heart-plushy', category: 'shapes-3d', pattern: 'svg-shape' },
+      { id: 'svg-starburst-holo', category: 'shapes-3d', pattern: 'svg-shape' },
+      { id: 'aurora-spark-cascade', category: 'festive', pattern: 'spark-cascade' },
+      { id: 'dawn-pearl-bokeh-wave', category: 'ambient', pattern: 'emerald-bokeh-wave' },
+      { id: 'sakura-medusa-drift', category: 'organic-fluid', pattern: 'jellyfish' },
+      { id: 'voice-ai-audio-halo', category: 'geometric-cyber', pattern: 'audio-halo-ring' },
+      { id: 'magnetosphere-dipole-flux', category: 'cosmic-3d', pattern: 'magnetic-dipole' },
+    ];
+    assert.equal(expectedTo400.length, 20);
+    for (const spec of expectedTo400) {
+      const p = getPreset(spec.id);
+      assert.ok(p, `expected getPreset("${spec.id}") to exist`);
+      assert.equal(p.category, spec.category, `${spec.id} category mismatch`);
+      assert.equal(p.options.pattern, spec.pattern, `${spec.id} pattern mismatch`);
     }
 
     // composePresets merges cleanly without mutating inputs

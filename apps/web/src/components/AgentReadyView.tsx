@@ -21,14 +21,14 @@ const ENDPOINTS = [
     title: 'llms.txt Concise Index',
     badge: 'llmstxt.org',
     description:
-      'Compact machine-readable discovery file with v1.4.1 package subpaths, measured bundle sizes, Design Languages, 55 patterns (incl. 10 new creative/interactive & spatial 3D kernels), 17 shapes (incl. custom emoji), 304 presets, CDN URLs, and mandatory agent guardrails.',
+      'Compact machine-readable discovery file with package subpaths, measured bundle sizes, Design Languages, 100 patterns (incl. Donghua Xianxia, dust & sparks, abstract shaders, holograms, atomic orbitals & 3D magnetosphere), 17 shapes (incl. custom emoji), 400 presets, CDN URLs, and mandatory agent guardrails.',
   },
   {
     path: '/llms-full.txt',
     title: 'llms-full.txt Complete Docs',
     badge: 'Full Reference',
     description:
-      'Single-fetch complete API reference, all 13 preset categories (304 presets), 55 patterns, 17 shapes (incl. custom emoji), 11 Design Languages, 3D/SVG/Morph sampling, Particles.burstText(), and copy-paste recipes for React, Vue, Svelte, HTML, Django, Laravel, Rails, and WordPress.',
+      'Single-fetch complete API reference, all 13 preset categories (400 presets), 100 patterns, 17 shapes (incl. custom emoji), 11 Design Languages, 3D/SVG/Morph sampling, Particles.burstText(), and copy-paste recipes for React, Vue, Svelte, HTML, Django, Laravel, Rails, and WordPress.',
   },
   {
     path: '/preset.schema.json',

@@ -84,7 +84,7 @@ export const presetCategories: readonly PresetCategoryMeta[] = [
   {
     id: 'donghua-xianxia',
     label: 'Donghua & Xianxia',
-    description: 'Chinese Donghua flying sword formations (Wan Jian Gui Zong), golden Bagua arrays, spirit arrow volleys, Daoist hanzi talismans, and Shuimo ink-wash scrolls.',
+    description: 'Chinese Donghua flying sword formations, golden Bagua & heavenly summoning arrays, Yin-Yang twin flames, sakura Taiji spirals, gold-devouring beetles, lightning tribulation nets, seal-script walls, blooming lotus flames, and Shuimo ink-wash veils.',
     count: donghuaXianxiaPresets.length,
   },
   {
@@ -144,7 +144,7 @@ export const presetCategories: readonly PresetCategoryMeta[] = [
 ];
 
 export const presetsById: Record<string, PresetDefinition> = /*#__PURE__*/ (() => {
-  const map: Record<string, PresetDefinition> = {};
+  const map: Record<string, PresetDefinition> = Object.create(null) as Record<string, PresetDefinition>;
   for (const preset of allPresets) {
     map[preset.id] = preset;
   }
@@ -152,7 +152,7 @@ export const presetsById: Record<string, PresetDefinition> = /*#__PURE__*/ (() =
 })();
 
 export const presetOptionsMap: Record<string, ParticleOptions> = /*#__PURE__*/ (() => {
-  const map: Record<string, ParticleOptions> = {};
+  const map: Record<string, ParticleOptions> = Object.create(null) as Record<string, ParticleOptions>;
   for (const preset of allPresets) {
     map[preset.id] = preset.options;
   }

@@ -4,6 +4,46 @@ All notable changes to **ParticlePro** (`particlepro`) are documented in this fi
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.5.0] - 2026-12-21
+
+Milestone **v1.5.0** release — reaching exactly **100 built-in motion kernels** and **400 curated presets** across all **13 categories** (`17` shapes, `11` Design Languages, `66` palettes), paired with comprehensive QA and security hardening across core, presets, WebGL2, declarative elements, Studio, and CI/CD.
+
+### Added
+
+- **45 New Motion Kernels (55 → 100 built-in patterns)**:
+  - **Donghua Xianxia (+11)**: `ink-scroll-wash`, `gold-devouring-bugs`, `yin-yang-spiral`, `sakura-yin-yang`, `summoning-formation`, `seal-script-wall`, `sword-rain`, `lightning-network`, `spirit-sword-orbit`, `lotus-flame-array`, `moonlit-bubbles`.
+  - **Multi-Category & Kinetic (+12)**: `ascii-plasma`, `silk-ribbons`, `black-hole` (3D), `storm-lightning`, `petal-shatter`, `lissajous-orbit`, `metaball-drift`, `sky-lanterns`, `bento-border-glow`, `kinetic-halftone-wave`, `strange-attractor` (3D), `type-orbital-ring`.
+  - **Cinematic Dust & Realistic Sparks (+5)**: `stardust-veil`, `bokeh-dust`, `warp-sparks` (3D), `hand-sparkler`, `spark-cascade`.
+  - **Abstract Generative & Shader-Style (+8)**: `wave-mesh-ribbon`, `voxel-heightfield`, `nebula-wave-dunes`, `harmonic-line-wave`, `flow-halftone-field`, `emerald-bokeh-wave`, `radial-dot-tunnel`, `string-art-vortex`.
+  - **Sculptural, Hologram, Plasma & Quantum Atomic (+8)**: `audio-halo-ring`, `noise-sphere` (3D), `holo-bust`, `stardust-release`, `data-grid-plane`, `contour-lines`, `plasma-orb-shell`, `atomic-orbital`.
+  - **Milestone Pattern #100 (+1)**: `magnetic-dipole` (3D dipole magnetosphere field lines).
+- **96 New Curated Presets (304 → 400 total across 13 categories)**: Balanced across `design-languages` (49), `donghua-xianxia` (39), `cosmic-3d` (33), `geometric-cyber` (32), `organic-fluid` (31), `ambient` (30), `shapes-3d` (29), `festive` (28), `ui-bursts` (28), `cursor-scroll` (28), `typography-text` (27), `weather` (26), and `matrix-code` (20), plus **8 new palettes** (58 → 66).
+
+### Fixed
+
+- **Core Rendering & Physics**:
+  - Added `'black-hole'`, `'magnetic-dipole'`, `'strange-attractor'`, and `'noise-sphere'` to dual-tilt 3D projection (`tiltX` & pointer parallax now active).
+  - Fixed `renderBlackHoleCore()` compositing so the dark event horizon renders cleanly under additive `blendMode: 'lighter'`.
+  - Fixed `renderStormLightningOverlay()` negative `time` modulo handling and unnested forked bolts from `createRadialGradient`.
+  - Fixed `hand-sparkler` radial velocity distribution using normalized `d` instead of raw `p.d`.
+  - Guarded `'heart'` shape rendering for minimal canvas mocks (`rotate`, `bezierCurveTo`, `restore`).
+  - Redistributed `colorIndex` and truncated `projectedPool`/`textState` on `configure()` resizes/palette changes; reset `textInitialized` when text/shape options change while paused; deep-cloned options in `registerPreset()`/`getPreset()`.
+  - Preserved `'transparent'` default background when switching presets via `AttachedParticles.configure()`.
+- **Declarative Elements & Presets**:
+  - Fixed `observeDeclarativeParticles()` passing attach-only keys (`layer`, `trigger`, `overflow`, `zIndex`, `bleedPadding`, `burstDuration`) to `existing.configure()`, expanded `attributeFilter`, and wrapped per-element updates safely.
+  - Switched `presetsById` and `presetOptionsMap` to null-prototype maps (`Object.create(null)`) to prevent prototype-pollution lookups.
+  - Cloned `text`, `morphSequence`, and `emojis` arrays in `composePresets()` / `definePreset()`.
+- **Studio & Codegen**:
+  - Added `'type-orbital-ring'` to `isTextPattern()`, added `sizeVariation`/`linksDistance` diffs to `getPresetOverrides()`, and emitted `:bleed-padding="44"` in Vue codegen.
+  - Fixed `Stage.tsx` inline `backgroundColor` shorthand conflict and added wall-clock timeout handling in `BenchmarkView.tsx`.
+
+### Security
+
+- **Input & Hash Validation**: Capped `#config=` URL hash decoding (`32 KB`), validated `p`/`l`/`t`/`f` against allowlists, defaulted missing trigger to `'always'`, and hardened HTML/JSX/Vue/AI-agent codegen escaping against XSS and prompt injection.
+- **Static Preview Server (`apps/web/serve.mjs`)**: Fixed path traversal check using `path.relative()`, wrapped `decodeURIComponent()` (`400`), removed error stack leakage (`500`), and added security headers.
+- **Core, WebGL & Elements Hardening**: Bounded `renderLinks()` grid bucket and neighbor checks against `O(N²)` stalls, clamped canvas dimensions (`8192px`), bounded `bleedPadding` (`500`), `burstDuration` (`30000ms`), and concurrent bursts (`32`), fixed ReDoS regex backtracking in `colors.ts` and `webgl2.ts`, allowlisted declarative JSON keys, and validated custom element tag names.
+- **Supply Chain & CI/CD**: Hardened `.github/workflows/release.yml` (least-privilege `contents: read` build, tag-on-`main` ancestry check, `choice` `npm_tag`, safe `env:` expansion) and `deploy-studio.yml` (`permissions: {}`), marked internal workspaces `private: true`, updated `.gitignore`, and switched `scripts/verify-pack.mjs` to `execFileSync` with tarball content auditing.
+
 ## [1.4.1] - 2026-12-14
 
 Final polished **v1.4** release — introducing **10 signature creative & interactive patterns** (`agent-swarm`, `jellyfish`, `window-rain`, `breathing-canvas`, `wave-3d`, `particle-field-3d`, `emoji-rain`, `snake-game`, `ink-brush`, `spray-paint` for **55 built-in patterns**), native **custom `emoji` particles** (`shape: 'emoji'` for **17 built-in shapes** + `emojis` option and `<particle-pro emojis="...">` / `data-particles-emojis`), and **16 new curated presets** folded cleanly into existing categories (**304 total presets across 13 categories**).

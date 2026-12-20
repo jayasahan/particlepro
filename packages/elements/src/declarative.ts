@@ -172,10 +172,28 @@ export function observeDeclarativeParticles(root?: Node): () => void {
         if (el.hasAttribute('data-particles')) {
           const existing = attachedMap.get(el);
           if (existing) {
-            existing.configure(parseDeclarativeAttributes(el));
+            try {
+              const parsed = parseDeclarativeAttributes(el);
+              const {
+                layer: _layer,
+                trigger: _trigger,
+                overflow: _overflow,
+                zIndex: _zIndex,
+                bleedPadding: _bleedPadding,
+                burstDuration: _burstDuration,
+                ...particleOpts
+              } = parsed;
+              existing.configure(particleOpts);
+            } catch {
+              // Ignore invalid live attribute edits on an individual element
+            }
           } else {
             ensurePresetsRegistered();
-            attachIfNeeded(el);
+            try {
+              attachIfNeeded(el);
+            } catch {
+              // Ignore invalid declarative config on an individual element
+            }
           }
         } else {
           const existing = attachedMap.get(el);
@@ -193,6 +211,41 @@ export function observeDeclarativeParticles(root?: Node): () => void {
     attributes: true,
     attributeFilter: [
       'data-particles',
+      'data-particles-preset',
+      'data-particles-pattern',
+      'data-particles-style',
+      'data-particles-design-style',
+      'data-particles-shape',
+      'data-particles-count',
+      'data-particles-speed',
+      'data-particles-size',
+      'data-particles-size-variation',
+      'data-particles-opacity',
+      'data-particles-color',
+      'data-particles-colors',
+      'data-particles-background',
+      'data-particles-gravity',
+      'data-particles-turbulence',
+      'data-particles-spread',
+      'data-particles-trail',
+      'data-particles-glow',
+      'data-particles-blend-mode',
+      'data-particles-perspective',
+      'data-particles-rotation',
+      'data-particles-interaction',
+      'data-particles-interaction-mode',
+      'data-particles-interaction-strength',
+      'data-particles-links',
+      'data-particles-links-distance',
+      'data-particles-links-opacity',
+      'data-particles-links-width',
+      'data-particles-max-fps',
+      'data-particles-adaptive-fps',
+      'data-particles-pixel-ratio',
+      'data-particles-renderer',
+      'data-particles-seed',
+      'data-particles-paused',
+      'data-particles-respect-reduced-motion',
       'data-particles-text',
       'data-particles-text-font',
       'data-particles-text-weight',

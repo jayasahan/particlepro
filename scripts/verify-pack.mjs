@@ -1,4 +1,4 @@
-import { execFileSync, execSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
@@ -11,10 +11,10 @@ const cacheDir = path.join(root, '.npm-cache');
 
 function runNpm(args, cwd) {
   const npmCmd = process.platform === 'win32' ? 'npm.cmd' : 'npm';
-  const quoted = args.map((a) => (/\s/.test(a) ? `"${a}"` : a)).join(' ');
-  return execSync(`${npmCmd} ${quoted}`, {
+  return execFileSync(npmCmd, args, {
     cwd,
     encoding: 'utf8',
+    shell: process.platform === 'win32',
     env: { ...process.env, npm_config_cache: cacheDir },
   });
 }
@@ -37,6 +37,18 @@ async function main() {
   console.log('\n📦 Testing npm pack & disposable consumer import...');
   const tmpDir = await mkdtemp(path.join(os.tmpdir(), 'particlepro-pack-test-'));
   try {
+    // Audit tarball contents allowlist before packing
+    const dryOut = runNpm(['pack', '--dry-run', '--json'], pkgDir);
+    const dryInfo = JSON.parse(dryOut);
+    const files = (dryInfo?.[0]?.files ?? []).map((f) => f.path);
+    const forbidden = files.filter((p) =>
+      /(^|\/)(\.env|\.npmrc|\.npm-cache|node_modules|\.git)|(\.pem$|\.key$)/i.test(p)
+    );
+    if (forbidden.length > 0) {
+      throw new Error(`Forbidden files detected in npm tarball: ${forbidden.join(', ')}`);
+    }
+    console.log(`  Tarball file audit passed (${files.length} files, 0 forbidden)`);
+
     const out = runNpm(['pack', '--pack-destination', tmpDir], pkgDir);
     const packed = out.trim().split(/\r?\n/).pop();
     const tgzPath = path.join(tmpDir, packed);
@@ -61,7 +73,9 @@ async function main() {
       const cjsWebgl = require('particlepro/webgl');
       if (typeof core.Particles !== 'function') throw new Error('ESM Particles missing');
       if (typeof cjsCore.Particles !== 'function') throw new Error('CJS Particles missing');
-      if (presets.allPresets.length < 160) throw new Error('Expected >=160 presets, got ' + presets.allPresets.length);
+      if (presets.allPresets.length !== 400) throw new Error('Expected 400 presets, got ' + presets.allPresets.length);
+      if (core.patterns.length !== 100) throw new Error('Expected 100 patterns, got ' + core.patterns.length);
+      if (core.shapes.length !== 17) throw new Error('Expected 17 shapes, got ' + core.shapes.length);
       if (cjsPresets.allPresets.length !== presets.allPresets.length) throw new Error('CJS/ESM preset count mismatch');
       if (typeof webgl.createWebGL2Renderer !== 'function') throw new Error('WebGL export missing');
       if (typeof cjsWebgl.registerWebGLRenderer !== 'function') throw new Error('CJS WebGL export missing');
@@ -71,7 +85,7 @@ async function main() {
       core.Particles.registerPresets(presets.presetOptionsMap);
       const normalized = core.normalizeOptions({ preset: presets.allPresets[0].id });
       if (!normalized.pattern) throw new Error('Preset normalization failed');
-      console.log('✅ Consumer ESM + CJS + shared singleton checks passed (' + presets.allPresets.length + ' presets)');
+      console.log('✅ Consumer ESM + CJS + shared singleton checks passed (' + presets.allPresets.length + ' presets, ' + core.patterns.length + ' patterns, ' + core.shapes.length + ' shapes)');
     `;
     execFileSync(process.execPath, ['--input-type=module', '-e', checkScript], {
       cwd: tmpDir,

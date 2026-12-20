@@ -35,8 +35,10 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build all packages
-        run: npm run build
+      - name: Build all packages & Studio
+        run: |
+          npm run build
+          npm run build:web
 
       - name: Run TypeScript typecheck
         run: npm run typecheck

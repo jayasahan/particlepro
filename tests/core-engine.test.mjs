@@ -503,8 +503,8 @@ describe('ParticlePro Core Engine', () => {
     p3.destroy();
   });
 
-  it('evaluates all 55 built-in patterns (including v1.2.0 Donghua/Matrix, v1.3.0 Typography, v1.4.0 2D/3D Shapes/SVG/Morphing, and v1.4.1 10 Creative Patterns) to strictly finite [x, y, z] across extreme times and boundary seeds', () => {
-    assert.equal(patterns.length, 55, 'expected exactly 55 built-in patterns');
+  it('evaluates all 100 built-in patterns (milestone #100 magnetic-dipole included!) to strictly finite [x, y, z] across extreme times and boundary seeds', () => {
+    assert.equal(patterns.length, 100, 'expected exactly 100 built-in patterns');
     assert.ok(patterns.includes('fluid-ring'), 'patterns must include fluid-ring');
     assert.ok(patterns.includes('pastel-orbs'), 'patterns must include pastel-orbs');
     for (const v12Pattern of [
@@ -536,6 +536,76 @@ describe('ParticlePro Core Engine', () => {
     ]) {
       assert.ok(patterns.includes(v141Pattern), `patterns must include ${v141Pattern}`);
     }
+    for (const dxPattern of [
+      'ink-scroll-wash',
+      'gold-devouring-bugs',
+      'yin-yang-spiral',
+      'sakura-yin-yang',
+      'summoning-formation',
+      'seal-script-wall',
+      'sword-rain',
+      'lightning-network',
+      'spirit-sword-orbit',
+      'lotus-flame-array',
+      'moonlit-bubbles',
+    ]) {
+      assert.ok(patterns.includes(dxPattern), `patterns must include ${dxPattern}`);
+      assert.equal(is3dPattern(dxPattern), false, `${dxPattern} must be classified as 2D`);
+    }
+    for (const mc3d of ['black-hole', 'strange-attractor']) {
+      assert.ok(patterns.includes(mc3d), `patterns must include ${mc3d}`);
+      assert.equal(is3dPattern(mc3d), true, `${mc3d} must be classified as 3D`);
+    }
+    for (const mc2d of [
+      'ascii-plasma',
+      'silk-ribbons',
+      'storm-lightning',
+      'petal-shatter',
+      'lissajous-orbit',
+      'metaball-drift',
+      'sky-lanterns',
+      'bento-border-glow',
+      'kinetic-halftone-wave',
+      'type-orbital-ring',
+    ]) {
+      assert.ok(patterns.includes(mc2d), `patterns must include ${mc2d}`);
+      assert.equal(is3dPattern(mc2d), false, `${mc2d} must be classified as 2D`);
+    }
+    assert.ok(patterns.includes('warp-sparks'), 'patterns must include warp-sparks');
+    assert.equal(is3dPattern('warp-sparks'), true, 'warp-sparks must be classified as 3D');
+    for (const ds2d of ['stardust-veil', 'bokeh-dust', 'hand-sparkler', 'spark-cascade']) {
+      assert.ok(patterns.includes(ds2d), `patterns must include ${ds2d}`);
+      assert.equal(is3dPattern(ds2d), false, `${ds2d} must be classified as 2D`);
+    }
+    for (const absPat of [
+      'wave-mesh-ribbon',
+      'voxel-heightfield',
+      'nebula-wave-dunes',
+      'harmonic-line-wave',
+      'flow-halftone-field',
+      'emerald-bokeh-wave',
+      'radial-dot-tunnel',
+      'string-art-vortex',
+    ]) {
+      assert.ok(patterns.includes(absPat), `patterns must include ${absPat}`);
+      assert.equal(is3dPattern(absPat), false, `${absPat} must be classified as 2D`);
+    }
+    assert.ok(patterns.includes('noise-sphere'), 'patterns must include noise-sphere');
+    assert.equal(is3dPattern('noise-sphere'), true, 'noise-sphere must be classified as 3D');
+    for (const s2d of [
+      'audio-halo-ring',
+      'holo-bust',
+      'stardust-release',
+      'data-grid-plane',
+      'contour-lines',
+      'plasma-orb-shell',
+      'atomic-orbital',
+    ]) {
+      assert.ok(patterns.includes(s2d), `patterns must include ${s2d}`);
+      assert.equal(is3dPattern(s2d), false, `${s2d} must be classified as 2D`);
+    }
+    assert.ok(patterns.includes('magnetic-dipole'), 'patterns must include magnetic-dipole');
+    assert.equal(is3dPattern('magnetic-dipole'), true, 'magnetic-dipole must be classified as 3D');
     assert.equal(is3dPattern('text-3d'), true, 'text-3d must be classified as 3D');
     assert.equal(is3dPattern('shape-3d'), true, 'shape-3d must be classified as 3D');
     assert.equal(is3dPattern('shape-morph'), true, 'shape-morph must be classified as 3D');
@@ -2550,5 +2620,218 @@ describe('ParticlePro Core Engine', () => {
       assert.equal(fallbackCanvas.drawLog.some((e) => e.op === 'fillText'), false);
       pFallback.destroy();
     }
+  });
+
+  it('renders all 11 Donghua Xianxia expansion patterns cleanly with strictly finite Canvas 2D operations and animated frames', () => {
+    const specs = [
+      { pattern: 'ink-scroll-wash', options: { style: 'ink-wash', shape: 'circle', colors: ['#18181b', '#dc2626'], background: '#f5f2eb', count: 48 } },
+      { pattern: 'gold-devouring-bugs', options: { shape: 'glow', colors: ['#fde047', '#f59e0b'], background: '#080705', count: 60 } },
+      { pattern: 'yin-yang-spiral', options: { shape: 'glow', colors: ['#f8fafc', '#7dd3fc', '#0f172a', '#334155'], background: '#050b12', count: 64 } },
+      { pattern: 'sakura-yin-yang', options: { shape: 'circle', colors: ['#f472b6', '#fbcfe8', '#e0f2fe', '#7dd3fc'], background: '#0e0812', count: 64 } },
+      { pattern: 'summoning-formation', options: { shape: 'spark', colors: ['#fbbf24', '#38bdf8'], background: '#0b0905', count: 64 } },
+      { pattern: 'seal-script-wall', options: { shape: 'hanzi', colors: ['#f0fdfa', '#5eead4'], background: '#0c1618', count: 48 } },
+      { pattern: 'sword-rain', options: { shape: 'sword', colors: ['#38bdf8', '#e0f2fe'], background: '#050814', count: 48 } },
+      { pattern: 'lightning-network', options: { shape: 'glow', colors: ['#0ea5e9', '#7dd3fc'], background: '#040914', count: 40 } },
+      { pattern: 'spirit-sword-orbit', options: { shape: 'sword', colors: ['#38bdf8', '#7dd3fc'], background: '#060c14', count: 42 } },
+      { pattern: 'lotus-flame-array', options: { shape: 'spark', colors: ['#f472b6', '#fb7185', '#c084fc'], background: '#0d0611', count: 60 } },
+      { pattern: 'moonlit-bubbles', options: { style: 'liquid-glass', shape: 'circle', colors: ['#7dd3fc', '#e0f2fe'], background: '#04121b', count: 36 } },
+    ];
+
+    for (const spec of specs) {
+      const canvas = createCanvasMock(480, 320);
+      const p = new Particles(canvas, {
+        pattern: spec.pattern,
+        seed: 42,
+        autoStart: false,
+        ...spec.options,
+      });
+
+      const frames = [];
+      for (const t of [0.25, 1.85]) {
+        canvas.clearLog();
+        p.seek(t);
+        assertAllDrawArgsFinite(canvas.drawLog, `donghua ${spec.pattern} t=${t}`);
+        assert.ok(
+          canvas.drawLog.some((e) => e.op === 'fill' || e.op === 'stroke' || e.op === 'fillText'),
+          `donghua ${spec.pattern} must emit draw commands at t=${t}`
+        );
+        frames.push(JSON.stringify(canvas.drawLog));
+      }
+
+      assert.notEqual(frames[0], frames[1], `donghua ${spec.pattern} must animate over time`);
+      p.destroy();
+    }
+  });
+
+  it('renders all 12 multi-category expansion patterns cleanly with strictly finite Canvas 2D operations and animated frames', () => {
+    const specs = [
+      { pattern: 'ascii-plasma', options: { shape: 'symbol', colors: ['#00ff66', '#22c55e'], background: '#050c08', count: 64 } },
+      { pattern: 'silk-ribbons', options: { shape: 'glow', colors: ['#34d399', '#22d3ee', '#818cf8'], background: '#060a14', count: 60 } },
+      { pattern: 'black-hole', options: { shape: 'glow', colors: ['#fbbf24', '#f59e0b'], background: '#030408', count: 80 } },
+      { pattern: 'storm-lightning', options: { shape: 'streak', colors: ['#e0f2fe', '#7dd3fc'], background: '#050812', count: 60 } },
+      { pattern: 'petal-shatter', options: { shape: 'diamond', colors: ['#67e8f9', '#c084fc', '#f472b6'], background: 'transparent', count: 48 } },
+      { pattern: 'lissajous-orbit', options: { shape: 'glow', colors: ['#00f5ff', '#ff2a85', '#7c3aed'], background: '#050814', count: 60 } },
+      { pattern: 'metaball-drift', options: { style: 'liquid-glass', shape: 'circle', colors: ['#60a5fa', '#a78bfa'], background: '#070b14', count: 36 } },
+      { pattern: 'sky-lanterns', options: { shape: 'glow', colors: ['#ff7b00', '#ffb703', '#ffd166'], background: '#090710', count: 42 } },
+      { pattern: 'bento-border-glow', options: { shape: 'spark', colors: ['#00f5ff', '#7c3aed'], background: '#07090f', count: 48 } },
+      { pattern: 'kinetic-halftone-wave', options: { style: 'swiss-brutalist', shape: 'circle', colors: ['#111111', '#e63946'], background: '#f5f5f2', count: 54 } },
+      { pattern: 'strange-attractor', options: { shape: 'glow', colors: ['#34d399', '#818cf8'], background: '#050814', count: 72 } },
+      { pattern: 'type-orbital-ring', options: { shape: 'symbol', text: 'PARTICLEPRO', colors: ['#1a73e8', '#9333ea'], background: '#060812', count: 32 } },
+    ];
+
+    for (const spec of specs) {
+      const canvas = createCanvasMock(480, 320);
+      const p = new Particles(canvas, {
+        pattern: spec.pattern,
+        seed: 42,
+        autoStart: false,
+        ...spec.options,
+      });
+
+      const frames = [];
+      for (const t of [0.15, 1.45]) {
+        canvas.clearLog();
+        p.seek(t);
+        assertAllDrawArgsFinite(canvas.drawLog, `multi-cat ${spec.pattern} t=${t}`);
+        assert.ok(
+          canvas.drawLog.some((e) => e.op === 'fill' || e.op === 'stroke' || e.op === 'fillText'),
+          `multi-cat ${spec.pattern} must emit draw commands at t=${t}`
+        );
+        frames.push(JSON.stringify(canvas.drawLog));
+      }
+
+      assert.notEqual(frames[0], frames[1], `multi-cat ${spec.pattern} must animate over time`);
+      p.destroy();
+    }
+  });
+
+  it('renders all 5 cinematic dust and spark patterns cleanly with finite Canvas 2D draws and active pointer tracking on hand-sparkler', () => {
+    const specs = [
+      { pattern: 'stardust-veil', options: { shape: 'glow', colors: ['#ffffff', '#93c5fd'], background: '#03060c', count: 64 } },
+      { pattern: 'bokeh-dust', options: { shape: 'glow', colors: ['#fbbf24', '#fef3c7'], background: '#0c0802', count: 56 } },
+      { pattern: 'warp-sparks', options: { shape: 'square', colors: ['#ff5a1f', '#fde047', '#ffffff'], background: '#050404', count: 60 } },
+      { pattern: 'hand-sparkler', options: { shape: 'glow', colors: ['#ffffff', '#fef08a', '#fb923c'], background: '#0b0a08', count: 60 }, pointer: [180, 140] },
+      { pattern: 'spark-cascade', options: { shape: 'glow', colors: ['#fde047', '#fbbf24', '#f59e0b'], background: '#050402', count: 64 } },
+    ];
+
+    for (const spec of specs) {
+      const canvas = createCanvasMock(480, 320);
+      const p = new Particles(canvas, {
+        pattern: spec.pattern,
+        seed: 42,
+        autoStart: false,
+        ...spec.options,
+      });
+
+      const frames = [];
+      for (const t of [0.2, 1.35]) {
+        canvas.clearLog();
+        p.seek(t);
+        assertAllDrawArgsFinite(canvas.drawLog, `dust-spark ${spec.pattern} t=${t}`);
+        assert.ok(canvas.drawLog.some((e) => e.op === 'fill' || e.op === 'stroke'));
+        frames.push(JSON.stringify(canvas.drawLog));
+      }
+      assert.notEqual(frames[0], frames[1], `dust-spark ${spec.pattern} must animate over time`);
+
+      if (spec.pointer) {
+        p.setPointer(spec.pointer);
+        canvas.clearLog();
+        p.seek(1.9);
+        assertAllDrawArgsFinite(canvas.drawLog, `dust-spark ${spec.pattern} with pointer`);
+        assert.ok(canvas.drawLog.some((e) => e.op === 'fill' || e.op === 'stroke'));
+      }
+      p.destroy();
+    }
+  });
+
+  it('renders all 8 abstract generative shader-style patterns cleanly with finite Canvas 2D draws and animated frames', () => {
+    const specs = [
+      { pattern: 'wave-mesh-ribbon', options: { shape: 'circle', colors: ['#00f5ff', '#84cc16'], background: '#030812', count: 80 } },
+      { pattern: 'voxel-heightfield', options: { shape: 'square', colors: ['#38bdf8', '#f472b6'], background: '#070812', count: 72 } },
+      { pattern: 'nebula-wave-dunes', options: { shape: 'glow', colors: ['#f472b6', '#38bdf8'], background: '#06020b', count: 80 } },
+      { pattern: 'harmonic-line-wave', options: { shape: 'circle', colors: ['#ec4899', '#00f5ff'], background: '#05020c', count: 48 } },
+      { pattern: 'flow-halftone-field', options: { shape: 'circle', colors: ['#00e5ff', '#06b6d4'], background: '#030b14', count: 72 } },
+      { pattern: 'emerald-bokeh-wave', options: { shape: 'glow', colors: ['#22c55e', '#86efac'], background: '#030804', count: 64 } },
+      { pattern: 'radial-dot-tunnel', options: { shape: 'circle', colors: ['#ffffff', '#94a3b8'], background: '#000000', count: 96 } },
+      { pattern: 'string-art-vortex', options: { shape: 'circle', colors: ['#a855f7', '#f97316', '#fbbf24'], background: '#020205', count: 64 } },
+    ];
+
+    for (const spec of specs) {
+      const canvas = createCanvasMock(480, 320);
+      const p = new Particles(canvas, {
+        pattern: spec.pattern,
+        seed: 42,
+        autoStart: false,
+        ...spec.options,
+      });
+
+      const frames = [];
+      for (const t of [0.2, 1.4]) {
+        canvas.clearLog();
+        p.seek(t);
+        assertAllDrawArgsFinite(canvas.drawLog, `abstract ${spec.pattern} t=${t}`);
+        assert.ok(canvas.drawLog.some((e) => e.op === 'fill' || e.op === 'stroke'));
+        frames.push(JSON.stringify(canvas.drawLog));
+      }
+      assert.notEqual(frames[0], frames[1], `abstract ${spec.pattern} must animate over time`);
+      p.destroy();
+    }
+  });
+
+  it('renders all 8 sculptural, hologram, plasma, and quantum atomic patterns cleanly with finite Canvas 2D draws and animated frames', () => {
+    const specs = [
+      { pattern: 'audio-halo-ring', options: { shape: 'circle', colors: ['#ec4899', '#fde047', '#38bdf8'], background: '#08102d', count: 64 } },
+      { pattern: 'noise-sphere', options: { shape: 'circle', colors: ['#38bdf8', '#c084fc', '#fb923c'], background: '#000000', count: 80 } },
+      { pattern: 'holo-bust', options: { shape: 'circle', colors: ['#00f5ff', '#7dd3fc'], background: '#02060f', count: 64 } },
+      { pattern: 'stardust-release', options: { shape: 'glow', colors: ['#22d3ee', '#ec4899'], background: '#04080e', count: 64 } },
+      { pattern: 'data-grid-plane', options: { shape: 'circle', colors: ['#3b82f6', '#e0f2fe'], background: '#03081a', count: 72 } },
+      { pattern: 'contour-lines', options: { shape: 'circle', colors: ['#ffffff', '#94a3b8'], background: '#000000', count: 80 } },
+      { pattern: 'plasma-orb-shell', options: { shape: 'glow', colors: ['#38bdf8', '#ec4899'], background: '#07090f', count: 56 } },
+      { pattern: 'atomic-orbital', options: { shape: 'circle', colors: ['#f97316', '#94a3b8', '#38bdf8'], background: '#060a14', count: 60 } },
+    ];
+
+    for (const spec of specs) {
+      const canvas = createCanvasMock(480, 320);
+      const p = new Particles(canvas, {
+        pattern: spec.pattern,
+        seed: 42,
+        autoStart: false,
+        ...spec.options,
+      });
+
+      const frames = [];
+      for (const t of [0.25, 1.5]) {
+        canvas.clearLog();
+        p.seek(t);
+        assertAllDrawArgsFinite(canvas.drawLog, `sculptural ${spec.pattern} t=${t}`);
+        assert.ok(canvas.drawLog.some((e) => e.op === 'fill' || e.op === 'stroke'));
+        frames.push(JSON.stringify(canvas.drawLog));
+      }
+      assert.notEqual(frames[0], frames[1], `sculptural ${spec.pattern} must animate over time`);
+      p.destroy();
+    }
+  });
+
+  it('renders milestone 100th pattern magnetic-dipole cleanly with finite 3D Canvas 2D draws and animated frames', () => {
+    const canvas = createCanvasMock(480, 320);
+    const p = new Particles(canvas, {
+      pattern: 'magnetic-dipole',
+      shape: 'glow',
+      colors: ['#34d399', '#22d3ee', '#818cf8'],
+      background: '#040814',
+      count: 96,
+      seed: 42,
+      autoStart: false,
+    });
+    const frames = [];
+    for (const t of [0.25, 1.6]) {
+      canvas.clearLog();
+      p.seek(t);
+      assertAllDrawArgsFinite(canvas.drawLog, `magnetic-dipole t=${t}`);
+      assert.ok(canvas.drawLog.some((e) => e.op === 'fill' || e.op === 'stroke'));
+      frames.push(JSON.stringify(canvas.drawLog));
+    }
+    assert.notEqual(frames[0], frames[1], 'magnetic-dipole must animate over time');
+    p.destroy();
   });
 });
