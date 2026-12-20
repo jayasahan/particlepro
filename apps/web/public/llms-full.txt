@@ -115,35 +115,35 @@ ParticlePro attaches hardware-friendly particle canvases directly to any DOM ele
 
 ---
 
-## 3. All 13 Preset Categories (304 Curated Presets)
+## 3. All 13 Preset Categories (400 Curated Presets)
 
 Import from `particlepro/presets`: `allPresets`, `presetCategories`, `presetsById`, `presetOptionsMap`, `getPreset`, `getPresetsByCategory`, `searchPresets`, `palettes`, `composePresets`.
 
-1. **`design-languages` (42 presets)** — Flagship light & dark design systems across all 11 Design Languages.
+1. **`design-languages` (49 presets)** — Flagship light & dark design systems across all 11 Design Languages.
    Popular IDs: `antigravity-fluid-ring`, `antigravity-fluid-ring-dark`, `editorial-pastel-orbs`, `swiss-grid-mono`, `liquid-glass-bubbles`, `plushy-pastel-balls`, `pencil-sketch-notebook`, `ink-blueprint-constellation`, `duotone-risograph-drift`, `halftone-pop-wave`
-2. **`shapes-3d` (24 presets)** — 3D extruded typography, parametric 3D sculptures, custom 2D SVG silhouettes, and choreographed shape-to-word morphs.
+2. **`shapes-3d` (29 presets)** — 3D extruded typography, parametric 3D sculptures, custom 2D SVG silhouettes, and choreographed shape-to-word morphs.
    Popular IDs: `text3d-swiss-monolith`, `text3d-liquid-glass`, `text3d-neon-holo`, `sculpture-torus-knot`, `sculpture-mobius-ribbon`, `sculpture-icosahedron-wire`, `sculpture-astrolabe-gold`, `svg-lotus-inkwash`, `svg-infinity-fluid`, `svg-rocket-launch`, `morph-sacred-geometry`, `morph-brand-story`
-3. **`typography-text` (24 presets)** — Particle typography, mid-air text fireworks, word-morphing headlines, and kinetic text waves across all 11 Design Languages.
+3. **`typography-text` (27 presets)** — Particle typography, orbital type rings, mid-air text fireworks, word-morphing headlines, and kinetic text waves across all 11 Design Languages.
    Popular IDs: `text-fireworks-celebration`, `text-fireworks-gold`, `text-swiss-stipple`, `text-fluid-cobalt`, `text-outline-cyber`, `text-morph-hero`, `text-wave-aurora`
-4. **`donghua-xianxia` (20 presets)** — Cinematic Eastern flying sword seas, Shuimo ink-wash scrolls, Xieyi ink brush ribbons, Bagua arrays, spirit arrows, and Hanzi glyph streams.
+4. **`donghua-xianxia` (39 presets)** — Cinematic Eastern flying sword seas, Shuimo ink-wash scrolls, gold-devouring bugs, Yin-Yang & sakura spirals, heavenly summoning formations, seal-script walls, Bagua arrays, lotus flame arrays, and Hanzi glyph streams.
    Popular IDs: `wan-jian-gui-zong`, `wan-jian-shuimo`, `xieyi-ink-brush-scroll`, `yujian-azure-flight`, `jade-lotus-swords`, `bagua-immortal-array`, `bagua-ink-scroll`
-5. **`matrix-code` (12 presets)** — Binary `101010` rain, cyber syntax streams, amber mainframes, and crisp Swiss light-surface code terminals.
+5. **`matrix-code` (20 presets)** — Binary `101010` rain, ASCII plasma, cyber syntax streams, amber mainframes, and crisp Swiss light-surface code terminals.
    Popular IDs: `matrix-binary-rain`, `matrix-cyber-symbols`, `matrix-array-syntax`, `matrix-light-terminal`, `matrix-amber-mainframe`, `matrix-crimson-breach`
-6. **`ambient` (23 presets)** — Subtle SaaS heroes, calm breathing canvases, soft bokeh, glassmorphic halos, editorial textures.
+6. **`ambient` (30 presets)** — Subtle SaaS heroes, stardust veils, bokeh dust, calm breathing canvases, glassmorphic halos, editorial textures.
    Popular IDs: `saas-aurora-drift`, `calm-breathing-canvas`, `velvet-dust-motes`, `soft-bokeh-orbs`, `glassmorphic-halo`, `minimal-dot-field`, `paper-ink-speckles`
-7. **`cosmic-3d` (23 presets)** — Perspective 3D starfields, galaxies, 3D ocean waves, spatial 3D particle fields, spheres, tunnels, cubes, torus rings, DNA helices.
+7. **`cosmic-3d` (33 presets)** — Perspective 3D starfields, black holes, magnetic dipole fields, galaxies, 3D ocean waves, spatial 3D particle fields, spheres, tunnels, cubes, torus rings, DNA helices.
    Popular IDs: `deep-space-warp`, `spiral-galaxy-core`, `ocean-wave-3d`, `spatial-field-3d`, `neutron-starfield`, `crystal-fibonacci-sphere`, `quantum-double-helix`, `neon-hyperspace-tunnel`
-8. **`weather` (23 presets)** — Snowfall, window raindrops on glass, neon rain, fireflies, cherry blossoms, embers, bubbles, fog.
+8. **`weather` (26 presets)** — Snowfall, storm lightning, window raindrops on glass, neon rain, fireflies, cherry blossoms, embers, bubbles, fog.
    Popular IDs: `gentle-snowfall`, `window-raindrops-glass`, `arctic-blizzard`, `neon-cyber-rain`, `monsoon-downpour`, `firefly-meadow`, `sakura-cherry-blossoms`
-9. **`ui-bursts` (22 presets)** — Click confetti, emoji reaction bursts, button sparks, heart reactions, shockwaves, hover sparkles.
+9. **`ui-bursts` (28 presets)** — Click confetti, hand sparklers, spark cascades, emoji reaction bursts, button sparks, heart reactions, shockwaves, hover sparkles.
    Popular IDs: `cta-click-confetti`, `emoji-reaction-burst`, `electric-spark-pop`, `golden-star-burst`, `heart-like-reaction`, `checkout-celebration`, `plasma-shockwave`
-10. **`geometric-cyber` (23 presets)** — Multi-agent swarm networks, retro arcade snake, constellation networks, neural graphs, matrix rain, laser circuits, synthwave grids.
+10. **`geometric-cyber` (32 presets)** — Holograms, data grids, contour lines, plasma orbs, atomic orbitals, multi-agent swarm networks, retro arcade snake, constellation networks, neural graphs, synthwave grids.
     Popular IDs: `agent-swarm-network`, `retro-snake-arena`, `cyber-constellation`, `neural-ai-mesh`, `cyber-matrix-rain`, `laser-circuit-orbit`, `hexagon-hive-pulse`, `diamond-prism-lattice`
-11. **`organic-fluid` (23 presets)** — Bioluminescent jellyfish, curl flow-fields, silk ribbons, bioluminescent plankton, ink eddies, aurora curtains.
+11. **`organic-fluid` (31 presets)** — Wave mesh ribbons, nebula dunes, harmonic line waves, bioluminescent jellyfish, curl flow-fields, silk ribbons, bioluminescent plankton, ink eddies, aurora curtains.
     Popular IDs: `bioluminescent-jellyfish`, `curl-flow-field`, `silk-violet-ribbons`, `bioluminescent-plankton`, `sumi-ink-eddies`, `magnetic-plasma-vortex`, `aurora-borealis-curtains`
-12. **`festive` (23 presets)** — Custom emoji party rain, fireworks, carnival confetti, champagne bubbles, sky lanterns, holiday sparkles.
+12. **`festive` (28 presets)** — Custom emoji party rain, fireworks, carnival confetti, champagne bubbles, sky lanterns, holiday sparkles.
     Popular IDs: `custom-emoji-party`, `midnight-fireworks`, `carnival-confetti-rain`, `champagne-effervescence`, `floating-sky-lanterns`, `winter-wonderland-sparkle`, `lunar-gold-sparks`
-13. **`cursor-scroll` (22 presets)** — Interactive spray paint, pointer trails, magnetic repel, gravity wells, neural tethers, hover borders, scroll reveals.
+13. **`cursor-scroll` (28 presets)** — Bento border glow, interactive spray paint, pointer trails, magnetic repel, gravity wells, neural tethers, hover borders, scroll reveals.
     Popular IDs: `interactive-spray-can`, `stardust-cursor-trail`, `magnetic-repel-field`, `gravity-well-attract`, `neural-pointer-connect`, `orbital-ring-cursor`, `bubble-magnifier-field`
 
 ---
@@ -240,7 +240,7 @@ const options = { style: 'editorial-pastel', background: '#f3f3f3' };
   <div class="card-body">Native Web Component</div>
 </particle-pro>
 
-<script src="https://cdn.jsdelivr.net/npm/particlepro@1.4.1/dist/browser.global.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/particlepro@1.5.0/dist/browser.global.js" defer></script>
 ```
 
 ### WebGL2 High-Count Mode (1,000–50,000 Particles)
