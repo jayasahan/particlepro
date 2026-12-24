@@ -65,8 +65,9 @@ document.querySelector('#cta')?.addEventListener('click', (e) => {
   });
 });
 
-// Always destroy on route/component unmount
-handle.destroy();
+// Call this only when the component unmounts
+// or the effect is no longer needed.
+// handle.destroy();
 ```
 
 ### React / Next.js App Router
